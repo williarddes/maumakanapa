@@ -1,0 +1,221 @@
+/* =========================================================
+   Mau Makan Apa? - style.css
+   Pendekatan mobile-first:
+   - dasar        : HP (< 640px)
+   - @media 640px : tablet
+   - @media 1024px: laptop / desktop
+   ========================================================= */
+
+/* ---------- Palet & variabel ---------- */
+:root {
+  --krem: #FFFBF5;        /* latar utama */
+  --oranye: #F97316;      /* tombol & highlight */
+  --oranye-tua: #C2410C;  /* teks oranye agar kontras */
+  --hijau: #22C55E;       /* budget aman */
+  --merah: #EF4444;       /* over-budget */
+  --teks: #1F2937;
+  --redup: #6B7280;
+  --garis: #FED7AA;
+  --panel: #FFF1E0;
+  --putih: #fff;
+  --radius: 14px;
+  --gap: clamp(0.75rem, 2vw, 1.25rem);
+  --bayangan: 0 2px 10px rgba(194, 65, 12, 0.08);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--krem);
+  color: var(--teks);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+  line-height: 1.5;
+}
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(1.6rem, 5vw, 2.4rem); line-height: 1.15; }
+h2 { font-size: clamp(1.1rem, 3vw, 1.35rem); }
+section { margin-top: clamp(1.5rem, 4vw, 2.5rem); }
+section > h2 { margin-bottom: 0.8rem; }
+
+.hidden { display: none !important; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; z-index: 50; background: var(--putih); padding: 0.5rem 1rem; border-radius: 8px; }
+:focus-visible { outline: 3px solid var(--teks); outline-offset: 2px; }
+
+/* ---------- Tata letak dasar (HP): sidebar di atas ---------- */
+.layout { display: block; }
+.sidebar {
+  background: var(--panel);
+  border-bottom: 1px solid var(--garis);
+  padding: 1rem;
+}
+.brand { font-weight: 800; font-size: 1.1rem; color: var(--oranye-tua); margin-bottom: 0.8rem; }
+.konten { padding: 1.25rem 1rem 3rem; max-width: 1100px; }
+.hero p { color: var(--redup); margin-top: 0.4rem; max-width: 60ch; }
+
+/* ---------- Form ---------- */
+.form {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-areas: "budget" "chips" "kategori" "btn";
+}
+.area-budget { grid-area: budget; }
+.area-chips { grid-area: chips; }
+.area-kategori { grid-area: kategori; }
+.area-btn { grid-area: btn; }
+
+label { display: block; font-weight: 600; margin-bottom: 0.3rem; }
+input, select {
+  width: 100%;
+  min-height: 44px;                 /* target sentuh nyaman di HP */
+  padding: 0.55rem 0.8rem;
+  font: inherit;
+  font-size: 1rem;                  /* 16px: mencegah zoom otomatis di iOS */
+  color: var(--teks);
+  background: var(--putih);
+  border: 1px solid var(--garis);
+  border-radius: 10px;
+}
+
+/* chip budget cepat */
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip {
+  min-height: 36px; padding: 0.3rem 0.8rem; font: inherit; font-size: 0.9rem; font-weight: 600;
+  color: var(--oranye-tua); background: var(--putih); border: 1px solid var(--garis);
+  border-radius: 999px; cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--oranye); border-color: var(--oranye); color: #fff; }
+
+/* ---------- Tombol ---------- */
+.btn {
+  min-height: 44px; padding: 0.6rem 1.2rem;
+  font: inherit; font-weight: 700; color: #fff;
+  background: var(--oranye); border: 2px solid var(--oranye);
+  border-radius: 12px; cursor: pointer;
+}
+.btn:hover { background: #EA580C; border-color: #EA580C; }
+.btn-garis { background: var(--putih); color: var(--oranye-tua); }
+.btn-garis:hover { background: #FFEDD5; border-color: var(--oranye); }
+
+/* ---------- Status dompet ---------- */
+.metrik { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap); }
+.metrik-kartu {
+  background: var(--putih); border: 1px solid var(--garis); border-radius: var(--radius);
+  padding: 0.8rem 1rem; box-shadow: var(--bayangan);
+}
+.metrik-kartu span { display: block; color: var(--redup); font-size: 0.9rem; }
+.metrik-kartu strong { display: block; font-size: clamp(1.15rem, 4vw, 1.6rem); }
+.metrik-kartu em { font-style: normal; font-weight: 700; font-size: 0.9rem; }
+.m-sisa { grid-column: 1 / -1; }          /* di HP, kartu "Sisa Uang" selebar penuh */
+.m-sisa.aman em { color: #15803D; }
+.m-sisa.over em { color: #B91C1C; }
+
+.progress { display: flex; align-items: center; gap: 0.8rem; margin: 1rem 0; }
+.track { flex: 1; height: 14px; background: #FFEDD5; border-radius: 999px; overflow: hidden; }
+.bar { height: 100%; width: 0; background: var(--hijau); border-radius: 999px; transition: width 0.3s; }
+.bar.over-bg { background: var(--merah); }
+.progress small { min-width: 6.5rem; text-align: right; color: var(--redup); }
+
+.notif { padding: 0.8rem 1rem; border: 1px solid; border-radius: 12px; font-weight: 600; }
+.notif.ok { background: #DCFCE7; border-color: var(--hijau); color: #166534; }
+.notif.bad { background: #FEE2E2; border-color: var(--merah); color: #991B1B; }
+
+/* ---------- Jadwal makan ---------- */
+.judul-baris { display: flex; flex-direction: column; gap: 0.8rem; margin-bottom: 0.8rem; }
+.judul-baris h2 { margin: 0; }
+.aksi { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.aksi .btn { flex: 1 1 140px; }
+
+.jadwal { display: grid; grid-template-columns: 1fr; gap: var(--gap); }
+.kartu {
+  background: var(--putih); border: 1px solid var(--garis); border-top: 5px solid var(--oranye);
+  border-radius: var(--radius); padding: 1rem 1.2rem; box-shadow: var(--bayangan);
+  display: flex; flex-direction: column; gap: 0.2rem;
+}
+.kartu-waktu { font-weight: 700; color: var(--oranye-tua); }
+.kartu-menu { font-size: 1.2rem; font-weight: 700; }
+.kartu-harga { font-size: 1.1rem; font-weight: 700; color: var(--oranye-tua); }
+.kartu-info { font-size: 0.9rem; color: var(--redup); }
+.btn-ganti {
+  align-self: flex-start; margin-top: 0.6rem; min-height: 40px; padding: 0.3rem 0.9rem;
+  font: inherit; font-size: 0.9rem; font-weight: 600; color: var(--oranye-tua);
+  background: transparent; border: 1px solid var(--garis); border-radius: 10px; cursor: pointer;
+}
+.btn-ganti:hover { background: #FFEDD5; }
+
+/* ---------- Warung ---------- */
+.toolbar { display: flex; flex-direction: column; gap: 0.7rem; margin-bottom: 1rem; }
+.tab-bar { display: flex; gap: 0.5rem; }
+.tab {
+  flex: 1; min-height: 44px; padding: 0.4rem 1rem; font: inherit; font-weight: 700;
+  color: var(--teks); background: var(--putih); border: 1px solid var(--garis);
+  border-radius: 10px; cursor: pointer;
+}
+.tab:hover { background: #FFEDD5; }
+.tab[aria-selected="true"] { background: var(--oranye); border-color: var(--oranye); color: #fff; }
+
+.grid-warung { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: var(--gap); }
+.scroll-x { overflow-x: auto; border: 1px solid var(--garis); border-radius: var(--radius); }
+table { width: 100%; border-collapse: collapse; background: var(--putih); }
+th, td { text-align: left; padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--garis); white-space: nowrap; }
+th { background: #FFEDD5; }
+tr:last-child td { border-bottom: 0; }
+.kosong { text-align: center; color: var(--redup); padding: 2rem 1rem; }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 1.2rem; z-index: 40;
+  transform: translate(-50%, 150%); transition: transform 0.25s;
+  background: var(--teks); color: #fff; padding: 0.7rem 1.2rem; border-radius: 999px;
+  font-weight: 600; max-width: 90vw;
+}
+.toast.show { transform: translate(-50%, 0); }
+
+/* =========================================================
+   TABLET (>= 640px)
+   ========================================================= */
+@media (min-width: 640px) {
+  .sidebar { padding: 1.2rem 1.5rem; }
+  .konten { padding: 1.75rem 1.5rem 3rem; }
+
+  /* form jadi satu baris: budget | kategori | tombol, chip di bawahnya */
+  .form {
+    grid-template-columns: 1.3fr 1fr auto;
+    grid-template-areas: "budget kategori btn" "chips chips chips";
+    align-items: end;
+  }
+
+  .metrik { grid-template-columns: repeat(3, 1fr); }
+  .m-sisa { grid-column: auto; }
+
+  .judul-baris { flex-direction: row; align-items: center; justify-content: space-between; }
+  .aksi .btn { flex: 0 0 auto; }
+
+  .jadwal { grid-template-columns: repeat(3, 1fr); }
+
+  .toolbar { flex-direction: row; flex-wrap: wrap; align-items: center; }
+  .toolbar input[type="search"] { flex: 1 1 240px; width: auto; }
+  .toolbar select { flex: 0 0 190px; width: auto; }
+  .tab-bar { flex: 0 0 auto; }
+  .tab { flex: 0 0 auto; }
+}
+
+/* =========================================================
+   LAPTOP / DESKTOP (>= 1024px): sidebar tetap di kiri
+   ========================================================= */
+@media (min-width: 1024px) {
+  .layout { display: grid; grid-template-columns: 300px 1fr; min-height: 100vh; }
+  .sidebar {
+    position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto;
+    border-bottom: 0; border-right: 1px solid var(--garis); padding: 1.8rem 1.4rem;
+  }
+  .brand { font-size: 1.25rem; margin-bottom: 1.4rem; }
+  .form { grid-template-columns: 1fr; grid-template-areas: "budget" "chips" "kategori" "btn"; align-items: stretch; }
+  .konten { padding: 2.5rem 2.5rem 4rem; }
+}
+
+/* ---------- Preferensi pengguna ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .bar, .toast { transition: none; }
+}

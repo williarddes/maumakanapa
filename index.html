@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F97316">
+  <title>Mau Makan Apa?</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#utama">Lewati ke konten utama</a>
+
+  <div class="layout">
+
+    <!-- ===== Sidebar / panel pengaturan ===== -->
+    <aside class="sidebar">
+      <div class="brand">🍜 Mau Makan Apa?</div>
+
+      <form class="form" id="form" autocomplete="off">
+        <div class="field area-budget">
+          <label for="budget">Budget Harian (Rp)</label>
+          <input id="budget" type="number" inputmode="numeric" min="10000" max="500000" step="5000" value="40000">
+        </div>
+
+        <div class="chips area-chips" id="chips" aria-label="Pilihan budget cepat"></div>
+
+        <div class="field area-kategori">
+          <label for="kategori">Kategori Makanan</label>
+          <select id="kategori">
+            <option>Semua</option>
+            <option>Hemat</option>
+            <option>Kenyang</option>
+          </select>
+        </div>
+
+        <button class="btn area-btn" id="btnBuat" type="submit">Buat Jadwal Makan</button>
+      </form>
+    </aside>
+
+    <!-- ===== Konten utama ===== -->
+    <main class="konten" id="utama">
+      <header class="hero">
+        <h1>Mau Makan Apa?</h1>
+        <p>Atur budget harian, dapatkan jadwal makan, dan temukan warung terbaik di sekitar kampus.</p>
+      </header>
+
+      <!-- Status dompet -->
+      <section aria-labelledby="h-dompet">
+        <h2 id="h-dompet">💰 Status Dompet</h2>
+        <div class="metrik">
+          <div class="metrik-kartu"><span>Total Budget</span><strong id="mBudget"></strong></div>
+          <div class="metrik-kartu"><span>Estimasi Pengeluaran</span><strong id="mTotal"></strong></div>
+          <div class="metrik-kartu m-sisa"><span>Sisa Uang</span><strong id="mSisa"></strong><em id="mStatus"></em></div>
+        </div>
+        <div class="progress">
+          <div class="track"><div class="bar" id="bar" role="progressbar" aria-label="Pemakaian budget" aria-valuemin="0" aria-valuemax="100"></div></div>
+          <small id="persen"></small>
+        </div>
+        <div class="notif" id="notif" role="status"></div>
+      </section>
+
+      <!-- Jadwal makan -->
+      <section aria-labelledby="h-jadwal">
+        <div class="judul-baris">
+          <h2 id="h-jadwal">🍽️ Jadwal Makan Hari Ini</h2>
+          <div class="aksi">
+            <button class="btn" id="btnAcak" type="button">🎲 Acak Ulang Menu</button>
+            <button class="btn btn-garis" id="btnSalin" type="button">📋 Salin Jadwal</button>
+          </div>
+        </div>
+        <div class="jadwal" id="jadwal"></div>
+      </section>
+
+      <!-- Warung sekitar kampus -->
+      <section aria-labelledby="h-warung">
+        <h2 id="h-warung">📍 Warung Sekitar Kampus</h2>
+        <div class="toolbar">
+          <input id="cari" type="search" placeholder="Cari warung atau menu andalan…" aria-label="Cari warung">
+          <select id="urutan" aria-label="Urutkan warung">
+            <option value="harga">Harga termurah</option>
+            <option value="jarak">Jarak terdekat</option>
+            <option value="rating">Rating tertinggi</option>
+          </select>
+          <div class="tab-bar" role="tablist" aria-label="Tampilan warung">
+            <button class="tab" id="tabKartu" role="tab" aria-selected="true" type="button">Kartu</button>
+            <button class="tab" id="tabTabel" role="tab" aria-selected="false" type="button">Tabel</button>
+          </div>
+        </div>
+        <div class="grid-warung" id="warungKartu"></div>
+        <div class="scroll-x hidden" id="warungTabel"></div>
+        <p class="kosong hidden" id="kosong">Belum ada warung yang cocok. Coba kata kunci lain.</p>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
