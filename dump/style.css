@@ -223,7 +223,9 @@ html { scroll-behavior: smooth; }
 .stButton > button[kind="primary"]:hover { background: #1D4ED8; border-color: #1D4ED8; }
 .stButton > button[kind="secondary"] { background: #FFF; color: #1D4ED8; border-color: #BFDBFE; }
 .stButton > button[kind="secondary"]:hover { background: #EFF6FF; border-color: var(--biru); }
-.st-key-ringkasan, .st-key-jadwal, .st-key-warung { margin-top: 1rem; }
+.st-key-ringkasan, .st-key-jadwal, .st-key-kalori, .st-key-warung { margin-top: 1rem; }
+.st-key-total_kalori, .st-key-fakta_kalori { background: #FFF; border-radius: 18px; box-shadow: 0 4px 18px #0F172A04; }
+.st-key-kalori table { width: 100%; font-size: .85rem; }
 [data-testid="stMetric"] { padding: 1.2rem 1.3rem; height: 100%; }
 [data-testid="stMetricLabel"] { color: #64748B; font-size: .85rem; }
 [data-testid="stMetricValue"] { color: #0F172A; font-size: clamp(1.4rem, 2.5vw, 2rem); font-weight: 750; }
@@ -242,6 +244,9 @@ html { scroll-behavior: smooth; }
 .kartu-waktu { display: inline-block; background: #EFF6FF; color: #1D4ED8; border-radius: 8px; padding: .3rem .65rem; font-size: .8rem; font-weight: 650; margin-bottom: .8rem; }
 .kartu-menu { font-size: 1.08rem; line-height: 1.5; font-weight: 750; margin: .1rem 0 .6rem; letter-spacing: -.02em; }
 .kartu-harga { color: #1D4ED8; font-weight: 750; font-size: 1.05rem; }
+.kartu-kalori { color: #1D4ED8; font-weight: 650; font-size: .85rem; line-height: 1.6; margin-top: .4rem; }
+.menu-warung { border-top: 1px solid #E2E8F0; padding-top: .9rem; margin-top: .9rem; }
+.menu-warung-nama { font-size: .9rem; font-weight: 650; line-height: 1.6; }
 .kartu-info { color: #64748B; font-size: .8rem; line-height: 1.7; margin-top: .65rem; }
 .footer-halaman { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid #E2E8F0; padding-top: 1.5rem; color: #475569; font-weight: 700; font-size: .8rem; }
 .footer-halaman span { font-weight: 400; color: #64748B; }
