@@ -1,0 +1,26 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 160'>
+  <defs>
+    <radialGradient id='g' cx='50%' cy='45%' r='60%'>
+      <stop offset='0%' stop-color='#FFFFFF' stop-opacity='0.7'/>
+      <stop offset='100%' stop-color='#FFF3E4'/>
+    </radialGradient>
+    <filter id='sh' x='-20%' y='-20%' width='140%' height='140%'>
+      <feDropShadow dx='0' dy='4' stdDeviation='4' flood-color='#8C4A1C' flood-opacity='0.18'/>
+    </filter>
+  </defs>
+  <rect width='160' height='160' rx='22' fill='url(#g)'/>
+  
+  <g filter='url(#sh)'>
+    <circle cx='80' cy='84' r='54' fill='#FFFFFF' stroke='#E4D6C5' stroke-width='3'/>
+    <circle cx='80' cy='84' r='45' fill='#F3C77A'/>
+    <path d='M45 78 Q62 62 80 78 T115 78' fill='none' stroke='#E89C2E' stroke-width='6' stroke-linecap='round'/>
+    <path d='M42 90 Q62 74 82 90 T118 90' fill='none' stroke='#F5B642' stroke-width='6' stroke-linecap='round'/>
+    <path d='M48 101 Q68 87 86 101 T112 101' fill='none' stroke='#E89C2E' stroke-width='5' stroke-linecap='round'/>
+    <circle cx='66' cy='72' r='12' fill='#8C6D5A'/>
+    <circle cx='92' cy='74' r='11' fill='#7A5C4B'/>
+    <path d='M74 92 Q86 82 96 94 Q84 104 74 92 Z' fill='#A65A2A'/>
+    <ellipse cx='106' cy='88' rx='9' ry='6' fill='#4D9B3C'/>
+    <path d='M100 50 L132 42 M102 56 L134 50' stroke='#8D5524' stroke-width='4' stroke-linecap='round'/>
+  </g>
+
+</svg>
