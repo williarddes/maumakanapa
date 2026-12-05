@@ -405,6 +405,9 @@
     const activeDay = schedule.find((d) => d.day === state.selectedDay) || schedule[0];
     if (!activeDay) return;
 
+    const budgetInput = document.getElementById("scheduleBudgetInput");
+    if (budgetInput.value === "") budgetInput.value = state.appState.budget.daily_budget;
+    document.getElementById("autoScheduleFeedback").textContent = "";
     document.getElementById("scheduleDaySummary").textContent = activeDay.day;
     const slotsEl = document.getElementById("scheduleSlots");
     slotsEl.innerHTML =
@@ -430,6 +433,34 @@
           <span>${formatRp(activeDay.total_cost)} • ${activeDay.total_calories} kkal</span>
         </div>
       `;
+  }
+
+  async function generateSchedule(event) {
+    event.preventDefault();
+    const button = document.getElementById("generateScheduleBtn");
+    if (button.disabled) return;
+    const day = state.selectedDay;
+    const budget = Number(document.getElementById("scheduleBudgetInput").value);
+    const feedback = document.getElementById("autoScheduleFeedback");
+    feedback.textContent = "";
+    button.disabled = true;
+    button.textContent = "Menyusun jadwal…";
+    try {
+      const data = await apiFetch("/api/schedule/generate", {
+        method: "POST",
+        body: JSON.stringify({ day_of_week: day, budget }),
+      });
+      applyAppState(data);
+      const result = data.generated_schedule;
+      feedback.textContent = `${day}: ${result.filled_slots} dari 3 waktu makan terisi. Total ${formatRp(result.total_cost)} dari budget ${formatRp(result.budget)} • ${result.total_calories} kkal. Slot di luar budget ditandai "-".`;
+      showToast(`Jadwal ${day} berhasil disusun!`);
+    } catch (error) {
+      feedback.textContent = error.message;
+      showToast(error.message);
+    } finally {
+      button.disabled = false;
+      button.textContent = "🎲 Susun Jadwal Otomatis";
+    }
   }
 
   function openScheduleModal(day, slot, currentFoodId) {
@@ -940,6 +971,7 @@
     });
 
     // Schedule modal actions
+    document.getElementById("autoScheduleForm").addEventListener("submit", generateSchedule);
     document.getElementById("saveSlotBtn").addEventListener("click", async () => {
       if (!state.editingScheduleSlot) return;
       const foodId = Number(document.getElementById("scheduleFoodSelect").value);

@@ -974,6 +974,34 @@ button, input, select, textarea {
 }
 
 /* Weekly Schedule */
+.schedule-generator {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  background: var(--bg-warm);
+}
+.schedule-generator label { font-size: 11.5px; font-weight: 700; }
+.schedule-generator input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text-main);
+  font: inherit;
+  font-size: 12px;
+}
+.schedule-generator .btn-primary { width: 100%; white-space: normal; }
+.schedule-generator .btn-primary:disabled { opacity: .65; cursor: wait; }
+.schedule-generator-hint, .schedule-generator-feedback { margin: 0; font-size: 11px; line-height: 1.6; }
+.schedule-generator-hint { color: var(--text-muted); }
+.schedule-generator-feedback { color: var(--text-main); }
+.schedule-generator-feedback:empty { display: none; }
+
 .week-strip {
   display: grid;
   grid-template-columns: repeat(7, 1fr);

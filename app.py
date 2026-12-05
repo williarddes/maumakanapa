@@ -15,6 +15,36 @@ def row_to_dict(row):
     return dict(row) if row is not None else None
 
 
+def buat_jadwal_otomatis(kandidat, budget):
+    """Isi jadwal sesuai prioritas, sambil menyisihkan biaya slot berikutnya."""
+    prioritas = ["Makan Siang", "Sarapan", "Makan Malam"]
+    jadwal = {slot: None for slot in prioritas}
+    if not kandidat:
+        return jadwal
+
+    harga_minimum = min(menu["default_price"] for menu in kandidat)
+    jumlah_makan = min(3, budget // harga_minimum)
+    sisa = budget
+    terpilih = []
+    for i in range(jumlah_makan):
+        # Cadangkan harga termurah agar slot berikutnya tetap dapat terisi.
+        cadangan = harga_minimum * (jumlah_makan - i - 1)
+        pilihan = [menu for menu in kandidat if menu["default_price"] <= sisa - cadangan]
+        # Dahulukan Makanan Berat dari menu yang sudah lolos preferensi dan budget.
+        makanan_berat = [menu for menu in pilihan if menu["category"] == "Makanan Berat"]
+        if makanan_berat:
+            pilihan = makanan_berat
+        # Utamakan menu berbeda jika masih sesuai budget.
+        pilihan_baru = [menu for menu in pilihan if menu["id"] not in terpilih]
+        if pilihan_baru:
+            pilihan = pilihan_baru
+        menu = random.choice(pilihan)
+        jadwal[prioritas[i]] = menu
+        terpilih.append(menu["id"])
+        sisa -= menu["default_price"]
+    return jadwal
+
+
 def get_full_state(conn):
     cart_rows = conn.execute(
         """
@@ -420,6 +450,71 @@ def api_schedule_update():
             )
         conn.commit()
         return jsonify(get_full_state(conn))
+    finally:
+        conn.close()
+
+
+@app.route("/api/schedule/generate", methods=["POST"])
+def api_schedule_generate():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Kirim hari dan budget dalam objek JSON."}), 400
+
+    day_of_week = data.get("day_of_week")
+    budget = data.get("budget")
+    valid_days = {d[0]: d[2] for d in DAYS_OF_WEEK}
+    if not isinstance(day_of_week, str) or day_of_week not in valid_days:
+        return jsonify({"error": "Pilih hari yang valid untuk menyusun jadwal."}), 400
+    if type(budget) is not int or budget < 0:
+        return jsonify({"error": "Budget jadwal harus berupa bilangan bulat nol atau lebih."}), 400
+
+    conn = get_connection()
+    try:
+        # Minuman, camilan, dan stok bahan tidak menggantikan menu makan utama.
+        kategori_utama = ["Makanan Berat", "Mie & Bakso", "Warteg & Rumahan",
+                          "Soto & Kuah", "Street Food", "Cepat Saji"]
+        kandidat = [dict(r) for r in conn.execute("SELECT * FROM foods WHERE default_price > 0").fetchall()]
+        kandidat = [menu for menu in kandidat if menu["category"] in kategori_utama]
+        profile = conn.execute("SELECT dietary_pref FROM user_profile WHERE id = 1").fetchone()
+        preferensi = profile["dietary_pref"]
+        if preferensi == "Vegetarian":
+            kandidat = [menu for menu in kandidat if menu["is_vegetarian"]]
+        elif preferensi == "Hemat Anak Kos":
+            kandidat = [menu for menu in kandidat if menu["default_price"] <= 16000]
+        elif preferensi == "Pedas Lovers":
+            kandidat = [menu for menu in kandidat if menu["is_spicy"]]
+        if not kandidat:
+            return jsonify({"error": "Tidak ada menu makan utama yang sesuai preferensimu. Coba ubah preferensi di Pengaturan."}), 404
+
+        jadwal = buat_jadwal_otomatis(kandidat, budget)
+        menu_terpilih = [menu for menu in jadwal.values() if menu is not None]
+        if not menu_terpilih:
+            minimum = min(menu["default_price"] for menu in kandidat)
+            minimum_rupiah = f"Rp{minimum:,}".replace(",", ".")
+            return jsonify({"error": f"Budget belum cukup untuk satu menu. Siapkan minimal {minimum_rupiah} sesuai preferensimu."}), 400
+
+        for slot, menu in jadwal.items():
+            conn.execute(
+                """
+                INSERT INTO meal_schedule (day_of_week, day_index, meal_slot, food_id, custom_title, estimated_cost, calories)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(day_of_week, meal_slot) DO UPDATE SET
+                    food_id = excluded.food_id, custom_title = excluded.custom_title,
+                    estimated_cost = excluded.estimated_cost, calories = excluded.calories
+                """,
+                (day_of_week, valid_days[day_of_week], slot,
+                 menu["id"] if menu else None, menu["name"] if menu else "-",
+                 menu["default_price"] if menu else 0, menu["calories"] if menu else 0),
+            )
+        conn.commit()
+        result = get_full_state(conn)
+        result["generated_schedule"] = {
+            "day_of_week": day_of_week, "budget": budget, "preference": preferensi,
+            "filled_slots": len(menu_terpilih),
+            "total_cost": sum(menu["default_price"] for menu in menu_terpilih),
+            "total_calories": sum(menu["calories"] for menu in menu_terpilih),
+        }
+        return jsonify(result)
     finally:
         conn.close()
 
