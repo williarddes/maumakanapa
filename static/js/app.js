@@ -244,9 +244,17 @@
     const area = document.getElementById("randomizerAreaSelect").value;
     const foodType = document.getElementById("randomizerTypeSelect").value;
     const params = new URLSearchParams({ area, food_type: foodType });
-    const data = await apiFetch(`/api/randomizer?${params.toString()}`);
-
     const box = document.getElementById("randomizerResult");
+    let data;
+    try {
+      data = await apiFetch(`/api/randomizer?${params.toString()}`);
+    } catch (error) {
+      box.classList.add("hidden");
+      box.innerHTML = "";
+      showToast(error.message);
+      return;
+    }
+
     const food = data.food;
     const addon = data.combo_addon;
     const comboText = addon
