@@ -390,6 +390,14 @@
           <!-- Populated by JS -->
         </div>
 
+        <form class="schedule-generator" id="autoScheduleForm">
+          <label for="scheduleBudgetInput">Budget jadwal (Rp)</label>
+          <input type="number" id="scheduleBudgetInput" min="0" step="5000" required inputmode="numeric" placeholder="Contoh: 40000" />
+          <button type="submit" class="btn-primary" id="generateScheduleBtn">🎲 Susun Jadwal Otomatis</button>
+          <p class="schedule-generator-hint">Mengganti menu hari yang dipilih sesuai preferensi tersimpan. Prioritas: siang → pagi → malam.</p>
+          <p class="schedule-generator-feedback" id="autoScheduleFeedback" role="status" aria-live="polite"></p>
+        </form>
+
         <div class="schedule-slots" id="scheduleSlots">
           <!-- Populated by JS -->
         </div>
