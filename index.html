@@ -1,99 +1,629 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#F97316">
-  <title>Mau Makan Apa?</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mau Makan Apa? — Edisi Anak Kos &amp; Mahasiswa UI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
 </head>
 <body>
-  <a class="skip" href="#utama">Lewati ke konten utama</a>
+  <!-- TOP NAVBAR -->
+  <header class="top-navbar">
+    <div class="container navbar-inner">
+      <a href="#top" class="brand" id="brandHomeBtn">
+        <span class="brand-icon" aria-hidden="true">🍜</span>
+        <span class="brand-text">
+          <strong>Mau Makan Apa?</strong>
+          <small>Edisi Anak Kos &amp; Mahasiswa UI</small>
+        </span>
+      </a>
 
-  <div class="layout">
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input
+          type="search"
+          id="realTimeSearch"
+          placeholder="Cari makanan, kantin, atau warung (misal: Geprek, Kutek, Kopi)..."
+          autocomplete="off"
+        />
+        <button type="button" id="clearSearchBtn" class="clear-search hidden" title="Hapus pencarian">✕</button>
+      </div>
 
-    <!-- ===== Sidebar / panel pengaturan ===== -->
-    <aside class="sidebar">
-      <div class="brand">🍜 Mau Makan Apa?</div>
+      <div class="nav-quick-pills" role="group" aria-label="Filter cepat navbar">
+        <button type="button" class="nav-pill active" data-quick="all">Semua</button>
+        <button type="button" class="nav-pill" data-quick="hemat">Hemat Anak Kos</button>
+        <button type="button" class="nav-pill" data-quick="lowcal">Di Bawah 500 kkal</button>
+        <button type="button" class="nav-pill" data-quick="kampus">Area Kampus UI</button>
+      </div>
 
-      <form class="form" id="form" autocomplete="off">
-        <div class="field area-budget">
-          <label for="budget">Budget Harian (Rp)</label>
-          <input id="budget" type="number" inputmode="numeric" min="10000" max="500000" step="5000" value="40000">
+      <div class="nav-actions">
+        <button type="button" class="nav-icon-btn" id="navProfileBtn" title="Profil Mahasiswa">
+          <span class="avatar-dot">🦉</span>
+          <span class="nav-action-label" id="navUserName">Profil</span>
+        </button>
+        <button type="button" class="nav-fav-btn" id="navWishlistFilterBtn" title="Lihat Favorit Saya">
+          <span class="heart-icon">❤️</span>
+          <span>Favorit Saya</span>
+          <span class="badge-pill" id="navWishlistCount">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- QUICK CATEGORY TOOLBAR -->
+    <div class="category-toolbar">
+      <div class="container toolbar-grid">
+        <div class="toolbar-group">
+          <span class="toolbar-label">Kategori Spesial</span>
+          <div class="toolbar-chips">
+            <button type="button" class="chip chip-tag" data-tag="Vegetarian">🥗 Vegetarian</button>
+            <button type="button" class="chip chip-tag" data-tag="Pedas">🌶️ Pedas</button>
+            <button type="button" class="chip chip-tag" data-tag="Street Food">🍢 Street Food</button>
+            <button type="button" class="chip chip-tag" data-tag="Café">☕ Café</button>
+            <button type="button" class="chip chip-tag" data-tag="Cepat Saji">⚡ Cepat Saji</button>
+          </div>
         </div>
 
-        <div class="chips area-chips" id="chips" aria-label="Pilihan budget cepat"></div>
-
-        <div class="field area-kategori">
-          <label for="kategori">Kategori Makanan</label>
-          <select id="kategori">
-            <option>Semua</option>
-            <option>Hemat</option>
-            <option>Kenyang</option>
-          </select>
+        <div class="toolbar-group">
+          <span class="toolbar-label">Lokasi Kampus UI &amp; Kos</span>
+          <div class="toolbar-chips">
+            <button type="button" class="chip chip-area" data-area="fasilkom">Fasilkom</button>
+            <button type="button" class="chip chip-area" data-area="fib">FIB</button>
+            <button type="button" class="chip chip-area" data-area="teknik">Teknik</button>
+            <button type="button" class="chip chip-area" data-area="ekonomi">Ekonomi</button>
+            <button type="button" class="chip chip-area" data-area="hukum">Hukum</button>
+            <button type="button" class="chip chip-area" data-area="vokasi">Vokasi</button>
+            <button type="button" class="chip chip-area chip-depok" data-area="kutek">Kutek</button>
+            <button type="button" class="chip chip-area chip-depok" data-area="kukusan">Kukusan</button>
+            <button type="button" class="chip chip-area chip-depok" data-area="barel">Barel</button>
+            <button type="button" class="chip chip-area chip-depok" data-area="margonda">Margonda</button>
+            <button type="button" class="chip chip-area chip-depok" data-area="beji">Beji</button>
+          </div>
         </div>
 
-        <button class="btn area-btn" id="btnBuat" type="submit">Buat Jadwal Makan</button>
-      </form>
+        <div class="toolbar-group">
+          <span class="toolbar-label">Budget Hemat</span>
+          <div class="toolbar-chips">
+            <button type="button" class="chip chip-budget" data-maxprice="15000">&lt; Rp15rb</button>
+            <button type="button" class="chip chip-budget" data-maxprice="25000">&lt; Rp25rb</button>
+            <button type="button" class="chip chip-budget" data-maxprice="40000">&lt; Rp40rb</button>
+          </div>
+        </div>
+
+        <div class="toolbar-group">
+          <span class="toolbar-label">Minuman &amp; Jajanan</span>
+          <div class="toolbar-chips">
+            <button type="button" class="chip chip-cat" data-category="Minuman & Kopi">🧋 Kopi &amp; Boba</button>
+            <button type="button" class="chip chip-cat" data-category="Jajanan Pasar & Roti">🥟 Jajanan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="container main-layout" id="top">
+    <!-- LEFT / CENTER CONTENT COLUMN -->
+    <div class="content-column">
+      <!-- HERO BANNER -->
+      <section class="hero-banner" aria-label="Banner dan Pengacak Menu Otomatis">
+        <div class="hero-decor-left" aria-hidden="true"></div>
+        <div class="hero-decor-right" aria-hidden="true"></div>
+
+        <div class="hero-top">
+          <div class="hero-mascot-wrap">
+            <img
+              src="/static/images/owl-mascot.jpg"
+              alt="Maskot burung hantu berkacamata memakai jaket almamater kuning khas Fasilkom UI"
+              class="hero-mascot"
+            />
+            <span class="mascot-badge">Makara Owl • Fasilkom UI</span>
+          </div>
+
+          <div class="hero-copy">
+            <div class="hero-eyebrow">🦉 Spesial Mahasiswa UI &amp; Anak Kos Depok</div>
+            <h1>Bingung Mau Makan Apa di UI?</h1>
+            <p class="hero-subtitle">
+              Temukan kuliner hemat di kantin fakultas (Fasilkom, FIB, Teknik, FEB, FH, Vokasi) hingga area kos
+              <strong>Kutek, Kukusan, Barel, Margonda, &amp; Beji</strong> — lengkap dengan estimasi kalori &amp; pengacak otomatis sesuai sisa uangmu!
+            </p>
+          </div>
+        </div>
+
+        <!-- RANDOMIZER / QUICK FILTER BAR -->
+        <div class="hero-randomizer-bar">
+          <div class="hero-select-wrap">
+            <span class="select-icon" aria-hidden="true">📍</span>
+            <select id="randomizerAreaSelect" aria-label="Pilih lokasi">
+              <option value="all">Semua Lokasi (UI &amp; Depok)</option>
+              <option value="fasilkom">Kantin Fasilkom (Pacil)</option>
+              <option value="fib">Kantin FIB (Kansas)</option>
+              <option value="teknik">Kantin Teknik (Katek)</option>
+              <option value="ekonomi">Kantin Ekonomi (FEB)</option>
+              <option value="hukum">Kantin Hukum (FHUI)</option>
+              <option value="vokasi">Kantin Vokasi UI</option>
+              <option value="kutek">Area Kos Kutek</option>
+              <option value="kukusan">Area Kos Kukusan</option>
+              <option value="barel">Area Barel (Belakang Rel)</option>
+              <option value="margonda">Margonda Raya</option>
+              <option value="beji">Beji, Depok</option>
+            </select>
+          </div>
+
+          <div class="hero-divider" aria-hidden="true"></div>
+
+          <div class="hero-select-wrap">
+            <span class="select-icon" aria-hidden="true">🍽️</span>
+            <select id="randomizerTypeSelect" aria-label="Pilih jenis makanan">
+              <option value="all">Semua Jenis Makanan</option>
+              <option value="ayam">Olahan Ayam &amp; Geprek</option>
+              <option value="mie">Mie, Bakso &amp; Seblak</option>
+              <option value="warteg">Warteg &amp; Nasi Uduk</option>
+              <option value="vegetarian">Menu Vegetarian</option>
+              <option value="pedas">Menu Pedas</option>
+              <option value="kopi">Kopi, Boba &amp; Café</option>
+              <option value="jajanan">Jajanan &amp; Cemilan</option>
+            </select>
+          </div>
+
+          <button type="button" id="randomizeBtn" class="btn-randomize">
+            <span>🎲 Acak Menu</span>
+            <small id="randomizeBudgetHint">(Sesuai Sisa Budget)</small>
+          </button>
+        </div>
+
+        <!-- RANDOMIZER RESULT SPOTLIGHT -->
+        <div id="randomizerResult" class="randomizer-result hidden" aria-live="polite"></div>
+      </section>
+
+      <!-- ACTIVE FILTER BAR -->
+      <div id="activeFilterBanner" class="active-filter-banner hidden">
+        <div class="filter-summary">
+          <span>Filter aktif:</span>
+          <strong id="activeFilterText">Semua Menu</strong>
+          <span class="result-count" id="catalogResultCount"></span>
+        </div>
+        <button type="button" id="resetFiltersBtn" class="btn-reset-filter">Reset Semua Filter</button>
+      </div>
+
+      <!-- CATALOG SECTION 1: DALAM KAMPUS UI -->
+      <section class="catalog-section" id="catalogKampusSection">
+        <div class="section-header">
+          <div>
+            <h2>🎓 Katalog Makanan Dalam Kampus UI</h2>
+            <p class="section-desc">Pilihan favorit kantin fakultas lengkap dengan range harga &amp; estimasi kalori (kkal)</p>
+          </div>
+          <span class="section-pill" id="kampusCountBadge">12 menu</span>
+        </div>
+        <div class="food-grid" id="kampusFoodGrid"></div>
+      </section>
+
+      <!-- AREA RECOMMENDATIONS CAROUSEL -->
+      <section class="area-section" id="areaSection">
+        <div class="section-header">
+          <div>
+            <h2>📍 Rekomendasi Berdasarkan Area</h2>
+            <p class="section-desc">Klik area kampus atau kos di Depok untuk melihat daftar warung &amp; kantinnya</p>
+          </div>
+          <div class="carousel-arrows">
+            <button type="button" class="arrow-btn" id="areaPrevBtn" aria-label="Geser kiri">‹</button>
+            <button type="button" class="arrow-btn" id="areaNextBtn" aria-label="Geser kanan">›</button>
+          </div>
+        </div>
+        <div class="area-cards-track" id="areaCardsTrack">
+          <button type="button" class="area-card" data-area="fasilkom">
+            <div class="area-map-bg"></div>
+            <span class="area-pin">📍</span>
+            <strong>Area Fasilkom</strong>
+            <small>Kantin Pacil &amp; Balairung</small>
+          </button>
+          <button type="button" class="area-card" data-area="fib">
+            <div class="area-map-bg"></div>
+            <span class="area-pin">📍</span>
+            <strong>Area FIB</strong>
+            <small>Kantin Sastra (Kansas)</small>
+          </button>
+          <button type="button" class="area-card" data-area="teknik">
+            <div class="area-map-bg"></div>
+            <span class="area-pin">📍</span>
+            <strong>Area Teknik</strong>
+            <small>Kantin Teknik (Katek)</small>
+          </button>
+          <button type="button" class="area-card" data-area="vokasi">
+            <div class="area-map-bg"></div>
+            <span class="area-pin">📍</span>
+            <strong>Area Vokasi</strong>
+            <small>Kantin Vokasi UI</small>
+          </button>
+          <button type="button" class="area-card" data-area="ekonomi">
+            <div class="area-map-bg"></div>
+            <span class="area-pin">📍</span>
+            <strong>Area Ekonomi</strong>
+            <small>Kantin FEB UI</small>
+          </button>
+          <button type="button" class="area-card" data-area="hukum">
+            <div class="area-map-bg"></div>
+            <span class="area-pin">📍</span>
+            <strong>Area Hukum</strong>
+            <small>Kantin FHUI</small>
+          </button>
+          <button type="button" class="area-card area-card-depok" data-area="kutek">
+            <div class="area-map-bg"></div>
+            <span class="area-pin">🏠</span>
+            <strong>Area Kutek</strong>
+            <small>Kukusan Teknik</small>
+          </button>
+          <button type="button" class="area-card area-card-depok" data-area="kukusan">
+            <div class="area-map-bg"></div>
+            <span class="area-pin">🏠</span>
+            <strong>Area Kukusan</strong>
+            <small>Kukusan Kelurahan</small>
+          </button>
+          <button type="button" class="area-card area-card-depok" data-area="barel">
+            <div class="area-map-bg"></div>
+            <span class="area-pin">🚆</span>
+            <strong>Area Barel</strong>
+            <small>Belakang Rel St. UI</small>
+          </button>
+          <button type="button" class="area-card area-card-depok" data-area="margonda">
+            <div class="area-map-bg"></div>
+            <span class="area-pin">☕</span>
+            <strong>Area Margonda</strong>
+            <small>Café &amp; Kuliner Hits</small>
+          </button>
+          <button type="button" class="area-card area-card-depok" data-area="beji">
+            <div class="area-map-bg"></div>
+            <span class="area-pin">🍢</span>
+            <strong>Area Beji</strong>
+            <small>Street Food &amp; Segar</small>
+          </button>
+        </div>
+      </section>
+
+      <!-- EXPLORE OFF-CAMPUS CATEGORIES -->
+      <section class="explore-section" id="exploreSection">
+        <div class="section-header">
+          <div>
+            <h2>🛵 Jelajahi Lebih Banyak Kategori (Di Luar Area Kampus UI)</h2>
+            <p class="section-desc">Café, minuman kekinian, jajanan pasar, warteg, hingga stok kebutuhan kos di sekitar Depok</p>
+          </div>
+        </div>
+
+        <div class="category-showcase-grid">
+          <button type="button" class="showcase-card" data-category="Minuman & Kopi">
+            <img src="/static/images/foods/boba-drink.svg" alt="Minuman Segar & Kopi" />
+            <div>
+              <strong>Minuman Segar &amp; Kopi</strong>
+              <small>Es Kopi Susu, Boba, Matcha</small>
+            </div>
+          </button>
+          <button type="button" class="showcase-card" data-category="Jajanan Pasar & Roti">
+            <img src="/static/images/foods/jajanan-pasar.svg" alt="Jajanan Pasar & Roti" />
+            <div>
+              <strong>Jajanan Pasar &amp; Roti</strong>
+              <small>Bakpao, Kue Cubit, Risoles</small>
+            </div>
+          </button>
+          <button type="button" class="showcase-card" data-category="Café & Coffee Shop">
+            <img src="/static/images/foods/cafe-brunch.svg" alt="Café & Coffee Shop Margonda" />
+            <div>
+              <strong>Café &amp; Coffee Shop Sekitar Margonda</strong>
+              <small>Brunch menu, Pasta, Croissant</small>
+            </div>
+          </button>
+          <button type="button" class="showcase-card" data-category="Kebutuhan Harian">
+            <img src="/static/images/foods/stok-kos.svg" alt="Supermarket & Kebutuhan Harian" />
+            <div>
+              <strong>Supermarket &amp; Kebutuhan Harian</strong>
+              <small>Indomie, Telur, Roti Tawar</small>
+            </div>
+          </button>
+          <button type="button" class="showcase-card" data-category="Warteg & Rumahan">
+            <img src="/static/images/foods/nasi-warteg.svg" alt="Warteg & Masakan Rumahan" />
+            <div>
+              <strong>Warteg &amp; Masakan Rumahan</strong>
+              <small>Lauk Hemat Anak Kos Kutek</small>
+            </div>
+          </button>
+          <button type="button" class="showcase-card" data-category="Street Food">
+            <img src="/static/images/foods/seblak.svg" alt="Street Food & Angkringan" />
+            <div>
+              <strong>Street Food &amp; Angkringan</strong>
+              <small>Seblak, Pecel Lele, Taichan</small>
+            </div>
+          </button>
+          <button type="button" class="showcase-card" data-category="Cemilan & Snack">
+            <img src="/static/images/foods/salad-bowl.svg" alt="Cemilan & Snack Anak Kos" />
+            <div>
+              <strong>Cemilan &amp; Snack Anak Kos</strong>
+              <small>Dimsum Mentai, Salad Buah</small>
+            </div>
+          </button>
+          <button type="button" class="showcase-card" data-category="Cepat Saji">
+            <img src="/static/images/foods/burger-fries.svg" alt="Cepat Saji & Grup Makan" />
+            <div>
+              <strong>Cepat Saji &amp; Delivery Kos</strong>
+              <small>Burger, Fries, Paket Hemat</small>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- CATALOG SECTION 2: LUAR KAMPUS UI (DEPOK) -->
+      <section class="catalog-section" id="catalogLuarSection">
+        <div class="section-header">
+          <div>
+            <h2>🏘️ Kuliner Luar Kampus UI (Kutek, Kukusan, Barel, Margonda, Beji)</h2>
+            <p class="section-desc">Menu andalan anak kos sekitar Depok dengan estimasi kalori &amp; harga transparan</p>
+          </div>
+          <span class="section-pill" id="luarCountBadge">16 menu</span>
+        </div>
+        <div class="food-grid" id="luarFoodGrid"></div>
+      </section>
+
+      <!-- EMPTY STATE -->
+      <div id="emptyCatalogState" class="empty-state hidden">
+        <div class="empty-emoji">🦉</div>
+        <h3>Menu yang kamu cari belum ketemu</h3>
+        <p>Coba ubah kata kunci pencarian, hapus filter budget, atau klik Reset Filter untuk melihat semua kuliner UI &amp; Depok.</p>
+        <button type="button" id="emptyResetBtn" class="btn-primary">Tampilkan Semua Menu</button>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR (DESKTOP STICKY + MOBILE/TABLET DRAWER TARGETS) -->
+    <aside class="right-sidebar" id="rightSidebar" aria-label="Sidebar Jadwal, Keranjang, Budget, dan Akun">
+      <div class="sidebar-mobile-header">
+        <strong id="sidebarDrawerTitle">Panel Anak Kos</strong>
+        <button type="button" id="closeSidebarDrawerBtn" class="close-drawer-btn" aria-label="Tutup panel">✕</button>
+      </div>
+
+      <!-- 1. JADWAL MAKAN MINGGUAN -->
+      <section class="sidebar-card" id="panelSchedule">
+        <div class="sidebar-card-header">
+          <h3>📅 Jadwal Makan Mingguan</h3>
+          <span class="mini-tag" id="scheduleDaySummary">Senin</span>
+        </div>
+
+        <div class="week-strip" id="weekStrip" role="tablist" aria-label="Hari Senin sampai Minggu">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="schedule-slots" id="scheduleSlots">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- 2. KERANJANG SAYA & WISHLIST -->
+      <section class="sidebar-card" id="panelCart">
+        <div class="sidebar-card-header">
+          <div class="cart-tabs" role="tablist">
+            <button type="button" class="cart-tab active" data-carttab="cart">
+              🛒 Keranjang <span class="tab-count" id="cartTabCount">0</span>
+            </button>
+            <button type="button" class="cart-tab" data-carttab="wishlist">
+              ❤️ Wishlist <span class="tab-count" id="wishlistTabCount">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="cartView" class="cart-view">
+          <div id="cartItemsList" class="cart-items-list"></div>
+          <div class="cart-footer">
+            <div class="cart-subtotal-row">
+              <span>Subtotal Keranjang</span>
+              <strong id="cartSubtotalDisplay">Rp0</strong>
+            </div>
+            <div class="cart-cal-row">
+              <span>Estimasi Total Kalori</span>
+              <span id="cartCaloriesDisplay">0 kkal</span>
+            </div>
+            <button type="button" id="openCheckoutBtn" class="btn-checkout">
+              <span>Checkout via GoFood / GrabFood</span>
+              <span class="platform-badges">
+                <span class="badge-go">Go</span>
+                <span class="badge-grab">Grab</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div id="wishlistView" class="wishlist-view hidden">
+          <div id="wishlistItemsList" class="cart-items-list"></div>
+        </div>
+      </section>
+
+      <!-- 3. BUDGET SAYA HARI INI -->
+      <section class="sidebar-card" id="panelBudget">
+        <div class="sidebar-card-header">
+          <h3>💰 Budget Saya Hari Ini</h3>
+          <button type="button" id="resetSpentBtn" class="link-btn" title="Reset pengeluaran hari ini menjadi Rp0">Reset Terpakai</button>
+        </div>
+
+        <div class="budget-input-group">
+          <label for="dailyBudgetInput">Total Budget Harian (Rp)</label>
+          <div class="budget-input-row">
+            <span class="currency-prefix">Rp</span>
+            <input type="number" id="dailyBudgetInput" min="0" step="5000" value="60000" />
+            <button type="button" id="saveBudgetBtn" class="btn-save-budget">Simpan</button>
+          </div>
+          <div class="budget-presets">
+            <button type="button" class="preset-btn" data-budget="35000">35rb</button>
+            <button type="button" class="preset-btn" data-budget="50000">50rb</button>
+            <button type="button" class="preset-btn" data-budget="75000">75rb</button>
+            <button type="button" class="preset-btn" data-budget="100000">100rb</button>
+          </div>
+        </div>
+
+        <div class="budget-progress-wrap">
+          <div class="progress-track">
+            <div class="progress-fill" id="budgetProgressBar" style="width: 30%;"></div>
+          </div>
+          <div class="budget-stats-row">
+            <span>Terpakai: <strong id="budgetSpentDisplay">Rp0</strong></span>
+            <span class="remaining-text" id="budgetRemainingDisplay">Sisa: Rp0</span>
+          </div>
+        </div>
+
+        <button type="button" id="toggleTipsBtn" class="tips-toggle-btn">
+          <span>💡 Tips Hemat &amp; Rekomendasi Warung</span>
+          <span id="tipsArrow">▾</span>
+        </button>
+        <div id="tipsHematBox" class="tips-hemat-box hidden">
+          <ul>
+            <li><strong>Tanggal Tua (&lt; Rp15rb):</strong> Warteg Bahari Kutek, Nasi Uduk FEB, atau Bakpao &amp; Kue Cubit Kutek.</li>
+            <li><strong>Gratis Ongkir Jalan Kaki:</strong> Kantin Fasilkom, Kansas FIB, dan Katek Teknik cuma 5 menit antar fakultas.</li>
+            <li><strong>Combo Kenyang &amp; Sehat:</strong> Soto Ayam Vokasi (380 kkal) + Tahu Tek Fasilkom tetap di bawah Rp30rb!</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 4. NAVIGASI AKUN -->
+      <section class="sidebar-card" id="panelAccount">
+        <div class="sidebar-card-header">
+          <h3>👤 Navigasi Akun</h3>
+          <span class="mini-tag" id="sidebarFacultyTag">Fasilkom UI</span>
+        </div>
+        <nav class="account-nav-list" aria-label="Navigasi Akun Mahasiswa">
+          <button type="button" class="account-nav-item" data-account-modal="profile">
+            <span>🧑‍🎓 Profil Saya</span>
+            <span class="chevron">›</span>
+          </button>
+          <button type="button" class="account-nav-item" data-account-modal="orders">
+            <span>🧾 Riwayat Pesanan</span>
+            <span class="badge-count-sm" id="orderHistoryBadge">0</span>
+          </button>
+          <button type="button" class="account-nav-item" data-account-modal="address">
+            <span>📍 Alamat Pengiriman Kos</span>
+            <span class="chevron">›</span>
+          </button>
+          <button type="button" class="account-nav-item" data-account-modal="settings">
+            <span>⚙️ Pengaturan &amp; Kalori</span>
+            <span class="chevron">›</span>
+          </button>
+        </nav>
+      </section>
     </aside>
+  </main>
 
-    <!-- ===== Konten utama ===== -->
-    <main class="konten" id="utama">
-      <header class="hero">
-        <h1>Mau Makan Apa?</h1>
-        <p>Atur budget harian, dapatkan jadwal makan, dan temukan warung terbaik di sekitar kampus.</p>
-      </header>
+  <!-- BACKDROP FOR TABLET/MOBILE DRAWER & MODALS -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
 
-      <!-- Status dompet -->
-      <section aria-labelledby="h-dompet">
-        <h2 id="h-dompet">💰 Status Dompet</h2>
-        <div class="metrik">
-          <div class="metrik-kartu"><span>Total Budget</span><strong id="mBudget"></strong></div>
-          <div class="metrik-kartu"><span>Estimasi Pengeluaran</span><strong id="mTotal"></strong></div>
-          <div class="metrik-kartu m-sisa"><span>Sisa Uang</span><strong id="mSisa"></strong><em id="mStatus"></em></div>
-        </div>
-        <div class="progress">
-          <div class="track"><div class="bar" id="bar" role="progressbar" aria-label="Pemakaian budget" aria-valuemin="0" aria-valuemax="100"></div></div>
-          <small id="persen"></small>
-        </div>
-        <div class="notif" id="notif" role="status"></div>
-      </section>
+  <!-- TABLET & MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav" aria-label="Navigasi Bawah Tablet dan Mobile">
+    <button type="button" class="bottom-nav-btn active" data-bnav="home">
+      <span class="bnav-icon">🏠</span>
+      <span>Beranda</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-bnav="catalog">
+      <span class="bnav-icon">🍱</span>
+      <span>Katalog</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-bnav="schedule">
+      <span class="bnav-icon">📅</span>
+      <span>Jadwal</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-bnav="cart">
+      <span class="bnav-icon">🛒</span>
+      <span>Keranjang</span>
+      <span class="bnav-badge hidden" id="mobileCartBadge">0</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-bnav="account">
+      <span class="bnav-icon">💰</span>
+      <span>Budget</span>
+    </button>
+  </nav>
 
-      <!-- Jadwal makan -->
-      <section aria-labelledby="h-jadwal">
-        <div class="judul-baris">
-          <h2 id="h-jadwal">🍽️ Jadwal Makan Hari Ini</h2>
-          <div class="aksi">
-            <button class="btn" id="btnAcak" type="button">🎲 Acak Ulang Menu</button>
-            <button class="btn btn-garis" id="btnSalin" type="button">📋 Salin Jadwal</button>
-          </div>
-        </div>
-        <div class="jadwal" id="jadwal"></div>
-      </section>
-
-      <!-- Warung sekitar kampus -->
-      <section aria-labelledby="h-warung">
-        <h2 id="h-warung">📍 Warung Sekitar Kampus</h2>
-        <div class="toolbar">
-          <input id="cari" type="search" placeholder="Cari warung atau menu andalan…" aria-label="Cari warung">
-          <select id="urutan" aria-label="Urutkan warung">
-            <option value="harga">Harga termurah</option>
-            <option value="jarak">Jarak terdekat</option>
-            <option value="rating">Rating tertinggi</option>
-          </select>
-          <div class="tab-bar" role="tablist" aria-label="Tampilan warung">
-            <button class="tab" id="tabKartu" role="tab" aria-selected="true" type="button">Kartu</button>
-            <button class="tab" id="tabTabel" role="tab" aria-selected="false" type="button">Tabel</button>
-          </div>
-        </div>
-        <div class="grid-warung" id="warungKartu"></div>
-        <div class="scroll-x hidden" id="warungTabel"></div>
-        <p class="kosong hidden" id="kosong">Belum ada warung yang cocok. Coba kata kunci lain.</p>
-      </section>
-    </main>
+  <!-- FOOD DETAIL MODAL -->
+  <div id="foodDetailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal-card modal-detail">
+      <button type="button" class="modal-close" data-close-modal="foodDetailModal" aria-label="Tutup detail">✕</button>
+      <div id="foodDetailBody"></div>
+    </div>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="script.js"></script>
+  <!-- ASSIGN TO WEEKLY SCHEDULE MODAL -->
+  <div id="scheduleModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="scheduleModalTitle">
+    <div class="modal-card modal-sm">
+      <button type="button" class="modal-close" data-close-modal="scheduleModal" aria-label="Tutup modal jadwal">✕</button>
+      <h3 id="scheduleModalTitle">📅 Pilih Menu Jadwal Makan</h3>
+      <p class="modal-subtitle" id="scheduleModalSubtitle"></p>
+      <div class="form-group">
+        <label for="scheduleFoodSelect">Pilih Makanan / Minuman</label>
+        <select id="scheduleFoodSelect"></select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="clearSlotBtn" class="btn-secondary">Kosongkan Slot</button>
+        <button type="button" id="saveSlotBtn" class="btn-primary">Simpan ke Jadwal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECKOUT GOFOOD / GRABFOOD MODAL -->
+  <div id="checkoutModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="checkoutModalTitle">
+    <div class="modal-card modal-md">
+      <button type="button" class="modal-close" data-close-modal="checkoutModal" aria-label="Tutup checkout">✕</button>
+      <h3 id="checkoutModalTitle">🛵 Checkout via GoFood / GrabFood</h3>
+      <p class="modal-subtitle">Pesanan akan dicatat di riwayat dan otomatis memperbarui sisa budget harianmu.</p>
+
+      <div class="platform-selector">
+        <label class="platform-option active" data-platform="GoFood">
+          <input type="radio" name="platform" value="GoFood" checked />
+          <span class="plat-dot go">Go</span>
+          <div>
+            <strong>GoFood</strong>
+            <small>Promo Mahasiswa UI</small>
+          </div>
+        </label>
+        <label class="platform-option" data-platform="GrabFood">
+          <input type="radio" name="platform" value="GrabFood" />
+          <span class="plat-dot grab">Grab</span>
+          <div>
+            <strong>GrabFood</strong>
+            <small>Hemat Ongkir Depok</small>
+          </div>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label for="checkoutAreaSelect">Area Pengiriman</label>
+        <select id="checkoutAreaSelect">
+          <option value="Kutek">Kutek (Kukusan Teknik)</option>
+          <option value="Kukusan">Kukusan</option>
+          <option value="Barel">Barel (Belakang Rel)</option>
+          <option value="Margonda">Margonda Raya</option>
+          <option value="Beji">Beji, Depok</option>
+          <option value="Kampus UI (Fasilkom / FIB / Teknik)">Dalam Kampus UI</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="checkoutAddressInput">Alamat Lengkap Kos / Gedung</label>
+        <textarea id="checkoutAddressInput" rows="2"></textarea>
+      </div>
+
+      <div class="checkout-summary-box" id="checkoutSummaryBox"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" data-close-modal="checkoutModal">Batal</button>
+        <button type="button" id="confirmCheckoutBtn" class="btn-primary">Konfirmasi &amp; Pesan Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACCOUNT MODAL (Profil, Riwayat, Alamat, Pengaturan) -->
+  <div id="accountModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+    <div class="modal-card modal-md">
+      <button type="button" class="modal-close" data-close-modal="accountModal" aria-label="Tutup modal akun">✕</button>
+      <h3 id="accountModalTitle">Akun Mahasiswa UI</h3>
+      <div id="accountModalBody"></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="/static/js/app.js"></script>
 </body>
 </html>
