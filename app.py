@@ -240,7 +240,9 @@ def api_randomizer():
 
         candidates = [dict(r) for r in conn.execute(base_query, params).fetchall()]
         if not candidates:
-            candidates = [dict(r) for r in conn.execute("SELECT * FROM foods").fetchall()]
+            return jsonify({
+                "error": "Tidak ada menu yang sesuai dengan filter yang dipilih. Coba ubah lokasi atau jenis makanan."
+            }), 404
 
         affordable = [f for f in candidates if f["default_price"] <= effective_budget]
         within_budget = True
