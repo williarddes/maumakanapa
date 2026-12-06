@@ -110,7 +110,7 @@ pytest -v --cov=core --cov=repo --cov=app
 
 - **Williard Desnine** — Lapisan `app/` (rute API, error handler, cookie pengunjung anonim), lapisan `repo/`, skema & seed database, dan kontrak API.
 - **Razan Adli Amirta** — Lapisan `core/` (`models`, `budget`, `randomizer`, `planner`), rangkaian uji `pytest` (T1–T13), GitHub Actions CI, dan dokumentasi teknis.
-- **Nicholas Osler** — Antarmuka Jinja, sistem desain CSS (`tokens`, `base`, `components`, `responsive`), modul ES frontend, aset visual, dan validasi pengguna.
+- **Nichlous Osler** — Antarmuka Jinja, sistem desain CSS (`tokens`, `base`, `components`, `responsive`), modul ES frontend, aset visual, validasi pengguna, perbaikan bug, dan juga simplifikasi kode.
 
 ## Penggunaan AI dan Sumber Aset
 
