@@ -59,7 +59,7 @@ export function renderCartPanel() {
             <div class="qty-group">
               <button type="button" class="qty-btn" data-aksi="cart-qty" data-menu-id="${entry.menu.id}" data-qty="${entry.qty - 1}" aria-label="Kurangi jumlah">${iconSvg("minus")}</button>
               <span class="qty-val tabular">${entry.qty}</span>
-              <button type="button" class="qty-btn" data-aksi="cart-qty" data-menu-id="${entry.menu.id}" data-qty="${entry.qty + 1}" aria-label="Tambah jumlah">${iconSvg("plus")}</button>
+              <button type="button" class="qty-btn" data-aksi="cart-qty" data-menu-id="${entry.menu.id}" data-qty="${entry.qty + 1}" aria-label="Tambah jumlah" ${entry.qty >= 20 ? "disabled" : ""}>${iconSvg("plus")}</button>
               <button type="button" class="qty-btn" data-aksi="cart-remove" data-menu-id="${entry.menu.id}" aria-label="Hapus dari keranjang">${iconSvg("trash")}</button>
             </div>
           </div>
@@ -110,6 +110,7 @@ export async function optimisticAddToCart(menuId, qty = 1) {
     if (existing) {
       existing.qty = Math.min(20, existing.qty + qty);
       existing.line_total = existing.menu.price_max * existing.qty;
+      existing.line_kcal = (existing.menu.kcal || 0) * existing.qty;
     } else {
       state.cart.items.unshift({
         menu: knownItem,

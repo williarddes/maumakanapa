@@ -41,7 +41,8 @@ def get_weekly_plan_map(
 def serialize_weekly_plan(
     plan_map: dict[int, dict[str, MenuItem]],
     *,
-    budget_kurang_days: dict[int, int] | None = None,
+    budget_kurang_days: dict[int, int | None] | None = None,
+    daily_budget: int | None = None,
 ) -> list[dict]:
     kurang = budget_kurang_days or {}
     days: list[dict] = []
@@ -59,14 +60,26 @@ def serialize_weekly_plan(
             else:
                 serialized_slots[waktu] = None
 
+        over_daily = (
+            daily_budget is not None
+            and bool(slots)
+            and total_price_max > daily_budget
+        )
+        is_kurang = (day_idx in kurang) or over_daily
+        cheapest_total = (
+            kurang.get(day_idx)
+            if day_idx in kurang
+            else (total_price_max if over_daily else None)
+        )
+
         entry = {
             "day_of_week": day_idx,
             "day_name": day_name,
             "slots": serialized_slots,
             "total_price_max": total_price_max,
             "total_kcal": total_kcal,
-            "budget_kurang": day_idx in kurang,
-            "cheapest_total": kurang.get(day_idx),
+            "budget_kurang": is_kurang,
+            "cheapest_total": cheapest_total,
         }
         days.append(entry)
     return days
@@ -110,10 +123,10 @@ def apply_generated_plan(
     results: list[DayPlanResult],
     *,
     overwrite: bool = False,
-) -> dict[int, int]:
+) -> dict[int, int | None]:
     if overwrite:
         conn.execute("DELETE FROM meal_plan WHERE visitor_id = ?", (visitor_id,))
-    kurang_map: dict[int, int] = {}
+    kurang_map: dict[int, int | None] = {}
     for day_res in results:
         if day_res.budget_kurang:
             kurang_map[day_res.day_of_week] = day_res.cheapest_total

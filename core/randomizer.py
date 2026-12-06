@@ -69,24 +69,27 @@ def kombinasi_kenyang(
         return None
 
     cap = sisa_budget // unit
-    dp: dict[tuple[int, int], dict[str, MenuItem]] = {(0, 0): {}}
+    dp: dict[tuple[int, int], tuple[int, dict[str, MenuItem]]] = {(0, 0): (0, {})}
 
     for waktu, items in kandidat.items():
-        baru: dict[tuple[int, int], dict[str, MenuItem]] = {}
-        for (biaya, kkal), pilihan in dp.items():
+        baru: dict[tuple[int, int], tuple[int, dict[str, MenuItem]]] = {}
+        for (biaya, kkal), (real_cost, pilihan) in dp.items():
             for item in items:
                 if item.kcal is None:
                     continue
                 b = biaya + ceil(item.price_max / unit)
                 k = kkal + item.kcal
-                if b <= cap and k <= target_kkal and (b, k) not in baru:
-                    baru[(b, k)] = {**pilihan, waktu: item}
+                next_real_cost = real_cost + item.price_max
+                if b <= cap and k <= target_kkal:
+                    existing = baru.get((b, k))
+                    if existing is None or next_real_cost < existing[0]:
+                        baru[(b, k)] = (next_real_cost, {**pilihan, waktu: item})
         dp = baru
         if not dp:
             return None
 
-    biaya_terbaik, kkal_terbaik = max(dp, key=lambda s: (s[1], -s[0]))
-    hasil = dp[(biaya_terbaik, kkal_terbaik)]
+    biaya_terbaik, kkal_terbaik = max(dp, key=lambda s: (s[1], -s[0], -dp[s][0]))
+    _, hasil = dp[(biaya_terbaik, kkal_terbaik)]
     if sum(item.price_max for item in hasil.values()) > sisa_budget:
         return None
     return hasil

@@ -56,3 +56,19 @@ def test_plan_generate_validasi_input(client):
     )
     assert res_bad_area.status_code == 400
     assert res_bad_area.get_json()["error"]["code"] == "VALIDATION_ERROR"
+
+    res_bad_overwrite = client.post(
+        "/api/plan/generate",
+        json={"overwrite": "false"},
+    )
+    assert res_bad_overwrite.status_code == 400
+    assert res_bad_overwrite.get_json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_plan_get_deteksi_budget_kurang_setelah_reload(client):
+    client.put("/api/budget", json={"daily_budget": 15000})
+    client.put("/api/plan/0/siang", json={"menu_item_id": 1})  # Rp18.000 > Rp15.000
+    days = client.get("/api/plan").get_json()["data"]
+    assert days[0]["budget_kurang"] is True
+    assert days[0]["cheapest_total"] == days[0]["total_price_max"]
+    assert days[1]["budget_kurang"] is False

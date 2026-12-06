@@ -104,8 +104,14 @@ export async function openPlanSlotDialog(day, waktu, currentMenuId) {
   subtitle.textContent = `Pilih menu untuk ${dayObj ? dayObj.day_name : ""} (${waktu})`;
 
   try {
-    const res = await api.getMenus({ waktu: editingSlot.waktu, limit: 50, urut: "nama" });
-    select.innerHTML = (res.data || [])
+    const firstPage = await api.getMenus({ waktu: editingSlot.waktu, limit: 50, page: 1, urut: "nama" });
+    const allItems = [...(firstPage.data || [])];
+    const totalPages = firstPage.meta?.total_pages || 1;
+    for (let p = 2; p <= totalPages; p += 1) {
+      const nextPage = await api.getMenus({ waktu: editingSlot.waktu, limit: 50, page: p, urut: "nama" });
+      allItems.push(...(nextPage.data || []));
+    }
+    select.innerHTML = allItems
       .map(
         (m) =>
           `<option value="${m.id}" ${Number(currentMenuId) === m.id ? "selected" : ""}>${esc(m.name)} (${formatRupiah(m.price_max)})</option>`

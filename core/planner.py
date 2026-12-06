@@ -34,13 +34,22 @@ def buat_jadwal_mingguan(
     for day in range(7):
         slot_manual = {} if overwrite else dict(existing.get(day, {}))
         slot_kosong = [w for w in MEAL_SLOTS if w not in slot_manual]
+        manual_total = sum(item.price_max for item in slot_manual.values())
 
         if not slot_kosong:
-            hasil_mingguan.append(DayPlanResult(day_of_week=day, slots=slot_manual))
+            over_budget = manual_total > budget_harian
+            hasil_mingguan.append(
+                DayPlanResult(
+                    day_of_week=day,
+                    slots=slot_manual,
+                    budget_kurang=over_budget,
+                    cheapest_total=manual_total if over_budget else None,
+                )
+            )
             kemarin = {w: item.id for w, item in slot_manual.items()}
             continue
 
-        sisa_budget = budget_harian - sum(item.price_max for item in slot_manual.values())
+        sisa_budget = budget_harian - manual_total
         kandidat_hari: dict[str, list[MenuItem]] = {}
         for w in slot_kosong:
             pool = list(kandidat_per_waktu.get(w, []))
@@ -49,14 +58,16 @@ def buat_jadwal_mingguan(
             kandidat_hari[w] = alternatif if alternatif else pool
 
         picked = acak_menu(kandidat_hari, sisa_budget, rng=rng)
+        kandidat_penuh = {w: list(kandidat_per_waktu.get(w, [])) for w in slot_kosong}
         if picked is None:
             # Coba ulang tanpa filter anti-pengulangan bila alternatif kemarin melebihi budget
-            kandidat_penuh = {w: list(kandidat_per_waktu.get(w, [])) for w in slot_kosong}
             picked = acak_menu(kandidat_penuh, sisa_budget, rng=rng)
 
         if picked is None:
-            termurah_kosong = hitung_kombinasi_termurah(kandidat_hari) or 0
-            total_termurah = termurah_kosong + sum(item.price_max for item in slot_manual.values())
+            termurah_kosong = hitung_kombinasi_termurah(kandidat_penuh)
+            total_termurah = (
+                termurah_kosong + manual_total if termurah_kosong is not None else None
+            )
             hasil_mingguan.append(
                 DayPlanResult(
                     day_of_week=day,

@@ -117,3 +117,28 @@ def test_t5_kombinasi_kenyang_cocok_dengan_brute_force():
         assert dp_kcal == best_bf[0]
         assert sum(i.price_max for i in dp_hasil.values()) <= sisa_budget
         assert dp_kcal <= target_kkal
+
+
+def test_t5_kombinasi_kenyang_pilih_biaya_asli_termurah_dalam_bucket():
+    kandidat = {
+        "sarapan": [
+            make_item(12400, item_id=1, kcal=400),
+            make_item(12100, item_id=2, kcal=400),
+        ],
+        "siang": [
+            make_item(12500, item_id=3, kcal=500),
+        ],
+    }
+    hasil = kombinasi_kenyang(kandidat, 25000, 1000, unit=500)
+    assert hasil is not None
+    assert hasil["sarapan"].id == 2
+    assert sum(i.price_max for i in hasil.values()) == 24600
+
+    # Dengan unit=100 (yang dipakai API), harga non-kelipatan 500 seperti 12200 + 12700 tetap ditemukan
+    kandidat_presisi = {
+        "sarapan": [make_item(12200, item_id=10, kcal=400)],
+        "siang": [make_item(12700, item_id=11, kcal=500)],
+    }
+    hasil_presisi = kombinasi_kenyang(kandidat_presisi, 25000, 1000, unit=100)
+    assert hasil_presisi is not None
+    assert sum(i.price_max for i in hasil_presisi.values()) == 24900

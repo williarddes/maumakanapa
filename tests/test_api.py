@@ -127,3 +127,12 @@ def test_p1_pages_vendor_wishlist_plan_dan_checkout_links(client):
     assert "gofood.co.id" in links[0]["gofood_url"]
     assert client.post("/api/checkout-links", json={"vendor_id": links[0]["vendor_id"], "platform": "gofood"}).status_code == 201
 
+
+def test_validasi_integer_overflow_64_bit_tidak_500(client):
+    huge = "999999999999999999999999"
+    assert client.get(f"/api/menu?harga_maks={huge}").status_code == 400
+    assert client.get(f"/api/menu?page={huge}").status_code == 400
+    assert client.get(f"/api/menu/{huge}").status_code == 400
+    assert client.put("/api/budget", json={"daily_budget": int(huge)}).status_code == 400
+    assert client.post("/api/cart", json={"menu_item_id": int(huge), "qty": 1}).status_code == 400
+

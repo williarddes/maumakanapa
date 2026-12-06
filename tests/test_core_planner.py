@@ -61,3 +61,58 @@ def test_t6_jadwal_mingguan_tandai_hari_budget_kurang():
     hasil = buat_jadwal_mingguan(kandidat, 30000, rng=random.Random(1))
     assert all(d.budget_kurang for d in hasil)
     assert all(d.cheapest_total == 42000 for d in hasil)
+
+
+def test_t6_cheapest_total_pakai_kandidat_penuh_saat_fallback():
+    kandidat = {
+        "sarapan": [_item(1, 10000, "sarapan"), _item(2, 15000, "sarapan")],
+        "siang": [_item(3, 15000, "siang")],
+        "malam": [_item(4, 10000, "malam")],
+    }
+    # Hari 0 memaksa sarapan id=1 (10.000), hari 1 punya budget 30.000 (tidak cukup)
+    existing = {0: {"sarapan": _item(1, 10000, "sarapan")}}
+    hasil = buat_jadwal_mingguan(
+        kandidat,
+        30000,
+        existing_plan=existing,
+        overwrite=False,
+        rng=random.Random(1),
+    )
+    assert hasil[1].budget_kurang is True
+    # Termurah sebenarnya adalah 10.000 + 15.000 + 10.000 = 35.000 (bukan 40.000)
+    assert hasil[1].cheapest_total == 35000
+
+
+def test_t6_semua_slot_manual_over_budget_tetap_ditandai():
+    kandidat = {
+        "sarapan": [_item(1, 10000, "sarapan")],
+        "siang": [_item(2, 15000, "siang")],
+        "malam": [_item(3, 15000, "malam")],
+    }
+    existing = {
+        0: {
+            "sarapan": _item(10, 15000, "sarapan"),
+            "siang": _item(11, 20000, "siang"),
+            "malam": _item(12, 15000, "malam"),
+        }
+    }
+    hasil = buat_jadwal_mingguan(
+        kandidat,
+        40000,
+        existing_plan=existing,
+        overwrite=False,
+        rng=random.Random(1),
+    )
+    assert hasil[0].budget_kurang is True
+    assert hasil[0].cheapest_total == 50000
+
+
+def test_t6_kandidat_kosong_cheapest_total_none():
+    kandidat = {
+        "sarapan": [],
+        "siang": [_item(2, 15000, "siang")],
+        "malam": [_item(3, 15000, "malam")],
+    }
+    hasil = buat_jadwal_mingguan(kandidat, 50000, rng=random.Random(1))
+    assert all(d.budget_kurang is True for d in hasil)
+    assert all(d.cheapest_total is None for d in hasil)
