@@ -65,7 +65,9 @@ export function renderPlanner() {
     .join("");
 
   const warningHtml = activeDay.budget_kurang
-    ? `<div class="budget-status-pill status-over" style="margin-top:4px;">Budget kurang untuk ${esc(activeDay.day_name)}. Termurah ${formatRupiah(activeDay.cheapest_total)}.</div>`
+    ? activeDay.cheapest_total
+      ? `<div class="budget-status-pill status-over" style="margin-top:4px;">Budget kurang untuk ${esc(activeDay.day_name)}. Termurah ${formatRupiah(activeDay.cheapest_total)}.</div>`
+      : `<div class="budget-status-pill status-over" style="margin-top:4px;">Tidak ada kombinasi menu yang sesuai untuk melengkapi jadwal ${esc(activeDay.day_name)}.</div>`
     : "";
 
   slotsEl.innerHTML = `
@@ -78,12 +80,28 @@ export function renderPlanner() {
   `;
 }
 
-export async function generateAutoPlan() {
+export async function generateAutoPlan(overwrite = false) {
+  const prevDays = getState().plan.days || [];
+  const allAlreadyFilled =
+    !overwrite &&
+    prevDays.length === 7 &&
+    prevDays.every((d) => d.slots?.sarapan && d.slots?.siang && d.slots?.malam);
+
+  if (allAlreadyFilled) {
+    showToast("Semua slot sudah terisi. Tekan Acak ulang untuk membuat jadwal baru");
+    return;
+  }
+
   try {
-    const res = await api.generatePlan(false);
+    const res = await api.generatePlan(overwrite);
     getState().plan.days = res.data;
     notify("plan");
-    showToast("Jadwal mingguan berhasil diisi otomatis");
+    const hasShortfall = (res.data || []).some((d) => d.budget_kurang);
+    if (hasShortfall) {
+      showToast("Jadwal diperbarui, tetapi beberapa hari melebihi budget harian", { error: true });
+    } else {
+      showToast(overwrite ? "Jadwal mingguan berhasil diacak ulang" : "Jadwal mingguan berhasil diisi otomatis");
+    }
   } catch (err) {
     showToast(err.message, { error: true });
   }

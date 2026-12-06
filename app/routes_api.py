@@ -17,6 +17,7 @@ ALLOWED_SEGMENTS = {"kampus_ui", "luar_kampus"}
 ALLOWED_JENIS = {"nasi", "mie", "ayam", "sup", "minuman", "jajanan", "cafe", "lainnya"}
 ALLOWED_MEALS = {"sarapan", "siang", "malam"}
 ALLOWED_SORTS = {"harga", "kkal", "nama"}
+SQLITE_MAX_INT = (1 << 63) - 1
 ALLOWED_MENU_PARAMS = {
     "q",
     "area",
@@ -56,17 +57,17 @@ def _parse_int_id(raw_value: str, field_name: str = "id") -> int:
             [{"field": field_name, "message": f"{field_name} harus berupa bilangan bulat positif"}],
         )
     value = int(raw_value)
-    if value < 1:
+    if value < 1 or value > SQLITE_MAX_INT:
         raise ApiError(
             400,
             "VALIDATION_ERROR",
             "Data tidak valid",
-            [{"field": field_name, "message": f"{field_name} minimal 1"}],
+            [{"field": field_name, "message": f"{field_name} harus di antara 1 sampai {SQLITE_MAX_INT}"}],
         )
     return value
 
 
-def _parse_non_neg_int(raw: str, param_name: str) -> int:
+def _parse_non_neg_int(raw: str, param_name: str, max_val: int = SQLITE_MAX_INT) -> int:
     try:
         val = int(raw)
     except (TypeError, ValueError) as exc:
@@ -76,12 +77,12 @@ def _parse_non_neg_int(raw: str, param_name: str) -> int:
             f"Parameter {param_name} harus berupa bilangan bulat",
             [{"field": param_name, "message": "Harus bilangan bulat 0 atau lebih"}],
         ) from exc
-    if val < 0:
+    if val < 0 or val > max_val:
         raise ApiError(
             400,
             "INVALID_QUERY",
-            f"Parameter {param_name} tidak boleh negatif",
-            [{"field": param_name, "message": "Harus bilangan bulat 0 atau lebih"}],
+            f"Parameter {param_name} di luar rentang yang diizinkan",
+            [{"field": param_name, "message": "Harus bilangan bulat 0 sampai batas 64-bit"}],
         )
     return val
 
@@ -267,6 +268,14 @@ def list_menus():
                 [{"field": "limit", "message": "Rentang 1 sampai 50"}],
             )
 
+    if (page - 1) * limit > SQLITE_MAX_INT:
+        raise ApiError(
+            400,
+            "INVALID_QUERY",
+            "Parameter page terlalu besar",
+            [{"field": "page", "message": "Nilai page melebihi batas"}],
+        )
+
     items, total = menu_repo.query_menus(conn, filters, urut=urut, page=page, limit=limit)
     wishlist_ids = cart_repo.get_wishlist_ids(conn, g.visitor_id)
     total_pages = (total + limit - 1) // limit if total > 0 else 0
@@ -351,8 +360,8 @@ def update_budget():
 
     if "daily_budget" in data:
         val = data["daily_budget"]
-        if isinstance(val, bool) or not isinstance(val, int) or val < 0:
-            details.append({"field": "daily_budget", "message": "Budget harian harus bilangan bulat 0 atau lebih"})
+        if isinstance(val, bool) or not isinstance(val, int) or val < 0 or val > SQLITE_MAX_INT:
+            details.append({"field": "daily_budget", "message": "Budget harian harus bilangan bulat 0 atau lebih dalam batas wajar"})
         else:
             daily_budget = val
 
@@ -399,7 +408,7 @@ def add_to_cart():
     qty = data.get("qty", 1)
 
     details = []
-    if isinstance(menu_item_id, bool) or not isinstance(menu_item_id, int) or menu_item_id < 1:
+    if isinstance(menu_item_id, bool) or not isinstance(menu_item_id, int) or menu_item_id < 1 or menu_item_id > SQLITE_MAX_INT:
         details.append({"field": "menu_item_id", "message": "menu_item_id harus bilangan bulat positif"})
     if isinstance(qty, bool) or not isinstance(qty, int) or qty < 1 or qty > 20:
         details.append({"field": "qty", "message": "Jumlah harus 1 sampai 20"})
@@ -574,7 +583,7 @@ def randomize_menu():
         )
 
     if mode == "kenyang":
-        picked = kombinasi_kenyang(kandidat, remaining, g.visitor["target_kcal"])
+        picked = kombinasi_kenyang(kandidat, remaining, g.visitor["target_kcal"], unit=100)
         if picked is None:
             # Cek apakah penyebabnya budget kurang atau target_kcal terlalu kecil
             kandidat_kcal = {
@@ -644,7 +653,14 @@ def randomize_menu():
 def get_plan():
     conn = get_db()
     plan_map = plan_repo.get_weekly_plan_map(conn, g.visitor_id)
-    return jsonify({"data": plan_repo.serialize_weekly_plan(plan_map)})
+    return jsonify(
+        {
+            "data": plan_repo.serialize_weekly_plan(
+                plan_map,
+                daily_budget=g.visitor["daily_budget"],
+            )
+        }
+    )
 
 
 @api_bp.put("/api/plan/<hari_raw>/<waktu>")
@@ -666,7 +682,7 @@ def put_plan_slot(hari_raw: str, waktu: str):
         )
 
     menu_item_id = data.get("menu_item_id")
-    if isinstance(menu_item_id, bool) or not isinstance(menu_item_id, int) or menu_item_id < 1:
+    if isinstance(menu_item_id, bool) or not isinstance(menu_item_id, int) or menu_item_id < 1 or menu_item_id > SQLITE_MAX_INT:
         raise ApiError(
             400,
             "VALIDATION_ERROR",
@@ -689,7 +705,14 @@ def put_plan_slot(hari_raw: str, waktu: str):
 
     plan_repo.upsert_plan_slot(conn, g.visitor_id, int(hari_raw), waktu, menu_item_id)
     plan_map = plan_repo.get_weekly_plan_map(conn, g.visitor_id)
-    return jsonify({"data": plan_repo.serialize_weekly_plan(plan_map)})
+    return jsonify(
+        {
+            "data": plan_repo.serialize_weekly_plan(
+                plan_map,
+                daily_budget=g.visitor["daily_budget"],
+            )
+        }
+    )
 
 
 @api_bp.delete("/api/plan/<hari_raw>/<waktu>")
@@ -704,13 +727,27 @@ def delete_plan_slot(hari_raw: str, waktu: str):
     conn = get_db()
     plan_repo.delete_plan_slot(conn, g.visitor_id, int(hari_raw), waktu)
     plan_map = plan_repo.get_weekly_plan_map(conn, g.visitor_id)
-    return jsonify({"data": plan_repo.serialize_weekly_plan(plan_map)})
+    return jsonify(
+        {
+            "data": plan_repo.serialize_weekly_plan(
+                plan_map,
+                daily_budget=g.visitor["daily_budget"],
+            )
+        }
+    )
 
 
 @api_bp.post("/api/plan/generate")
 def generate_plan():
     data = _require_json_body()
-    overwrite = bool(data.get("overwrite", False))
+    overwrite = data.get("overwrite", False)
+    if not isinstance(overwrite, bool):
+        raise ApiError(
+            400,
+            "VALIDATION_ERROR",
+            "Data tidak valid",
+            [{"field": "overwrite", "message": "overwrite harus bernilai boolean"}],
+        )
     raw_filters = data.get("filters")
 
     conn = get_db()
@@ -726,7 +763,15 @@ def generate_plan():
     )
     kurang_map = plan_repo.apply_generated_plan(conn, g.visitor_id, results, overwrite=overwrite)
     updated_map = plan_repo.get_weekly_plan_map(conn, g.visitor_id)
-    return jsonify({"data": plan_repo.serialize_weekly_plan(updated_map, budget_kurang_days=kurang_map)})
+    return jsonify(
+        {
+            "data": plan_repo.serialize_weekly_plan(
+                updated_map,
+                budget_kurang_days=kurang_map,
+                daily_budget=g.visitor["daily_budget"],
+            )
+        }
+    )
 
 
 @api_bp.get("/api/checkout-links")
@@ -742,7 +787,7 @@ def log_checkout_link():
     vendor_id = data.get("vendor_id")
     platform = data.get("platform")
     details = []
-    if isinstance(vendor_id, bool) or not isinstance(vendor_id, int) or vendor_id < 1:
+    if isinstance(vendor_id, bool) or not isinstance(vendor_id, int) or vendor_id < 1 or vendor_id > SQLITE_MAX_INT:
         details.append({"field": "vendor_id", "message": "vendor_id harus bilangan bulat positif"})
     if platform not in ("gofood", "grabfood"):
         details.append({"field": "platform", "message": "platform harus gofood atau grabfood"})

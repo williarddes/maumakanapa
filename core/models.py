@@ -143,4 +143,4 @@ class DayPlanResult:
     day_of_week: int
     slots: dict[str, MenuItem] = field(default_factory=dict)
     budget_kurang: bool = False
-    cheapest_total: int = 0
+    cheapest_total: int | None = None

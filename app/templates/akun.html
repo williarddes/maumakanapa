@@ -49,7 +49,7 @@
 
     <section class="panel-card" id="pengaturan">
       <h3>Pengaturan sesi</h3>
-      <p style="font-size:14px; color: var(--redup);">Status sesi saat ini: <strong>{{ cart_qty }}</strong> item di keranjang ({{ cart_kcal }} kkal), status budget <strong>{{ budget.status }}</strong>.</p>
+      <p style="font-size:14px; color: var(--redup);">Status sesi saat ini: <strong>{{ cart_qty }}</strong> item di keranjang ({{ cart_kcal }} kkal), status budget <strong id="akunBudgetStatusText">{{ budget.status }}</strong>.</p>
       <button type="button" class="btn btn-secondary" data-aksi="reset-visitor">Reset keranjang, jadwal, dan budget</button>
     </section>
   </div>

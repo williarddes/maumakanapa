@@ -22,7 +22,10 @@
           </svg>
           <span>Jadwal mingguan</span>
         </h3>
-        <button type="button" class="btn btn-secondary btn-compact" data-aksi="generate-plan">Isi otomatis</button>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-secondary btn-compact" data-aksi="generate-plan">Isi otomatis</button>
+          <button type="button" class="btn btn-quiet btn-compact" data-aksi="regenerate-plan" title="Ganti seluruh jadwal mingguan">Acak ulang</button>
+        </div>
       </div>
       <div id="weekTabs" class="week-tabs" role="tablist" aria-label="Hari Senin sampai Minggu"></div>
       <div id="planSlots" class="plan-slots"></div>

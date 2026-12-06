@@ -36,8 +36,13 @@ export function initBudgetForm() {
   if (!form) return;
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const raw = Number(document.getElementById("budgetInput")?.value);
-    if (!Number.isInteger(raw) || raw < 0) {
+    const rawStr = document.getElementById("budgetInput")?.value.trim() ?? "";
+    if (rawStr === "") {
+      showToast("Masukkan nominal budget harian", { error: true });
+      return;
+    }
+    const raw = Number(rawStr);
+    if (!Number.isSafeInteger(raw) || raw < 0) {
       showToast("Budget harus bilangan bulat 0 atau lebih", { error: true });
       return;
     }

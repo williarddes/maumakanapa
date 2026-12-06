@@ -18,7 +18,17 @@ export function syncFiltersUI() {
     const mode = btn.dataset.quick;
     let active = false;
     if (mode === "all") {
-      active = !filters.harga_maks && !filters.kkal_maks && !filters.segment;
+      active =
+        !filters.q &&
+        !filters.area &&
+        !filters.segment &&
+        !filters.jenis &&
+        !filters.vegetarian &&
+        !filters.pedas &&
+        !filters.harga_maks &&
+        !filters.kkal_maks &&
+        !filters.waktu &&
+        !filters.wishlistOnly;
     } else if (mode === "hemat") {
       active = filters.harga_maks === 16000;
     } else if (mode === "lowcal") {

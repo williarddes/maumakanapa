@@ -23,7 +23,7 @@ import { renderMenuGrid } from "./components/menuGrid.js";
 import { initNavbar, syncNavbarUI } from "./components/navbar.js";
 import { generateAutoPlan, renderPlanner } from "./components/planner.js";
 import { showToast } from "./components/toast.js";
-import { getState, notify, readFiltersFromUrl, resetFilters, setFilters, subscribe } from "./state.js";
+import { getState, notify, readFiltersFromUrl, resetFilters, setFilters, subscribe, syncFiltersToUrl } from "./state.js";
 
 let menuAbortController = null;
 
@@ -67,7 +67,11 @@ async function fetchMenus() {
 }
 
 async function hydrateBeranda() {
+  const initialPanel = new URLSearchParams(window.location.search).get("panel");
   readFiltersFromUrl();
+  if (initialPanel) {
+    syncFiltersToUrl();
+  }
   initNavbar(fetchMenus);
   initSortControl(fetchMenus);
   initBudgetForm();
@@ -111,6 +115,18 @@ async function hydrateBeranda() {
       })
       .catch(() => {}),
   ]);
+
+  if (initialPanel === "jelajah") {
+    getState().ui.panel = "jelajah";
+    syncBottomNavUI();
+    document.getElementById("searchInput")?.focus();
+  } else if (initialPanel === "rencana" || initialPanel === "keranjang") {
+    if (window.innerWidth < 1100) {
+      openDrawer(initialPanel);
+    } else {
+      document.getElementById(initialPanel === "rencana" ? "panelPlanner" : "panelCart")?.scrollIntoView({ behavior: "smooth" });
+    }
+  }
 }
 
 function initAkunPage() {
@@ -119,10 +135,28 @@ function initAkunPage() {
   if (form) {
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const daily_budget = Number(document.getElementById("akunBudgetInput")?.value);
-      const target_kcal = Number(document.getElementById("akunKcalInput")?.value);
+      const budgetRaw = document.getElementById("akunBudgetInput")?.value.trim() ?? "";
+      const kcalRaw = document.getElementById("akunKcalInput")?.value.trim() ?? "";
+      if (budgetRaw === "" || kcalRaw === "") {
+        showToast("Budget harian dan target kalori wajib diisi", { error: true });
+        return;
+      }
+      const daily_budget = Number(budgetRaw);
+      const target_kcal = Number(kcalRaw);
+      if (!Number.isSafeInteger(daily_budget) || daily_budget < 0) {
+        showToast("Budget harus bilangan bulat 0 atau lebih", { error: true });
+        return;
+      }
+      if (!Number.isSafeInteger(target_kcal) || target_kcal < 500 || target_kcal > 6000) {
+        showToast("Target kalori harus antara 500 sampai 6000 kkal", { error: true });
+        return;
+      }
       try {
-        await api.updateBudget({ daily_budget, target_kcal });
+        const res = await api.updateBudget({ daily_budget, target_kcal });
+        const statusEl = document.getElementById("akunBudgetStatusText");
+        if (statusEl && res.status) {
+          statusEl.textContent = res.status;
+        }
         showToast("Preferensi berhasil disimpan");
       } catch (err) {
         showToast(err.message, { error: true });
@@ -155,12 +189,16 @@ function bindDocumentDelegation() {
 
       case "quick-filter": {
         const mode = target.dataset.quick;
-        setFilters({
-          segment: mode === "kampus_ui" ? "kampus_ui" : "",
-          harga_maks: mode === "hemat" ? 16000 : null,
-          kkal_maks: mode === "lowcal" ? 500 : null,
-          page: 1,
-        });
+        if (mode === "all") {
+          resetFilters();
+        } else {
+          setFilters({
+            segment: mode === "kampus_ui" ? "kampus_ui" : "",
+            harga_maks: mode === "hemat" ? 16000 : null,
+            kkal_maks: mode === "lowcal" ? 500 : null,
+            page: 1,
+          });
+        }
         fetchMenus();
         break;
       }
@@ -322,7 +360,11 @@ function bindDocumentDelegation() {
         break;
 
       case "generate-plan":
-        await generateAutoPlan();
+        await generateAutoPlan(false);
+        break;
+
+      case "regenerate-plan":
+        await generateAutoPlan(true);
         break;
 
       case "open-checkout-links":
@@ -351,7 +393,7 @@ function bindDocumentDelegation() {
           }
         } else if (panel === "jelajah") {
           if (document.body.dataset.page !== "beranda") {
-            window.location.href = "/#searchInput";
+            window.location.href = "/?panel=jelajah";
             return;
           }
           closeDrawer();
@@ -360,7 +402,7 @@ function bindDocumentDelegation() {
           document.getElementById("searchInput")?.focus();
         } else if (panel === "rencana" || panel === "keranjang") {
           if (document.body.dataset.page !== "beranda") {
-            window.location.href = "/";
+            window.location.href = `/?panel=${panel}`;
             return;
           }
           openDrawer(panel);
