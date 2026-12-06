@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Akun dan Preferensi — Mau Makan Apa?{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div style="padding-top: 24px;">
+    <a href="/" class="btn btn-secondary btn-compact">Kembali ke katalog</a>
+    <h1 style="margin-top: 12px;">Pengaturan pengunjung anonim</h1>
+    <p class="section-sub">Tidak ada nama, email, atau alamat yang disimpan. Data tersimpan lewat cookie sesi bertanda tangan.</p>
+  </div>
+
+  <div class="akun-grid">
+    <section class="panel-card">
+      <h3>Preferensi budget dan kalori</h3>
+      <form id="akunPrefsForm" style="display:flex; flex-direction:column; gap:12px;">
+        <div>
+          <label for="akunBudgetInput" style="display:block; margin-bottom:4px; font-size:14px;">Budget harian (Rp)</label>
+          <input type="number" id="akunBudgetInput" class="budget-input tabular" min="0" step="1000" value="{{ visitor.daily_budget }}" style="width:100%;" />
+        </div>
+        <div>
+          <label for="akunKcalInput" style="display:block; margin-bottom:4px; font-size:14px;">Target kalori harian (kkal)</label>
+          <input type="number" id="akunKcalInput" class="budget-input tabular" min="500" max="6000" step="100" value="{{ visitor.target_kcal }}" style="width:100%;" />
+          <span class="disclaimer-note">Kalori hanya perkiraan untuk mode paling mengenyangkan, bukan saran gizi.</span>
+        </div>
+        <button type="submit" class="btn btn-primary">Simpan preferensi</button>
+      </form>
+    </section>
+
+    <section class="panel-card" id="riwayat">
+      <h3>Riwayat tautan pesan</h3>
+      <p class="disclaimer-note">Mencatat tautan GoFood atau GrabFood yang pernah dibuka, bukan pemesanan dari dalam aplikasi.</p>
+      {% if checkout_logs %}
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        {% for log in checkout_logs %}
+        <div class="plan-slot-row">
+          <div class="plan-slot-info">
+            <small>{{ log.platform | upper }}</small>
+            <strong>{{ log.vendor_name }}</strong>
+            <span>{{ log.area_name }} • {{ log.clicked_at }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p style="color: var(--redup); font-size: 14px;">Belum ada tautan pesan yang dibuka pada sesi ini.</p>
+      {% endif %}
+    </section>
+
+    <section class="panel-card" id="pengaturan">
+      <h3>Pengaturan sesi</h3>
+      <p style="font-size:14px; color: var(--redup);">Status sesi saat ini: <strong>{{ cart_qty }}</strong> item di keranjang ({{ cart_kcal }} kkal), status budget <strong>{{ budget.status }}</strong>.</p>
+      <button type="button" class="btn btn-secondary" data-aksi="reset-visitor">Reset keranjang, jadwal, dan budget</button>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+area,warung,tipe,menu,jenis,harga_min,harga_max,kkal,vegetarian,pedas,waktu_makan,tanggal_cek,sumber,catatan
+fasilkom,Warung Geprek Pacil,kantin,Nasi Ayam Geprek Sambal Matah,ayam,15000,18000,450,0,1,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi papan menu Fasilkom
+fasilkom,Kopi Kode Fasilkom,kedai_minuman,Es Kopi Susu Gula Aren Pacil,minuman,12000,15000,190,1,0,sarapan|siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi harga lapangan
+fib,Mie Ayam Mas Kumis Kansas,kantin,Mie Ayam Bakso Mas Kumis,mie,13000,16000,420,0,0,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Kansas FIB
+fib,Gado-Gado Bu Sri Kansas,kantin,Gado-Gado Betawi Bu Sri,nasi,13000,16000,390,1,0,siang,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Kansas FIB
+teknik,Warteg Bu Tini Katek,kantin,Nasi Warteg Komplit Katek,nasi,12000,16000,520,0,0,sarapan|siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Katek FTUI
+ekonomi,Pojok Sarapan & Nasgor FEB,kantin,Nasi Uduk Komplit Pagi,nasi,10000,13000,430,0,0,sarapan,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Kantin FEB
+hukum,Dapur FHUI,kantin,Paket Ayam Bakar Madu,ayam,18000,22000,490,0,0,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Kantin FHUI
+vokasi,Soto Lamongan Cak Hadi,kantin,Soto Ayam Lamongan Koya,sup,14000,17000,380,0,0,sarapan|siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Kantin Vokasi
+kutek,Warteg Bahari Kutek,warung,Warteg Bahari Telur Balado Orek,nasi,10000,13000,460,0,1,sarapan|siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Kutek
+kukusan,Seblak & Kue Basah Kukusan,jajanan,Seblak Jeletot Kang Asep,mie,12000,16000,480,0,1,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Kukusan
+barel,Penyetan & Angkringan Barel,warung,Ayam Penyet Cabe Ijo Barel,ayam,16000,19000,530,0,1,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Barel
+margonda,Ruang Nugas Cafe Margonda,cafe,Matcha Latte dan Croissant,cafe,28000,34000,440,1,0,sarapan|siang,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Margonda
+beji,Taichan & Fresh Bowl Beji,warung,Sate Taichan dan Lontong Beji,ayam,18000,22000,410,0,1,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Beji

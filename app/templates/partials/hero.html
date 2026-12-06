@@ -1,0 +1,63 @@
+<section class="hero-card" aria-label="Pengacak menu sesuai sisa budget">
+  <div class="hero-main">
+    <div class="mascot-frame">
+      <img
+        src="/static/img/owl-mascot.jpg"
+        alt="Maskot burung hantu berkacamata memakai jaket almamater kuning UI"
+        class="mascot-img"
+        width="108"
+        height="108"
+      />
+    </div>
+    <div class="hero-copy">
+      <h1>Bingung mau makan apa di UI?</h1>
+      <p class="hero-sub">
+        Cari menu kantin kampus dan kawasan kos Depok, atur budget harian dengan acuan harga tertinggi, atau acak rekomendasi sesuai sisa uangmu.
+      </p>
+    </div>
+  </div>
+
+  <div class="randomizer-bar">
+    <div>
+      <label for="randAreaSelect" class="sr-only">Pilih lokasi</label>
+      <select id="randAreaSelect" class="field-select">
+        <option value="">Semua lokasi (UI dan Depok)</option>
+        {% for a in areas %}
+        <option value="{{ a.slug }}">{{ a.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label for="randJenisSelect" class="sr-only">Pilih jenis makanan</label>
+      <select id="randJenisSelect" class="field-select">
+        <option value="">Semua jenis makanan</option>
+        <option value="nasi">Nasi dan warteg</option>
+        <option value="ayam">Ayam</option>
+        <option value="mie">Mie dan seblak</option>
+        <option value="sup">Soto dan kuah</option>
+        <option value="minuman">Minuman</option>
+        <option value="jajanan">Jajanan</option>
+        <option value="cafe">Cafe</option>
+      </select>
+    </div>
+
+    <div class="mode-switch" role="group" aria-label="Mode pengacak menu">
+      <button type="button" class="mode-btn is-active" data-aksi="set-rand-mode" data-mode="acak">Acak</button>
+      <button type="button" class="mode-btn" data-aksi="set-rand-mode" data-mode="kenyang">Paling mengenyangkan</button>
+    </div>
+
+    <button type="button" id="randomizeBtn" class="btn btn-primary" data-aksi="randomize">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="16 3 21 3 21 8" />
+        <line x1="4" y1="20" x2="21" y2="3" />
+        <polyline points="21 16 21 21 16 21" />
+        <line x1="15" y1="15" x2="21" y2="21" />
+        <line x1="4" y1="4" x2="9" y2="9" />
+      </svg>
+      <span>Acak aja</span>
+    </button>
+  </div>
+
+  <div id="randomizerResult" class="randomizer-result" hidden aria-live="polite"></div>
+</section>

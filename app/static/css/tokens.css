@@ -1,0 +1,49 @@
+/* Design tokens mengikuti rancangan sistem visual Mau Makan Apa? */
+:root {
+  --krem: #FFFBF5;
+  --pita: #FDEBD3;
+  --kartu: #FFFFFF;
+  --naik: #FDF4E7;
+
+  --oranye: #F97316;
+  --oranye-tua: #C2410C;
+  --oranye-latar: #FFF2E6;
+
+  --hijau: #22C55E;
+  --hijau-tua: #15803D;
+  --hijau-latar: #ECFDF5;
+
+  --merah: #EF4444;
+  --merah-tua: #B91C1C;
+  --merah-latar: #FEF2F2;
+
+  --kuning-almamater: #FACC15;
+  --kuning-latar: #FEFCE8;
+
+  --teks: #1F2937;
+  --redup: #6B7280;
+  --garis: #FED7AA;
+  --garis-halus: rgba(31, 41, 55, 0.08);
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+
+  --rad-sm: 6px;
+  --rad-ctl: 12px;
+  --rad-card: 18px;
+
+  --shadow-sm: 0 1px 2px rgba(31, 41, 55, 0.05);
+  --shadow-md: 0 8px 24px rgba(31, 41, 55, 0.06);
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-mid: 200ms;
+}

@@ -1,0 +1,397 @@
+import { api } from "./api.js";
+import { closeDrawer, initResponsiveDrawer, openDrawer, syncBottomNavUI } from "./components/bottomNav.js";
+import { initBudgetForm, renderBudgetPanel, saveBudget } from "./components/budget.js";
+import {
+  optimisticAddToCart,
+  optimisticSetQty,
+  renderCartPanel,
+  syncCartPayload,
+  toggleWishlistItem,
+} from "./components/cart.js";
+import {
+  clearPlanSlot,
+  closeDialog,
+  openCheckoutLinksDialog,
+  openMenuDetail,
+  openPlanSlotDialog,
+  openVendorDetail,
+  savePlanSlot,
+} from "./components/dialog.js";
+import { initSortControl, syncFiltersUI } from "./components/filters.js";
+import { renderRandomizerResult, runRandomizer } from "./components/hero.js";
+import { renderMenuGrid } from "./components/menuGrid.js";
+import { initNavbar, syncNavbarUI } from "./components/navbar.js";
+import { generateAutoPlan, renderPlanner } from "./components/planner.js";
+import { showToast } from "./components/toast.js";
+import { getState, notify, readFiltersFromUrl, resetFilters, setFilters, subscribe } from "./state.js";
+
+let menuAbortController = null;
+
+async function fetchMenus() {
+  if (menuAbortController) {
+    menuAbortController.abort();
+  }
+  menuAbortController = new AbortController();
+
+  const state = getState();
+  state.menu.status = "loading";
+  renderMenuGrid();
+
+  const f = state.filters;
+  try {
+    const res = await api.getMenus(
+      {
+        q: f.q,
+        area: f.area,
+        segment: f.segment,
+        jenis: f.jenis,
+        vegetarian: f.vegetarian ? "true" : "",
+        pedas: f.pedas ? "true" : "",
+        harga_maks: f.harga_maks,
+        kkal_maks: f.kkal_maks,
+        waktu: f.waktu,
+        urut: f.urut,
+        page: f.page,
+        limit: 12,
+      },
+      menuAbortController.signal
+    );
+    state.menu = { status: "ok", data: res.data || [], meta: res.meta || {} };
+    notify("menu");
+  } catch (err) {
+    if (err.name === "AbortError") return;
+    state.menu.status = "error";
+    notify("menu");
+  }
+}
+
+async function hydrateBeranda() {
+  readFiltersFromUrl();
+  initNavbar(fetchMenus);
+  initSortControl(fetchMenus);
+  initBudgetForm();
+  initResponsiveDrawer();
+
+  subscribe((_state, slice) => {
+    if (slice === "all" || slice === "filters" || slice === "menu" || slice === "wishlist") {
+      syncNavbarUI();
+      syncFiltersUI();
+      renderMenuGrid();
+    }
+    if (slice === "all" || slice === "cart" || slice === "wishlist" || slice === "ui") {
+      renderCartPanel();
+    }
+    if (slice === "all" || slice === "cart" || slice === "budget") {
+      renderBudgetPanel();
+    }
+    if (slice === "all" || slice === "plan") {
+      renderPlanner();
+    }
+    if (slice === "all" || slice === "randomizer") {
+      renderRandomizerResult();
+    }
+  });
+
+  await Promise.all([
+    fetchMenus(),
+    api.getCart().then(syncCartPayload).catch(() => {}),
+    api
+      .getWishlist()
+      .then((res) => {
+        getState().wishlist = { items: res.data || [], ids: res.ids || [] };
+        notify("wishlist");
+      })
+      .catch(() => {}),
+    api
+      .getPlan()
+      .then((res) => {
+        getState().plan.days = res.data || [];
+        notify("plan");
+      })
+      .catch(() => {}),
+  ]);
+}
+
+function initAkunPage() {
+  initResponsiveDrawer();
+  const form = document.getElementById("akunPrefsForm");
+  if (form) {
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const daily_budget = Number(document.getElementById("akunBudgetInput")?.value);
+      const target_kcal = Number(document.getElementById("akunKcalInput")?.value);
+      try {
+        await api.updateBudget({ daily_budget, target_kcal });
+        showToast("Preferensi berhasil disimpan");
+      } catch (err) {
+        showToast(err.message, { error: true });
+      }
+    });
+  }
+}
+
+function bindDocumentDelegation() {
+  document.addEventListener("click", async (e) => {
+    const target = e.target.closest("[data-aksi]");
+    if (!target) return;
+
+    const aksi = target.dataset.aksi;
+    const state = getState();
+
+    switch (aksi) {
+      case "clear-search":
+        setFilters({ q: "", page: 1 });
+        fetchMenus();
+        break;
+
+      case "reset-all":
+        if (document.body.dataset.page === "beranda") {
+          e.preventDefault();
+          resetFilters();
+          fetchMenus();
+        }
+        break;
+
+      case "quick-filter": {
+        const mode = target.dataset.quick;
+        setFilters({
+          segment: mode === "kampus_ui" ? "kampus_ui" : "",
+          harga_maks: mode === "hemat" ? 16000 : null,
+          kkal_maks: mode === "lowcal" ? 500 : null,
+          page: 1,
+        });
+        fetchMenus();
+        break;
+      }
+
+      case "toggle-bool": {
+        const key = target.dataset.filter;
+        setFilters({ [key]: !state.filters[key], page: 1 });
+        fetchMenus();
+        break;
+      }
+
+      case "toggle-waktu": {
+        const w = target.dataset.waktu;
+        setFilters({ waktu: state.filters.waktu === w ? "" : w, page: 1 });
+        fetchMenus();
+        break;
+      }
+
+      case "toggle-area": {
+        const area = target.dataset.area;
+        setFilters({ area: state.filters.area === area ? "" : area, page: 1 });
+        fetchMenus();
+        break;
+      }
+
+      case "toggle-price": {
+        const price = Number(target.dataset.maxprice);
+        setFilters({ harga_maks: state.filters.harga_maks === price ? null : price, page: 1 });
+        fetchMenus();
+        break;
+      }
+
+      case "toggle-jenis": {
+        const jenis = target.dataset.jenis;
+        setFilters({ jenis: state.filters.jenis === jenis ? "" : jenis, page: 1 });
+        fetchMenus();
+        break;
+      }
+
+      case "toggle-wishlist-filter":
+        setFilters({ wishlistOnly: !state.filters.wishlistOnly, page: 1 });
+        notify("filters");
+        break;
+
+      case "retry-menu":
+        fetchMenus();
+        break;
+
+      case "page-prev":
+        if (state.filters.page > 1) {
+          setFilters({ page: state.filters.page - 1 });
+          fetchMenus();
+        }
+        break;
+
+      case "page-next":
+        if (state.filters.page < (state.menu.meta.total_pages || 1)) {
+          setFilters({ page: state.filters.page + 1 });
+          fetchMenus();
+        }
+        break;
+
+      case "set-rand-mode":
+        state.randomizer.mode = target.dataset.mode;
+        notify("randomizer");
+        break;
+
+      case "randomize":
+        await runRandomizer(["sarapan", "siang", "malam"]);
+        break;
+
+      case "randomize-single":
+        await runRandomizer(["siang"]);
+        break;
+
+      case "close-randomizer":
+        state.randomizer.result = null;
+        notify("randomizer");
+        break;
+
+      case "apply-randomizer": {
+        const ids = (target.dataset.ids || "")
+          .split(",")
+          .map((s) => Number(s))
+          .filter((n) => n > 0);
+        for (const id of ids) {
+          await optimisticAddToCart(id, 1);
+        }
+        break;
+      }
+
+      case "open-detail":
+        await openMenuDetail(Number(target.dataset.menuId));
+        break;
+
+      case "open-vendor":
+        await openVendorDetail(Number(target.dataset.vendorId));
+        break;
+
+      case "add-cart":
+        await optimisticAddToCart(Number(target.dataset.menuId), 1);
+        break;
+
+      case "add-cart-close":
+        await optimisticAddToCart(Number(target.dataset.menuId), 1);
+        closeDialog("detailDialog");
+        break;
+
+      case "cart-qty":
+        await optimisticSetQty(Number(target.dataset.menuId), Number(target.dataset.qty));
+        break;
+
+      case "cart-remove":
+        await optimisticSetQty(Number(target.dataset.menuId), 0);
+        break;
+
+      case "clear-cart":
+        try {
+          const res = await api.clearCart();
+          syncCartPayload(res);
+          showToast("Keranjang dikosongkan");
+        } catch (err) {
+          showToast(err.message, { error: true });
+        }
+        break;
+
+      case "toggle-wishlist":
+        await toggleWishlistItem(Number(target.dataset.menuId));
+        break;
+
+      case "switch-cart-tab":
+        state.ui.cartTab = target.dataset.tab;
+        notify("ui");
+        break;
+
+      case "preset-budget":
+        await saveBudget(Number(target.dataset.budget));
+        break;
+
+      case "select-plan-day":
+        state.plan.selectedDay = Number(target.dataset.day);
+        notify("plan");
+        break;
+
+      case "edit-plan-slot":
+        await openPlanSlotDialog(target.dataset.day, target.dataset.waktu, target.dataset.menuId);
+        break;
+
+      case "save-plan-slot":
+        await savePlanSlot();
+        break;
+
+      case "clear-plan-slot":
+        await clearPlanSlot();
+        break;
+
+      case "generate-plan":
+        await generateAutoPlan();
+        break;
+
+      case "open-checkout-links":
+        await openCheckoutLinksDialog();
+        break;
+
+      case "log-checkout":
+        api
+          .logCheckoutLink(Number(target.dataset.vendorId), target.dataset.platform)
+          .catch(() => {});
+        break;
+
+      case "close-dialog":
+        closeDialog(target.dataset.dialog);
+        break;
+
+      case "bnav": {
+        const panel = target.dataset.panel;
+        if (panel === "beranda") {
+          if (document.body.dataset.page === "beranda") {
+            e.preventDefault();
+            closeDrawer();
+            state.ui.panel = "beranda";
+            syncBottomNavUI();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+        } else if (panel === "jelajah") {
+          if (document.body.dataset.page !== "beranda") {
+            window.location.href = "/#searchInput";
+            return;
+          }
+          closeDrawer();
+          state.ui.panel = "jelajah";
+          syncBottomNavUI();
+          document.getElementById("searchInput")?.focus();
+        } else if (panel === "rencana" || panel === "keranjang") {
+          if (document.body.dataset.page !== "beranda") {
+            window.location.href = "/";
+            return;
+          }
+          openDrawer(panel);
+        }
+        break;
+      }
+
+      case "close-drawer":
+        closeDrawer();
+        state.ui.panel = "beranda";
+        syncBottomNavUI();
+        break;
+
+      case "reset-visitor":
+        try {
+          await api.resetVisitor();
+          window.location.reload();
+        } catch (err) {
+          showToast(err.message, { error: true });
+        }
+        break;
+    }
+  });
+
+  document.getElementById("drawerBackdrop")?.addEventListener("click", () => {
+    closeDrawer();
+    getState().ui.panel = "beranda";
+    syncBottomNavUI();
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  bindDocumentDelegation();
+  if (document.body.dataset.page === "akun") {
+    initAkunPage();
+  } else {
+    hydrateBeranda();
+  }
+});

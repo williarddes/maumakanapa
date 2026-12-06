@@ -1,0 +1,156 @@
+/* Breakpoint sesuai rancangan PDF:
+   - HP: < 700px (1 kolom utama, kartu menu 2 kolom, strip geser horizontal, bottom nav tampil)
+   - Tablet: 700px - 1099px (1 kolom lebar, kartu menu 3-4 kolom, panel sidebar 2 kolom saat dibuka, bottom nav tampil)
+   - Laptop: >= 1100px (2 kolom dengan sidebar kanan 320px sticky, bottom nav disembunyikan)
+*/
+
+@media (min-width: 1100px) {
+  .bottom-nav {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1099px) {
+  body {
+    padding-bottom: 72px;
+  }
+
+  .strip-groups {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .strip-groups::-webkit-scrollbar,
+  .quick-pills::-webkit-scrollbar {
+    display: none;
+  }
+
+  .strip-group {
+    flex-shrink: 0;
+  }
+
+  .strip-items {
+    flex-wrap: nowrap;
+  }
+
+  .workspace-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .randomizer-bar {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sidebar-column {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 64px;
+    top: auto;
+    max-height: 78vh;
+    overflow-y: auto;
+    z-index: 48;
+    background-color: var(--krem);
+    border-top: 1px solid var(--garis);
+    border-top-left-radius: var(--rad-card);
+    border-top-right-radius: var(--rad-card);
+    padding: var(--sp-4);
+    box-shadow: var(--shadow-md);
+    transform: translateY(115%);
+    transition: transform var(--dur-mid) var(--ease);
+  }
+
+  .sidebar-column.is-open {
+    transform: translateY(0);
+  }
+
+  .sidebar-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: var(--sp-2);
+    border-bottom: 1px solid var(--garis-halus);
+  }
+
+  .sidebar-panels-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--sp-4);
+  }
+
+  .toast-stack {
+    bottom: 80px;
+  }
+}
+
+@media (min-width: 700px) and (max-width: 1099px) {
+  .menu-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 699px) {
+  .site-header {
+    position: static;
+  }
+
+  .container {
+    padding-inline: var(--sp-3);
+  }
+
+  .search-wrap {
+    order: 3;
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+
+  .quick-pills {
+    order: 4;
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+
+  .hero-main {
+    flex-direction: column;
+    text-align: center;
+    gap: var(--sp-3);
+  }
+
+  .randomizer-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .menu-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-2);
+  }
+
+  .food-card {
+    padding: var(--sp-3);
+    gap: var(--sp-2);
+  }
+
+  .food-body {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .food-thumb {
+    width: 100%;
+    height: 84px;
+  }
+
+  .food-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar-panels-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Mau Makan Apa? — Edisi Anak Kos dan Mahasiswa UI{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/tokens.css" />
+  <link rel="stylesheet" href="/static/css/base.css" />
+  <link rel="stylesheet" href="/static/css/components.css" />
+  <link rel="stylesheet" href="/static/css/responsive.css" />
+</head>
+<body data-page="{{ active_page | default('beranda') }}">
+  {% include "partials/navbar.html" %}
+  {% block subheader %}{% endblock %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  {% include "partials/bottom_nav.html" %}
+  <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+  {% include "partials/dialogs.html" %}
+
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <script type="module" src="/static/js/main.js"></script>
+</body>
+</html>

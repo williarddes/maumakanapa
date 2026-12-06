@@ -1,0 +1,41 @@
+<div class="category-strip">
+  <div class="container strip-groups">
+    <div class="strip-group">
+      <span class="strip-label">Kategori spesial</span>
+      <div class="strip-items">
+        <button type="button" class="chip" data-aksi="toggle-bool" data-filter="vegetarian" aria-pressed="false">Vegetarian</button>
+        <button type="button" class="chip" data-aksi="toggle-bool" data-filter="pedas" aria-pressed="false">Pedas</button>
+        <button type="button" class="chip" data-aksi="toggle-waktu" data-waktu="sarapan" aria-pressed="false">Sarapan</button>
+        <button type="button" class="chip" data-aksi="toggle-waktu" data-waktu="siang" aria-pressed="false">Siang</button>
+        <button type="button" class="chip" data-aksi="toggle-waktu" data-waktu="malam" aria-pressed="false">Malam</button>
+      </div>
+    </div>
+
+    <div class="strip-group">
+      <span class="strip-label">Lokasi kampus dan kos</span>
+      <div class="strip-items">
+        {% for a in areas %}
+        <button type="button" class="chip {% if a.segment == 'luar_kampus' %}chip-muted{% endif %}" data-aksi="toggle-area" data-area="{{ a.slug }}" aria-pressed="false">{{ a.name }}</button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="strip-group">
+      <span class="strip-label">Budget hemat</span>
+      <div class="strip-items">
+        <button type="button" class="chip" data-aksi="toggle-price" data-maxprice="15000" aria-pressed="false">Maks Rp15.000</button>
+        <button type="button" class="chip" data-aksi="toggle-price" data-maxprice="25000" aria-pressed="false">Maks Rp25.000</button>
+        <button type="button" class="chip" data-aksi="toggle-price" data-maxprice="40000" aria-pressed="false">Maks Rp40.000</button>
+      </div>
+    </div>
+
+    <div class="strip-group">
+      <span class="strip-label">Minuman dan jajanan</span>
+      <div class="strip-items">
+        <button type="button" class="chip" data-aksi="toggle-jenis" data-jenis="minuman" aria-pressed="false">Minuman</button>
+        <button type="button" class="chip" data-aksi="toggle-jenis" data-jenis="jajanan" aria-pressed="false">Jajanan</button>
+        <button type="button" class="chip" data-aksi="toggle-jenis" data-jenis="cafe" aria-pressed="false">Cafe</button>
+      </div>
+    </div>
+  </div>
+</div>
