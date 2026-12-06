@@ -112,6 +112,10 @@ def _build_menu_where(filters: dict) -> tuple[list[str], list]:
     if filters.get("pedas") is True:
         clauses.append("m.is_spicy = 1")
 
+    if filters.get("wishlist_visitor_id"):
+        clauses.append("EXISTS (SELECT 1 FROM wishlist w WHERE w.menu_item_id = m.id AND w.visitor_id = ?)")
+        params.append(filters["wishlist_visitor_id"])
+
     if filters.get("harga_maks") is not None:
         clauses.append("m.price_max <= ?")
         params.append(filters["harga_maks"])

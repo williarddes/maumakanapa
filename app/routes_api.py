@@ -24,6 +24,7 @@ ALLOWED_MENU_PARAMS = {
     "jenis",
     "vegetarian",
     "pedas",
+    "favorit",
     "harga_maks",
     "kkal_maks",
     "waktu",
@@ -213,6 +214,10 @@ def list_menus():
     if "pedas" in request.args and request.args["pedas"].strip():
         if _parse_bool_query(request.args["pedas"].strip(), "pedas"):
             filters["pedas"] = True
+
+    if "favorit" in request.args and request.args["favorit"].strip():
+        if _parse_bool_query(request.args["favorit"].strip(), "favorit"):
+            filters["wishlist_visitor_id"] = g.visitor_id
 
     if "harga_maks" in request.args and request.args["harga_maks"].strip():
         filters["harga_maks"] = _parse_non_neg_int(request.args["harga_maks"].strip(), "harga_maks")
@@ -586,6 +591,16 @@ def randomize_menu():
                         "shortfall": max(0, cheapest - remaining),
                     }
                 )
+            if cheapest_kcal <= remaining:
+                return jsonify(
+                    {
+                        "data": None,
+                        "reason": "TARGET_KALORI_TIDAK_SESUAI",
+                        "target_kcal": g.visitor["target_kcal"],
+                        "cheapest_total": cheapest_kcal,
+                        "shortfall": 0,
+                    }
+                )
             return jsonify(
                 {
                     "data": None,
@@ -660,8 +675,17 @@ def put_plan_slot(hari_raw: str, waktu: str):
         )
 
     conn = get_db()
-    if menu_repo.get_menu_by_id(conn, menu_item_id) is None:
+    menu = menu_repo.get_menu_by_id(conn, menu_item_id)
+    if menu is None:
         raise ApiError(404, "NOT_FOUND", "Menu tidak ditemukan")
+
+    if waktu not in menu.meal_times:
+        raise ApiError(
+            400,
+            "VALIDATION_ERROR",
+            f"Menu ini tidak tersedia untuk waktu makan {waktu}.",
+            [{"field": "menu_item_id", "message": "Pilih menu yang tersedia pada waktu makan tersebut"}],
+        )
 
     plan_repo.upsert_plan_slot(conn, g.visitor_id, int(hari_raw), waktu, menu_item_id)
     plan_map = plan_repo.get_weekly_plan_map(conn, g.visitor_id)

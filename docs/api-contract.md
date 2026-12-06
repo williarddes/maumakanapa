@@ -29,3 +29,22 @@ Semua respons menggunakan JSON dengan penamaan field `snake_case`, nominal uang 
 | `GET` | `/api/checkout-links` | Tautan pencarian GoFood dan GrabFood per warung di keranjang | `200` | - |
 | `POST` | `/api/checkout-links` | Catat klik tautan ke `checkout_log` | `201` | `400`, `404`, `415` |
 | `POST` | `/api/visitor/reset` | Reset keranjang, wishlist, jadwal, log, dan budget sesi | `200` | `415` |
+
+## Filter favorit dan waktu makan
+
+`GET /api/menu?favorit=true` membatasi hasil ke wishlist pengunjung saat ini.
+Filter lain, urutan, jumlah hasil, dan paginasi tetap diterapkan pada hasil tersebut.
+Nilai `favorit` menerima `true` atau `false`.
+
+Pilihan menu untuk slot jadwal diambil melalui `GET /api/menu?waktu=sarapan`,
+`waktu=siang`, atau `waktu=malam`. Penyimpanan slot juga memvalidasi ketersediaan
+waktu menu; ketidaksesuaian menghasilkan `400 VALIDATION_ERROR` tanpa mengubah jadwal.
+
+## Pengacak tanpa kombinasi yang sesuai
+
+`POST /api/randomize` mengembalikan `data: null` dan `reason`:
+
+- `TIDAK_ADA_KANDIDAT`: salah satu waktu makan tidak memiliki menu yang sesuai.
+- `BUDGET_TIDAK_CUKUP`: harga kombinasi termurah melebihi sisa budget, dengan nilai `shortfall` positif.
+- `TARGET_KALORI_TIDAK_SESUAI`: budget mencukupi kombinasi termurah, tetapi tidak ada
+  kombinasi yang memenuhi batas kalori sekaligus sisa budget. Respons menyertakan `target_kcal`.

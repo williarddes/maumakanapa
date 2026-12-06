@@ -47,6 +47,7 @@ async function fetchMenus() {
         jenis: f.jenis,
         vegetarian: f.vegetarian ? "true" : "",
         pedas: f.pedas ? "true" : "",
+        favorit: f.wishlistOnly ? "true" : "",
         harga_maks: f.harga_maks,
         kkal_maks: f.kkal_maks,
         waktu: f.waktu,
@@ -201,7 +202,7 @@ function bindDocumentDelegation() {
 
       case "toggle-wishlist-filter":
         setFilters({ wishlistOnly: !state.filters.wishlistOnly, page: 1 });
-        notify("filters");
+        fetchMenus();
         break;
 
       case "retry-menu":
@@ -288,6 +289,10 @@ function bindDocumentDelegation() {
 
       case "toggle-wishlist":
         await toggleWishlistItem(Number(target.dataset.menuId));
+        if (state.filters.wishlistOnly) {
+          setFilters({ page: 1 });
+          fetchMenus();
+        }
         break;
 
       case "switch-cart-tab":

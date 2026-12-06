@@ -37,6 +37,14 @@ export function renderRandomizerResult() {
           <button type="button" class="btn btn-quiet btn-compact" data-aksi="close-randomizer">Tutup</button>
         </div>
       `;
+    } else if (result.reason === "TARGET_KALORI_TIDAK_SESUAI") {
+      box.innerHTML = `
+        <p>Belum ada kombinasi menu untuk semua waktu makan yang dipilih dalam batas <strong>${esc(result.target_kcal)} kkal</strong> dan sisa budgetmu. Coba ubah jenis makanan, lokasi, atau target kalori di halaman Akun.</p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-compact" data-aksi="randomize-single">Acak 1 kali makan saja</button>
+          <button type="button" class="btn btn-quiet btn-compact" data-aksi="close-randomizer">Tutup</button>
+        </div>
+      `;
     } else {
       box.innerHTML = `
         <p>Belum ada kombinasi menu yang cocok dengan filter ini. Coba longgarkan pilihan lokasi atau jenis.</p>

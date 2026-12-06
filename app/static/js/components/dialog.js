@@ -104,7 +104,7 @@ export async function openPlanSlotDialog(day, waktu, currentMenuId) {
   subtitle.textContent = `Pilih menu untuk ${dayObj ? dayObj.day_name : ""} (${waktu})`;
 
   try {
-    const res = await api.getMenus({ limit: 50, urut: "nama" });
+    const res = await api.getMenus({ waktu: editingSlot.waktu, limit: 50, urut: "nama" });
     select.innerHTML = (res.data || [])
       .map(
         (m) =>

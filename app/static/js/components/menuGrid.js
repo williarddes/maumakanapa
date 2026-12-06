@@ -53,7 +53,7 @@ export function renderMenuGrid() {
   const pag = document.getElementById("menuPagination");
   if (!grid || !pag) return;
 
-  const { menu, wishlist, filters } = getState();
+  const { menu, wishlist } = getState();
 
   if (menu.status === "loading") {
     grid.innerHTML = Array.from({ length: 6 }, () => '<div class="skeleton-card" aria-hidden="true"></div>').join("");
@@ -72,7 +72,7 @@ export function renderMenuGrid() {
     return;
   }
 
-  const items = filters.wishlistOnly ? wishlist.items : menu.data;
+  const items = menu.data;
   if (!items || items.length === 0) {
     grid.innerHTML = `
       <div class="state-box" style="grid-column: 1 / -1;">
@@ -87,7 +87,7 @@ export function renderMenuGrid() {
   const wishSet = new Set(wishlist.ids);
   grid.innerHTML = items.map((item) => renderMenuCard(item, wishSet.has(item.id))).join("");
 
-  if (filters.wishlistOnly || menu.meta.total_pages <= 1) {
+  if (menu.meta.total_pages <= 1) {
     pag.innerHTML = "";
   } else {
     const { page, total_pages } = menu.meta;
