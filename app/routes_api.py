@@ -6,7 +6,8 @@ from flask import Blueprint, g, jsonify, request
 
 from app.errors import ApiError
 from app.visitor import get_db
-from core.budget import hitung_total_keranjang, status_budget
+from core.budget import hitung_total_keranjang, ringkasan_mingguan, status_budget
+from core.hours import calc_price_age_days, format_price_age_label, jakarta_now
 from core.planner import MEAL_SLOTS, buat_jadwal_mingguan
 from core.randomizer import acak_menu, hitung_kombinasi_termurah, kombinasi_kenyang
 from repo import cart_repo, menu_repo, plan_repo
@@ -27,6 +28,7 @@ ALLOWED_MENU_PARAMS = {
     "vegetarian",
     "pedas",
     "favorit",
+    "buka_sekarang",
     "harga_maks",
     "kkal_maks",
     "waktu",
@@ -100,6 +102,23 @@ def _parse_bool_query(raw: str, param_name: str) -> bool:
         f"Parameter {param_name} harus bernilai true atau false",
         [{"field": param_name, "message": "Nilai valid: true atau false"}],
     )
+
+
+def _serialize_menu(item, wishlist_ids: set[int], today=None) -> dict:
+    age_days = calc_price_age_days(item.price_updated_at, today=today)
+    return item.to_dict(
+        in_wishlist=item.id in wishlist_ids,
+        price_age_days=age_days,
+        price_age_label=format_price_age_label(age_days),
+    )
+
+
+def _plan_response(days_data: list[dict], daily_budget: int) -> dict:
+    weekly_total = sum(d["total_price_max"] for d in days_data)
+    return {
+        "data": days_data,
+        "summary": ringkasan_mingguan(weekly_total, daily_budget),
+    }
 
 
 def _cart_payload(conn):
@@ -221,6 +240,11 @@ def list_menus():
         if _parse_bool_query(request.args["favorit"].strip(), "favorit"):
             filters["wishlist_visitor_id"] = g.visitor_id
 
+    if "buka_sekarang" in request.args and request.args["buka_sekarang"].strip():
+        if _parse_bool_query(request.args["buka_sekarang"].strip(), "buka_sekarang"):
+            hhmm, _ = jakarta_now()
+            filters["open_now_hhmm"] = hhmm
+
     if "harga_maks" in request.args and request.args["harga_maks"].strip():
         filters["harga_maks"] = _parse_non_neg_int(request.args["harga_maks"].strip(), "harga_maks")
 
@@ -280,10 +304,11 @@ def list_menus():
     items, total = menu_repo.query_menus(conn, filters, urut=urut, page=page, limit=limit)
     wishlist_ids = cart_repo.get_wishlist_ids(conn, g.visitor_id)
     total_pages = (total + limit - 1) // limit if total > 0 else 0
+    _, today = jakarta_now()
 
     return jsonify(
         {
-            "data": [item.to_dict(in_wishlist=item.id in wishlist_ids) for item in items],
+            "data": [_serialize_menu(item, wishlist_ids, today=today) for item in items],
             "meta": {
                 "page": page,
                 "limit": limit,
@@ -302,7 +327,8 @@ def get_menu_detail(menu_id_raw: str):
     if item is None:
         raise ApiError(404, "NOT_FOUND", "Menu tidak ditemukan")
     wishlist_ids = cart_repo.get_wishlist_ids(conn, g.visitor_id)
-    return jsonify({"data": item.to_dict(in_wishlist=item.id in wishlist_ids)})
+    _, today = jakarta_now()
+    return jsonify({"data": _serialize_menu(item, wishlist_ids, today=today)})
 
 
 @api_bp.get("/api/vendors/<vendor_id_raw>")
@@ -654,14 +680,11 @@ def randomize_menu():
 def get_plan():
     conn = get_db()
     plan_map = plan_repo.get_weekly_plan_map(conn, g.visitor_id)
-    return jsonify(
-        {
-            "data": plan_repo.serialize_weekly_plan(
-                plan_map,
-                daily_budget=g.visitor["daily_budget"],
-            )
-        }
+    days_data = plan_repo.serialize_weekly_plan(
+        plan_map,
+        daily_budget=g.visitor["daily_budget"],
     )
+    return jsonify(_plan_response(days_data, g.visitor["daily_budget"]))
 
 
 @api_bp.put("/api/plan/<hari_raw>/<waktu>")
@@ -706,14 +729,11 @@ def put_plan_slot(hari_raw: str, waktu: str):
 
     plan_repo.upsert_plan_slot(conn, g.visitor_id, int(hari_raw), waktu, menu_item_id)
     plan_map = plan_repo.get_weekly_plan_map(conn, g.visitor_id)
-    return jsonify(
-        {
-            "data": plan_repo.serialize_weekly_plan(
-                plan_map,
-                daily_budget=g.visitor["daily_budget"],
-            )
-        }
+    days_data = plan_repo.serialize_weekly_plan(
+        plan_map,
+        daily_budget=g.visitor["daily_budget"],
     )
+    return jsonify(_plan_response(days_data, g.visitor["daily_budget"]))
 
 
 @api_bp.delete("/api/plan/<hari_raw>/<waktu>")
@@ -728,14 +748,11 @@ def delete_plan_slot(hari_raw: str, waktu: str):
     conn = get_db()
     plan_repo.delete_plan_slot(conn, g.visitor_id, int(hari_raw), waktu)
     plan_map = plan_repo.get_weekly_plan_map(conn, g.visitor_id)
-    return jsonify(
-        {
-            "data": plan_repo.serialize_weekly_plan(
-                plan_map,
-                daily_budget=g.visitor["daily_budget"],
-            )
-        }
+    days_data = plan_repo.serialize_weekly_plan(
+        plan_map,
+        daily_budget=g.visitor["daily_budget"],
     )
+    return jsonify(_plan_response(days_data, g.visitor["daily_budget"]))
 
 
 @api_bp.post("/api/plan/generate")
@@ -770,15 +787,12 @@ def generate_plan():
     )
     kurang_map = plan_repo.apply_generated_plan(conn, g.visitor_id, results, overwrite=overwrite)
     updated_map = plan_repo.get_weekly_plan_map(conn, g.visitor_id)
-    return jsonify(
-        {
-            "data": plan_repo.serialize_weekly_plan(
-                updated_map,
-                budget_kurang_days=kurang_map,
-                daily_budget=g.visitor["daily_budget"],
-            )
-        }
+    days_data = plan_repo.serialize_weekly_plan(
+        updated_map,
+        budget_kurang_days=kurang_map,
+        daily_budget=g.visitor["daily_budget"],
     )
+    return jsonify(_plan_response(days_data, g.visitor["daily_budget"]))
 
 
 @api_bp.get("/api/checkout-links")
@@ -806,6 +820,31 @@ def log_checkout_link():
         raise ApiError(404, "NOT_FOUND", "Warung tidak ditemukan")
     cart_repo.record_checkout_click(conn, g.visitor_id, vendor_id, platform)
     return jsonify({"data": {"recorded": True}}), 201
+
+
+@api_bp.post("/api/price-reports")
+def create_price_report():
+    data = _require_json_body()
+    menu_item_id = data.get("menu_item_id")
+    catatan_raw = data.get("catatan")
+
+    details = []
+    if isinstance(menu_item_id, bool) or not isinstance(menu_item_id, int) or menu_item_id < 1 or menu_item_id > SQLITE_MAX_INT:
+        details.append({"field": "menu_item_id", "message": "menu_item_id harus bilangan bulat positif"})
+
+    catatan = catatan_raw.strip() if isinstance(catatan_raw, str) else ""
+    if not isinstance(catatan_raw, str) or not catatan or len(catatan) > 300:
+        details.append({"field": "catatan", "message": "Catatan harga baru wajib diisi (1 sampai 300 karakter)"})
+
+    if details:
+        raise ApiError(400, "VALIDATION_ERROR", "Data tidak valid", details)
+
+    conn = get_db()
+    if menu_repo.get_menu_by_id(conn, menu_item_id) is None:
+        raise ApiError(404, "NOT_FOUND", "Menu tidak ditemukan")
+
+    created = cart_repo.create_price_report(conn, g.visitor_id, menu_item_id, catatan)
+    return jsonify({"data": {"id": created["id"], "menu_item_id": created["menu_item_id"], "catatan": created["catatan"]}}), 201
 
 
 @api_bp.post("/api/visitor/reset")

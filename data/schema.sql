@@ -83,3 +83,11 @@ CREATE TABLE IF NOT EXISTS checkout_log (
     platform TEXT NOT NULL CHECK (platform IN ('gofood', 'grabfood')),
     clicked_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+CREATE TABLE IF NOT EXISTS price_report (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    visitor_id TEXT NOT NULL REFERENCES visitor(id) ON DELETE CASCADE,
+    menu_item_id INTEGER NOT NULL REFERENCES menu_item(id) ON DELETE RESTRICT,
+    catatan TEXT NOT NULL CHECK (length(catatan) BETWEEN 1 AND 300),
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

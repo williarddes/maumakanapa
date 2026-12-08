@@ -63,11 +63,22 @@ export async function openMenuDetail(menuId) {
         </div>
         <div class="detail-stat">
           <small>Tanggal cek harga</small>
-          <strong class="tabular">${esc(item.price_updated_at)}</strong>
+          <strong class="tabular">${esc(item.price_age_label || item.price_updated_at)}</strong>
         </div>
       </div>
 
-      <p class="disclaimer-note">Perkiraan kalori hanya sebagai acuan umum, bukan saran gizi medis. Budget dihitung memakai harga tertinggi (${formatRupiah(item.price_max)}).</p>
+      <p class="disclaimer-note">Perkiraan kalori hanya sebagai acuan umum, bukan saran gizi medis. Budget dihitung memakai harga tertinggi (${formatRupiah(item.price_max)}). Dicek pada ${esc(item.price_updated_at)}.</p>
+
+      <div style="margin-bottom:12px;">
+        <button type="button" class="btn btn-secondary btn-compact" data-aksi="toggle-price-report">Harga sudah berubah?</button>
+        <div id="priceReportFormBox" class="hidden" style="margin-top:8px; padding:10px; border:1px solid var(--garis); border-radius:var(--radius-sm); background:var(--krem);">
+          <label for="priceReportNoteInput" style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Catatan perubahan harga (opsional/maks 300 karakter)</label>
+          <textarea id="priceReportNoteInput" rows="2" maxlength="300" placeholder="Misal: Sekarang naik jadi Rp18.000 per porsi" style="width:100%; padding:8px; border:1px solid var(--garis); border-radius:var(--radius-sm); font:inherit; font-size:13px;"></textarea>
+          <div style="margin-top:6px; display:flex; justify-content:flex-end;">
+            <button type="button" class="btn btn-primary btn-compact" data-aksi="submit-price-report" data-menu-id="${item.id}">Kirim laporan</button>
+          </div>
+        </div>
+      </div>
 
       <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
         <button type="button" class="btn btn-secondary" data-aksi="close-dialog" data-dialog="detailDialog">Tutup</button>
@@ -154,6 +165,7 @@ export async function savePlanSlot() {
   try {
     const res = await api.setPlanSlot(editingSlot.day, editingSlot.waktu, menuId);
     getState().plan.days = res.data;
+    if (res.summary) getState().plan.summary = res.summary;
     notify("plan");
     closeDialog("planSlotDialog");
     showToast("Slot jadwal disimpan");
@@ -167,6 +179,7 @@ export async function clearPlanSlot() {
   try {
     const res = await api.deletePlanSlot(editingSlot.day, editingSlot.waktu);
     getState().plan.days = res.data;
+    if (res.summary) getState().plan.summary = res.summary;
     notify("plan");
     closeDialog("planSlotDialog");
     showToast("Slot jadwal dikosongkan");

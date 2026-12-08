@@ -128,6 +128,16 @@ def _build_menu_where(filters: dict) -> tuple[list[str], list]:
     if waktu in MEAL_COLUMN_WHITELIST:
         clauses.append(MEAL_COLUMN_WHITELIST[waktu])
 
+    open_now_hhmm = filters.get("open_now_hhmm")
+    if open_now_hhmm:
+        clauses.append(
+            "v.open_time IS NOT NULL AND v.close_time IS NOT NULL AND ("
+            "(v.open_time <= v.close_time AND ? >= v.open_time AND ? <= v.close_time) OR "
+            "(v.open_time > v.close_time AND (? >= v.open_time OR ? <= v.close_time))"
+            ")"
+        )
+        params.extend([open_now_hhmm, open_now_hhmm, open_now_hhmm, open_now_hhmm])
+
     return clauses, params
 
 

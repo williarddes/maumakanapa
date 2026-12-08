@@ -5,6 +5,7 @@ const DEFAULT_FILTERS = {
   jenis: "",
   vegetarian: false,
   pedas: false,
+  buka_sekarang: false,
   harga_maks: null,
   kkal_maks: null,
   waktu: "",
@@ -19,7 +20,7 @@ const appState = {
   budget: { daily_budget: 50000, spent: 0, remaining: 50000, percent: 0, status: "aman" },
   cart: { items: [], total: 0, total_kcal: 0, total_qty: 0 },
   wishlist: { items: [], ids: [] },
-  plan: { days: [], selectedDay: 0 },
+  plan: { days: [], summary: null, selectedDay: 0 },
   randomizer: { mode: "acak", result: null },
   ui: { panel: "beranda", cartTab: "cart" },
 };
@@ -64,6 +65,7 @@ export function readFiltersFromUrl() {
   if (qs.get("jenis")) f.jenis = qs.get("jenis");
   if (qs.get("vegetarian") === "true") f.vegetarian = true;
   if (qs.get("pedas") === "true") f.pedas = true;
+  if (qs.get("buka_sekarang") === "true") f.buka_sekarang = true;
   if (qs.get("harga_maks")) f.harga_maks = Number(qs.get("harga_maks")) || null;
   if (qs.get("kkal_maks")) f.kkal_maks = Number(qs.get("kkal_maks")) || null;
   if (qs.get("waktu")) f.waktu = qs.get("waktu");
@@ -82,6 +84,7 @@ export function syncFiltersToUrl() {
   if (f.jenis) qs.set("jenis", f.jenis);
   if (f.vegetarian) qs.set("vegetarian", "true");
   if (f.pedas) qs.set("pedas", "true");
+  if (f.buka_sekarang) qs.set("buka_sekarang", "true");
   if (f.harga_maks) qs.set("harga_maks", String(f.harga_maks));
   if (f.kkal_maks) qs.set("kkal_maks", String(f.kkal_maks));
   if (f.waktu) qs.set("waktu", f.waktu);

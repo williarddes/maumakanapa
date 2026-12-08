@@ -25,6 +25,7 @@ export function syncFiltersUI() {
         !filters.jenis &&
         !filters.vegetarian &&
         !filters.pedas &&
+        !filters.buka_sekarang &&
         !filters.harga_maks &&
         !filters.kkal_maks &&
         !filters.waktu &&
@@ -100,6 +101,7 @@ export function syncFiltersUI() {
   if (filters.jenis) parts.push(`Jenis ${filters.jenis}`);
   if (filters.vegetarian) parts.push("Vegetarian");
   if (filters.pedas) parts.push("Pedas");
+  if (filters.buka_sekarang) parts.push("Buka sekarang");
   if (filters.waktu) parts.push(`Waktu ${filters.waktu}`);
   if (filters.harga_maks) parts.push(`Maks ${formatRupiah(filters.harga_maks)}`);
   if (filters.kkal_maks) parts.push(`Maks ${filters.kkal_maks} kkal`);

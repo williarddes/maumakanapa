@@ -70,6 +70,14 @@ export function renderPlanner() {
       : `<div class="budget-status-pill status-over" style="margin-top:4px;">Tidak ada kombinasi menu yang sesuai untuk melengkapi jadwal ${esc(activeDay.day_name)}.</div>`
     : "";
 
+  const summary = getState().plan.summary;
+  const weeklyHtml = summary
+    ? `<div class="budget-status-pill status-${esc(summary.status)}" style="margin-top:4px; justify-content:space-between;">
+         <span>Total 7 hari: <strong class="tabular">${formatRupiah(summary.weekly_total)}</strong></span>
+         <span class="tabular">Budget 7x: ${formatRupiah(summary.weekly_budget)}</span>
+       </div>`
+    : "";
+
   slotsEl.innerHTML = `
     ${slotsHtml}
     ${warningHtml}
@@ -77,7 +85,53 @@ export function renderPlanner() {
       <span>Estimasi ${esc(activeDay.day_name)}</span>
       <strong>${formatRupiah(activeDay.total_price_max)} · ${activeDay.total_kcal} kkal</strong>
     </div>
+    ${weeklyHtml}
   `;
+}
+
+export function buildWhatsappScheduleText() {
+  const { days, summary } = getState().plan;
+  if (!days || days.length === 0) return "";
+  const lines = ["*Jadwal Makan Mingguan (Mau Makan Apa?)*", ""];
+  days.forEach((d) => {
+    const s = d.slots?.sarapan ? `${d.slots.sarapan.name} (${formatRupiah(d.slots.sarapan.price_max)})` : "-";
+    const l = d.slots?.siang ? `${d.slots.siang.name} (${formatRupiah(d.slots.siang.price_max)})` : "-";
+    const m = d.slots?.malam ? `${d.slots.malam.name} (${formatRupiah(d.slots.malam.price_max)})` : "-";
+    lines.push(`*${d.day_name}* (${formatRupiah(d.total_price_max)})`);
+    lines.push(`- Sarapan: ${s}`);
+    lines.push(`- Siang: ${l}`);
+    lines.push(`- Malam: ${m}`);
+    lines.push("");
+  });
+  if (summary) {
+    lines.push(`Total 7 hari: ${formatRupiah(summary.weekly_total)} (Budget 7 hari: ${formatRupiah(summary.weekly_budget)})`);
+  }
+  return lines.join("\n").trim();
+}
+
+export async function copyPlanToWhatsapp() {
+  const text = buildWhatsappScheduleText();
+  if (!text) {
+    showToast("Jadwal belum tersedia", { error: true });
+    return;
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      ta.remove();
+    }
+    showToast("Jadwal disalin, siap tempel ke WhatsApp");
+  } catch {
+    showToast("Gagal menyalin jadwal ke clipboard", { error: true });
+  }
 }
 
 export function hasAnyPlanSlots() {
@@ -89,6 +143,7 @@ export async function generateAutoPlan(overwrite = false) {
   try {
     const res = await api.generatePlan(overwrite);
     getState().plan.days = res.data;
+    if (res.summary) getState().plan.summary = res.summary;
     notify("plan");
     const hasShortfall = (res.data || []).some((d) => d.budget_kurang);
     if (hasShortfall) {

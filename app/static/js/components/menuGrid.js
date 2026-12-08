@@ -35,6 +35,7 @@ function renderMenuCard(item, inWishlist) {
           <span class="food-vendor">${esc(item.vendor.name)} · ${esc(item.area.name)}</span>
           <span class="food-price tabular">${esc(formatHargaRingkas(item.price_min, item.price_max))}</span>
           <span class="food-kcal tabular">${esc(kcalText)}</span>
+          <span class="food-kcal">${esc(item.price_age_label || `Dicek ${item.price_updated_at}`)}</span>
         </div>
       </div>
 

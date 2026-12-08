@@ -54,8 +54,19 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     # Pastikan SQLite sudah terinisialisasi (termasuk pada test client atau fresh clone)
     configured_db = Path(app.config["DATABASE_PATH"])
-    if str(configured_db) != ":memory:" and not configured_db.exists():
-        init_database(configured_db)
+    if str(configured_db) != ":memory:":
+        if not configured_db.exists():
+            init_database(configured_db)
+        else:
+            from repo.db import open_connection
+            from scripts.init_db import SCHEMA_PATH
+
+            conn = open_connection(configured_db)
+            try:
+                conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
+                conn.commit()
+            finally:
+                conn.close()
 
     app.teardown_appcontext(close_db)
     app.before_request(load_anonymous_visitor)

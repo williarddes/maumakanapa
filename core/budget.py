@@ -41,3 +41,16 @@ def hitung_total_keranjang(entries: Iterable[CartEntry]) -> tuple[int, int, int]
         total_kcal += (entry.menu.kcal or 0) * entry.qty
         total_qty += entry.qty
     return total_harga, total_kcal, total_qty
+
+
+def ringkasan_mingguan(total_mingguan: int, daily_budget: int) -> dict:
+    """Hitung perbandingan total harga 7 hari dengan budget_harian * 7."""
+    weekly_budget = daily_budget * 7
+    stat = status_budget(weekly_budget, total_mingguan)
+    return {
+        "weekly_total": total_mingguan,
+        "weekly_budget": weekly_budget,
+        "remaining": stat["remaining"],
+        "percent": stat["percent"],
+        "status": stat["status"],
+    }

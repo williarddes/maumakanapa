@@ -126,6 +126,12 @@ export const api = {
       body: JSON.stringify({ vendor_id, platform }),
     });
   },
+  submitPriceReport(menu_item_id, catatan) {
+    return requestJson("/api/price-reports", {
+      method: "POST",
+      body: JSON.stringify({ menu_item_id, catatan }),
+    });
+  },
   resetVisitor() {
     return requestJson("/api/visitor/reset", { method: "POST", body: JSON.stringify({}) });
   },

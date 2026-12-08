@@ -23,7 +23,7 @@ import { initSortControl, syncFiltersUI } from "./components/filters.js";
 import { renderRandomizerResult, runRandomizer } from "./components/hero.js";
 import { renderMenuGrid } from "./components/menuGrid.js";
 import { initNavbar, syncNavbarUI } from "./components/navbar.js";
-import { generateAutoPlan, hasAnyPlanSlots, renderPlanner } from "./components/planner.js";
+import { copyPlanToWhatsapp, generateAutoPlan, hasAnyPlanSlots, renderPlanner } from "./components/planner.js";
 import { showToast } from "./components/toast.js";
 import { getState, notify, readFiltersFromUrl, resetFilters, setFilters, subscribe, syncFiltersToUrl } from "./state.js";
 
@@ -49,6 +49,7 @@ async function fetchMenus() {
         jenis: f.jenis,
         vegetarian: f.vegetarian ? "true" : "",
         pedas: f.pedas ? "true" : "",
+        buka_sekarang: f.buka_sekarang ? "true" : "",
         favorit: f.wishlistOnly ? "true" : "",
         harga_maks: f.harga_maks,
         kkal_maks: f.kkal_maks,
@@ -113,6 +114,7 @@ async function hydrateBeranda() {
       .getPlan()
       .then((res) => {
         getState().plan.days = res.data || [];
+        getState().plan.summary = res.summary || null;
         notify("plan");
       })
       .catch(() => {}),
@@ -384,6 +386,36 @@ function bindDocumentDelegation() {
       case "clear-plan-slot":
         await clearPlanSlot();
         break;
+
+      case "copy-plan-whatsapp":
+        await copyPlanToWhatsapp();
+        break;
+
+      case "toggle-price-report": {
+        const box = document.getElementById("priceReportFormBox");
+        if (box) box.hidden = !box.hidden;
+        break;
+      }
+
+      case "submit-price-report": {
+        const menuId = Number(target.dataset.menuId);
+        const input = document.getElementById("priceReportNoteInput");
+        const catatan = input?.value.trim() || "";
+        if (!catatan) {
+          showToast("Tulis catatan perubahan harga terlebih dahulu", { error: true });
+          break;
+        }
+        try {
+          await api.submitPriceReport(menuId, catatan);
+          if (input) input.value = "";
+          const box = document.getElementById("priceReportFormBox");
+          if (box) box.hidden = true;
+          showToast("Terima kasih, laporan harga sudah dicatat");
+        } catch (err) {
+          showToast(err.message, { error: true });
+        }
+        break;
+      }
 
       case "smart-generate-plan":
         if (hasAnyPlanSlots()) {

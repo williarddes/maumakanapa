@@ -73,8 +73,14 @@ class MenuItem:
             slots.append("malam")
         return slots
 
-    def to_dict(self, *, in_wishlist: bool = False) -> dict:
-        return {
+    def to_dict(
+        self,
+        *,
+        in_wishlist: bool = False,
+        price_age_days: int | None = None,
+        price_age_label: str | None = None,
+    ) -> dict:
+        data = {
             "id": self.id,
             "name": self.name,
             "vendor": {
@@ -98,6 +104,10 @@ class MenuItem:
             "photo": self.photo,
             "in_wishlist": in_wishlist,
         }
+        if price_age_days is not None or price_age_label is not None:
+            data["price_age_days"] = price_age_days
+            data["price_age_label"] = price_age_label
+        return data
 
 
 @dataclass(frozen=True)

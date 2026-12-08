@@ -217,6 +217,7 @@ def reset_visitor_data(conn: sqlite3.Connection, visitor_id: str) -> dict:
     conn.execute("DELETE FROM wishlist WHERE visitor_id = ?", (visitor_id,))
     conn.execute("DELETE FROM meal_plan WHERE visitor_id = ?", (visitor_id,))
     conn.execute("DELETE FROM checkout_log WHERE visitor_id = ?", (visitor_id,))
+    conn.execute("DELETE FROM price_report WHERE visitor_id = ?", (visitor_id,))
     conn.execute(
         "UPDATE visitor SET daily_budget = 50000, target_kcal = 2000, last_seen_at = datetime('now') WHERE id = ?",
         (visitor_id,),
@@ -225,8 +226,23 @@ def reset_visitor_data(conn: sqlite3.Connection, visitor_id: str) -> dict:
     return dict(conn.execute("SELECT * FROM visitor WHERE id = ?", (visitor_id,)).fetchone())
 
 
+def create_price_report(
+    conn: sqlite3.Connection,
+    visitor_id: str,
+    menu_item_id: int,
+    catatan: str,
+) -> dict:
+    cur = conn.execute(
+        "INSERT INTO price_report (visitor_id, menu_item_id, catatan) VALUES (?, ?, ?)",
+        (visitor_id, menu_item_id, catatan),
+    )
+    conn.commit()
+    row = conn.execute("SELECT * FROM price_report WHERE id = ?", (cur.lastrowid,)).fetchone()
+    return dict(row)
+
+
 def cleanup_stale_visitors(conn: sqlite3.Connection, *, older_than_days: int = 30) -> int:
-    """Hapus visitor anonim lama tanpa aktivitas keranjang, favorit, jadwal, atau log."""
+    """Hapus visitor anonim lama tanpa aktivitas keranjang, favorit, jadwal, laporan, atau log."""
     cur = conn.execute(
         """
         DELETE FROM visitor
@@ -235,6 +251,7 @@ def cleanup_stale_visitors(conn: sqlite3.Connection, *, older_than_days: int = 3
           AND NOT EXISTS (SELECT 1 FROM wishlist w WHERE w.visitor_id = visitor.id)
           AND NOT EXISTS (SELECT 1 FROM meal_plan p WHERE p.visitor_id = visitor.id)
           AND NOT EXISTS (SELECT 1 FROM checkout_log l WHERE l.visitor_id = visitor.id)
+          AND NOT EXISTS (SELECT 1 FROM price_report r WHERE r.visitor_id = visitor.id)
         """,
         (f"-{int(older_than_days)} days",),
     )
