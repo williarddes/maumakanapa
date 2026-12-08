@@ -34,8 +34,6 @@
   width: 36px;
   height: 36px;
   border-radius: var(--rad-ctl);
-  background-color: var(--oranye-tua);
-  color: #ffffff;
   display: grid;
   place-items: center;
 }
