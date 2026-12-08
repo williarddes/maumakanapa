@@ -1,13 +1,37 @@
 import { api } from "../api.js";
 import { getState, notify } from "../state.js";
-import { esc, formatRangeHarga, formatRupiah, iconSvg } from "../utils.js";
+import { esc, formatRangeHarga, formatRupiah, iconSvg, labelJenis } from "../utils.js";
 import { showToast } from "./toast.js";
 
 let editingSlot = null;
+let pendingConfirmFn = null;
 
 export function closeDialog(id) {
   const dlg = document.getElementById(id);
   if (dlg && dlg.open) dlg.close();
+}
+
+export function openConfirmDialog({ title = "Konfirmasi", message, okLabel = "Lanjutkan", onConfirm }) {
+  const dlg = document.getElementById("confirmDialog");
+  const titleEl = document.getElementById("confirmDialogTitle");
+  const msgEl = document.getElementById("confirmDialogMessage");
+  const okBtn = document.getElementById("confirmDialogOkBtn");
+  if (!dlg || !msgEl || !okBtn) return;
+
+  if (titleEl) titleEl.textContent = title;
+  msgEl.textContent = message;
+  okBtn.textContent = okLabel;
+  pendingConfirmFn = onConfirm;
+  dlg.showModal();
+}
+
+export async function executeConfirmAction() {
+  const fn = pendingConfirmFn;
+  pendingConfirmFn = null;
+  closeDialog("confirmDialog");
+  if (typeof fn === "function") {
+    await fn();
+  }
 }
 
 export async function openMenuDetail(menuId) {
@@ -23,7 +47,7 @@ export async function openMenuDetail(menuId) {
       <div style="display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap;">
         <div>
           <strong style="font-size:15px;">${esc(item.vendor.name)}</strong>
-          <div style="font-size:13px; color:var(--redup);">Area ${esc(item.area.name)} · Jenis ${esc(item.jenis)}</div>
+          <div style="font-size:13px; color:var(--redup);">Area ${esc(item.area.name)} · Jenis ${esc(labelJenis(item.jenis))}</div>
         </div>
         <button type="button" class="btn btn-secondary btn-compact" data-aksi="open-vendor" data-vendor-id="${item.vendor.id}">Lihat semua menu warung</button>
       </div>

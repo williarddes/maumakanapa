@@ -1,5 +1,5 @@
 import { getState } from "../state.js";
-import { esc, formatRangeHarga, iconSvg } from "../utils.js";
+import { esc, formatHargaRingkas, iconSvg, labelJenis } from "../utils.js";
 
 function renderMenuCard(item, inWishlist) {
   const kcalText = item.kcal !== null && item.kcal !== undefined
@@ -9,12 +9,12 @@ function renderMenuCard(item, inWishlist) {
   const tags = [];
   if (item.is_vegetarian) tags.push('<span class="tag-meta is-veg">Vegetarian</span>');
   if (item.is_spicy) tags.push('<span class="tag-meta is-spicy">Pedas</span>');
-  tags.push(`<span class="tag-meta">${esc(item.jenis)}</span>`);
+  tags.push(`<span class="tag-meta">${esc(labelJenis(item.jenis))}</span>`);
 
   const imgSrc = item.photo || "/static/img/foods/nasi-warteg.svg";
 
   return `
-    <article class="food-card" data-menu-id="${item.id}">
+    <article class="food-card" data-aksi="open-detail" data-menu-id="${item.id}">
       <div class="food-card-head">
         <h3 class="food-title">${esc(item.name)}</h3>
         <button
@@ -33,7 +33,7 @@ function renderMenuCard(item, inWishlist) {
         <img class="food-thumb" src="${esc(imgSrc)}" alt="${esc(item.name)}" width="64" height="64" loading="lazy" />
         <div class="food-meta">
           <span class="food-vendor">${esc(item.vendor.name)} · ${esc(item.area.name)}</span>
-          <span class="food-price tabular">${esc(formatRangeHarga(item.price_min, item.price_max))}</span>
+          <span class="food-price tabular">${esc(formatHargaRingkas(item.price_min, item.price_max))}</span>
           <span class="food-kcal tabular">${esc(kcalText)}</span>
         </div>
       </div>
@@ -41,7 +41,7 @@ function renderMenuCard(item, inWishlist) {
       <div class="food-tags">${tags.join("")}</div>
 
       <div class="food-actions">
-        <button type="button" class="btn btn-secondary btn-compact" data-aksi="open-detail" data-menu-id="${item.id}">Lihat detail</button>
+        <button type="button" class="detail-text-link" data-aksi="open-detail" data-menu-id="${item.id}">Detail</button>
         <button type="button" class="btn btn-primary btn-compact" data-aksi="add-cart" data-menu-id="${item.id}">Tambah</button>
       </div>
     </article>
@@ -93,7 +93,7 @@ export function renderMenuGrid() {
     const { page, total_pages } = menu.meta;
     pag.innerHTML = `
       <button type="button" class="btn btn-secondary btn-compact" data-aksi="page-prev" ${page <= 1 ? "disabled" : ""}>Sebelumnya</button>
-      <span class="count-text">Halaman ${page} dari ${total_pages}</span>
+      <span class="page-info-text">Halaman ${page} dari ${total_pages}</span>
       <button type="button" class="btn btn-secondary btn-compact" data-aksi="page-next" ${page >= total_pages ? "disabled" : ""}>Berikutnya</button>
     `;
   }

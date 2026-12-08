@@ -37,62 +37,6 @@
       <div id="menuGrid" class="menu-grid"></div>
       <div id="menuPagination" class="pagination-bar"></div>
     </section>
-
-    <section aria-label="Rekomendasi berdasarkan area">
-      <div class="section-head">
-        <div>
-          <h2>Rekomendasi berdasarkan area</h2>
-          <p class="section-sub">Pilih kantin fakultas UI atau kawasan kos di sekitar Depok</p>
-        </div>
-      </div>
-      <div class="carousel-wrap" id="areaCarousel">
-        {% for a in areas %}
-        <button type="button" class="area-tile" data-aksi="toggle-area" data-area="{{ a.slug }}">
-          <strong>{{ a.name }}</strong>
-          <span>{{ a.menu_count }} menu</span>
-        </button>
-        {% endfor %}
-      </div>
-    </section>
-
-    <section aria-label="Kategori populer di luar dan dalam kampus">
-      <div class="section-head">
-        <div>
-          <h2>Jelajahi jenis hidangan</h2>
-          <p class="section-sub">Saring cepat berdasarkan jenis makanan, minuman, dan tempat nongkrong</p>
-        </div>
-      </div>
-      <div class="category-tiles-grid">
-        <button type="button" class="category-tile" data-aksi="toggle-jenis" data-jenis="minuman">
-          <img src="/static/img/foods/boba-drink.svg" alt="Ilustrasi minuman" width="48" height="48" />
-          <div>
-            <strong>Minuman dan Kopi</strong>
-            <span>Kopi susu, teh, boba</span>
-          </div>
-        </button>
-        <button type="button" class="category-tile" data-aksi="toggle-jenis" data-jenis="jajanan">
-          <img src="/static/img/foods/jajanan-pasar.svg" alt="Ilustrasi jajanan" width="48" height="48" />
-          <div>
-            <strong>Jajanan dan Roti</strong>
-            <span>Bakpao, risoles, kue cubit</span>
-          </div>
-        </button>
-        <button type="button" class="category-tile" data-aksi="toggle-jenis" data-jenis="cafe">
-          <img src="/static/img/foods/cafe-brunch.svg" alt="Ilustrasi menu cafe" width="48" height="48" />
-          <div>
-            <strong>Cafe dan Coffee Shop</strong>
-            <span>Brunch, pasta, burger</span>
-          </div>
-        </button>
-        <button type="button" class="category-tile" data-aksi="toggle-jenis" data-jenis="nasi">
-          <img src="/static/img/foods/nasi-warteg.svg" alt="Ilustrasi nasi warteg" width="48" height="48" />
-          <div>
-            <strong>Nasi dan Warteg</strong>
-            <span>Warteg, uduk, gado-gado</span>
-          </div>
-        </button>
-      </div>
-    </section>
   </div>
 
   {% include "partials/sidebar.html" %}

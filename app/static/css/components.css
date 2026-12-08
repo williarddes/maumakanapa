@@ -231,6 +231,30 @@
   color: #ffffff;
 }
 
+.quick-filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.quick-filter-chips {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.filter-toggle-btn {
+  flex-shrink: 0;
+}
+
+.advanced-filter-panel {
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--garis);
+}
+
 /* Category Strip */
 .category-strip {
   background-color: var(--pita);
@@ -486,6 +510,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--sp-3);
+  cursor: pointer;
   transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
 }
 
@@ -567,6 +592,7 @@
   font-size: 14px;
   font-weight: 500;
   color: var(--oranye-tua);
+  white-space: nowrap;
 }
 
 .food-kcal {
@@ -600,9 +626,32 @@
 
 .food-actions {
   margin-top: auto;
-  display: grid;
-  grid-template-columns: 1fr auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--sp-2);
+}
+
+.detail-text-link {
+  background: none;
+  border: none;
+  padding: var(--sp-1) 0;
+  color: var(--redup);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.detail-text-link:hover {
+  color: var(--oranye-tua);
+}
+
+.page-info-text {
+  font-size: 14px;
+  color: var(--redup);
+  font-variant-numeric: tabular-nums;
 }
 
 /* Pagination */
@@ -708,7 +757,7 @@
 /* Right Sidebar */
 .sidebar-column {
   position: sticky;
-  top: 140px;
+  top: 120px;
   display: flex;
   flex-direction: column;
   gap: var(--sp-4);
@@ -716,6 +765,51 @@
 
 .sidebar-drawer-head {
   display: none;
+}
+
+.sidebar-panels-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.planner-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.planner-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  cursor: pointer;
+  list-style: none;
+  min-height: 36px;
+}
+
+.planner-summary::-webkit-details-marker {
+  display: none;
+}
+
+.planner-summary-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.planner-body {
+  margin-top: var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.planner-toolbar {
+  display: flex;
+  justify-content: flex-end;
 }
 
 .panel-card {
@@ -932,8 +1026,15 @@
 
 .preset-row {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--sp-1);
+}
+
+.chip-preset {
+  padding: var(--sp-1) var(--sp-1);
+  justify-content: center;
+  font-size: 12px;
+  min-width: 0;
 }
 
 .progress-track {
@@ -1106,11 +1207,21 @@ dialog.app-dialog::backdrop {
 }
 
 /* Akun Page */
-.akun-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: var(--sp-6);
-  padding-block: var(--sp-6) var(--sp-8);
+.akun-container {
+  max-width: 640px;
+  margin: 0 auto;
+  padding-bottom: var(--sp-8);
+}
+
+.akun-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  margin-top: var(--sp-4);
+}
+
+.bnav-label {
+  white-space: nowrap;
 }
 
 .disclaimer-note {

@@ -2,8 +2,8 @@ import { getState } from "../state.js";
 
 const PANEL_TITLES = {
   rencana: "Jadwal dan budget",
-  keranjang: "Keranjang dan wishlist",
-  akun: "Navigasi akun",
+  keranjang: "Keranjang dan favorit",
+  akun: "Akun",
 };
 
 export function openDrawer(panelKey) {

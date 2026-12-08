@@ -75,6 +75,19 @@ export function syncFiltersUI() {
     }
   });
 
+  const advCount =
+    (filters.area ? 1 : 0) +
+    (filters.waktu ? 1 : 0) +
+    (filters.jenis ? 1 : 0) +
+    (filters.harga_maks && filters.harga_maks !== 16000 ? 1 : 0) +
+    (filters.kkal_maks ? 1 : 0);
+
+  const advBadge = document.getElementById("advancedFilterBadge");
+  if (advBadge) {
+    advBadge.textContent = String(advCount);
+    advBadge.hidden = advCount === 0;
+  }
+
   const bar = document.getElementById("filterStatusBar");
   const summaryEl = document.getElementById("filterSummaryText");
   const totalEl = document.getElementById("menuTotalCount");

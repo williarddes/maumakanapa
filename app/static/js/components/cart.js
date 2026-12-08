@@ -21,13 +21,13 @@ export function renderCartPanel() {
   const { cart, wishlist, ui } = getState();
 
   const cartTabCount = document.getElementById("cartTabCount");
-  const wishlistTabCount = document.getElementById("wishlistTabCount");
+  const favoritTabCount = document.getElementById("favoritTabCount");
   const bnavCartCount = document.getElementById("bnavCartCount");
   const totalEl = document.getElementById("cartTotalDisplay");
   const kcalEl = document.getElementById("cartKcalDisplay");
 
   if (cartTabCount) cartTabCount.textContent = String(cart.total_qty);
-  if (wishlistTabCount) wishlistTabCount.textContent = String(wishlist.items.length);
+  if (favoritTabCount) favoritTabCount.textContent = String(wishlist.items.length);
   if (bnavCartCount) bnavCartCount.textContent = String(cart.total_qty);
   if (totalEl) totalEl.textContent = formatRupiah(cart.total);
   if (kcalEl) kcalEl.textContent = `${cart.total_kcal} kkal`;
@@ -37,10 +37,10 @@ export function renderCartPanel() {
   });
 
   const cartView = document.getElementById("cartView");
-  const wishlistView = document.getElementById("wishlistView");
-  if (cartView && wishlistView) {
+  const favoritView = document.getElementById("favoritView");
+  if (cartView && favoritView) {
     cartView.hidden = ui.cartTab !== "cart";
-    wishlistView.hidden = ui.cartTab !== "wishlist";
+    favoritView.hidden = ui.cartTab !== "favorit";
   }
 
   const cartList = document.getElementById("cartList");
@@ -69,12 +69,12 @@ export function renderCartPanel() {
     }
   }
 
-  const wishListEl = document.getElementById("wishlistList");
-  if (wishListEl) {
+  const favoritListEl = document.getElementById("favoritList");
+  if (favoritListEl) {
     if (!wishlist.items.length) {
-      wishListEl.innerHTML = '<p style="color:var(--redup); font-size:13px; text-align:center; padding:12px 0;">Belum ada menu favorit</p>';
+      favoritListEl.innerHTML = '<p style="color:var(--redup); font-size:13px; text-align:center; padding:12px 0;">Belum ada menu di favorit</p>';
     } else {
-      wishListEl.innerHTML = wishlist.items
+      favoritListEl.innerHTML = wishlist.items
         .map(
           (item) => `
           <div class="cart-row">
@@ -84,7 +84,7 @@ export function renderCartPanel() {
             </div>
             <div class="qty-group">
               <button type="button" class="btn btn-secondary btn-compact" data-aksi="add-cart" data-menu-id="${item.id}">Tambah</button>
-              <button type="button" class="qty-btn" data-aksi="toggle-wishlist" data-menu-id="${item.id}" aria-label="Hapus dari wishlist">${iconSvg("trash")}</button>
+              <button type="button" class="qty-btn" data-aksi="toggle-wishlist" data-menu-id="${item.id}" aria-label="Hapus dari favorit">${iconSvg("trash")}</button>
             </div>
           </div>
         `

@@ -1,4 +1,4 @@
-<aside class="sidebar-column" id="sidebarDrawer" aria-label="Panel rencana, keranjang, dan budget">
+<aside class="sidebar-column" id="sidebarDrawer" aria-label="Panel budget, keranjang, dan jadwal">
   <div class="sidebar-drawer-head">
     <strong id="drawerTitle">Panel rencanamu</strong>
     <button type="button" class="icon-btn" data-aksi="close-drawer" aria-label="Tutup panel">
@@ -10,62 +10,7 @@
   </div>
 
   <div class="sidebar-panels-grid">
-    <!-- Jadwal Makan Mingguan -->
-    <section class="panel-card" id="panelPlanner" data-panel="rencana">
-      <div class="panel-head">
-        <h3>
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect width="18" height="18" x="3" y="4" rx="2" />
-            <line x1="16" x2="16" y1="2" y2="6" />
-            <line x1="8" x2="8" y1="2" y2="6" />
-            <line x1="3" x2="21" y1="10" y2="10" />
-          </svg>
-          <span>Jadwal mingguan</span>
-        </h3>
-        <div style="display:flex; gap:6px;">
-          <button type="button" class="btn btn-secondary btn-compact" data-aksi="generate-plan">Isi otomatis</button>
-          <button type="button" class="btn btn-quiet btn-compact" data-aksi="regenerate-plan" title="Ganti seluruh jadwal mingguan">Acak ulang</button>
-        </div>
-      </div>
-      <div id="weekTabs" class="week-tabs" role="tablist" aria-label="Hari Senin sampai Minggu"></div>
-      <div id="planSlots" class="plan-slots"></div>
-    </section>
-
-    <!-- Keranjang & Wishlist -->
-    <section class="panel-card" id="panelCart" data-panel="keranjang">
-      <div class="tab-switch" role="tablist">
-        <button type="button" class="tab-btn is-active" data-aksi="switch-cart-tab" data-tab="cart">
-          <span>Keranjang</span>
-          <span class="count-text" id="cartTabCount">0</span>
-        </button>
-        <button type="button" class="tab-btn" data-aksi="switch-cart-tab" data-tab="wishlist">
-          <span>Wishlist</span>
-          <span class="count-text" id="wishlistTabCount">0</span>
-        </button>
-      </div>
-
-      <div id="cartView">
-        <div id="cartList" class="cart-list"></div>
-        <div class="summary-line" style="margin-top: 12px;">
-          <span>Total keranjang (acuan maks)</span>
-          <strong class="tabular" id="cartTotalDisplay">Rp0</strong>
-        </div>
-        <div class="summary-line" style="margin-top: 4px;">
-          <span style="color: var(--redup);">Perkiraan kalori</span>
-          <span class="tabular" style="color: var(--redup);" id="cartKcalDisplay">0 kkal</span>
-        </div>
-        <div style="display: flex; gap: 8px; margin-top: 12px;">
-          <button type="button" class="btn btn-primary" style="flex: 1;" data-aksi="open-checkout-links">Buka tautan pesan</button>
-          <button type="button" class="btn btn-quiet btn-compact" data-aksi="clear-cart">Kosongkan</button>
-        </div>
-      </div>
-
-      <div id="wishlistView" hidden>
-        <div id="wishlistList" class="cart-list"></div>
-      </div>
-    </section>
-
-    <!-- Budget Harian -->
+    <!-- 1. Budget Harian -->
     <section class="panel-card" id="panelBudget" data-panel="rencana">
       <div class="panel-head">
         <h3>
@@ -80,15 +25,15 @@
 
       <form id="budgetForm" class="budget-form">
         <label for="budgetInput" class="sr-only">Budget harian dalam rupiah</label>
-        <input type="number" id="budgetInput" class="budget-input tabular" min="0" step="1000" value="50000" />
+        <input type="text" inputmode="numeric" id="budgetInput" class="budget-input tabular" value="Rp50.000" />
         <button type="submit" class="btn btn-secondary">Simpan</button>
       </form>
 
       <div class="preset-row">
-        <button type="button" class="chip" data-aksi="preset-budget" data-budget="35000">Rp35rb</button>
-        <button type="button" class="chip" data-aksi="preset-budget" data-budget="50000">Rp50rb</button>
-        <button type="button" class="chip" data-aksi="preset-budget" data-budget="75000">Rp75rb</button>
-        <button type="button" class="chip" data-aksi="preset-budget" data-budget="100000">Rp100rb</button>
+        <button type="button" class="chip chip-preset" data-aksi="preset-budget" data-budget="35000">Rp35rb</button>
+        <button type="button" class="chip chip-preset" data-aksi="preset-budget" data-budget="50000">Rp50rb</button>
+        <button type="button" class="chip chip-preset" data-aksi="preset-budget" data-budget="75000">Rp75rb</button>
+        <button type="button" class="chip chip-preset" data-aksi="preset-budget" data-budget="100000">Rp100rb</button>
       </div>
 
       <div class="progress-track">
@@ -98,31 +43,64 @@
       <div id="budgetStatusPill" class="budget-status-pill" aria-live="polite"></div>
     </section>
 
-    <!-- Navigasi Akun -->
-    <section class="panel-card" id="panelAccount" data-panel="akun">
-      <div class="panel-head">
-        <h3>
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="8" r="4" />
-            <path d="M20 21a8 8 0 0 0-16 0" />
-          </svg>
-          <span>Navigasi akun</span>
-        </h3>
+    <!-- 2. Keranjang & Favorit -->
+    <section class="panel-card" id="panelCart" data-panel="keranjang">
+      <div class="tab-switch" role="tablist">
+        <button type="button" class="tab-btn is-active" data-aksi="switch-cart-tab" data-tab="cart">
+          <span>Keranjang</span>
+          <span class="count-text" id="cartTabCount">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-aksi="switch-cart-tab" data-tab="favorit">
+          <span>Favorit</span>
+          <span class="count-text" id="favoritTabCount">0</span>
+        </button>
       </div>
-      <div class="account-links">
-        <a href="/akun" class="account-link">
-          <span>Preferensi dan target kalori</span>
-          <span aria-hidden="true">›</span>
-        </a>
-        <a href="/akun#riwayat" class="account-link">
-          <span>Riwayat tautan pesan</span>
-          <span aria-hidden="true">›</span>
-        </a>
-        <a href="/akun#pengaturan" class="account-link">
-          <span>Pengaturan sesi anonim</span>
-          <span aria-hidden="true">›</span>
-        </a>
+
+      <div id="cartView">
+        <div id="cartList" class="cart-list"></div>
+        <div class="summary-line" style="margin-top: 12px;">
+          <span>Total keranjang (maks)</span>
+          <strong class="tabular" id="cartTotalDisplay">Rp0</strong>
+        </div>
+        <div class="summary-line" style="margin-top: 4px;">
+          <span style="color: var(--redup);">Perkiraan kalori</span>
+          <span class="tabular" style="color: var(--redup);" id="cartKcalDisplay">0 kkal</span>
+        </div>
+        <div style="display: flex; gap: 8px; margin-top: 12px;">
+          <button type="button" class="btn btn-primary" style="flex: 1;" data-aksi="open-checkout-links">Buka tautan pesan</button>
+          <button type="button" class="btn btn-quiet btn-compact" data-aksi="clear-cart">Kosongkan</button>
+        </div>
       </div>
+
+      <div id="favoritView" hidden>
+        <div id="favoritList" class="cart-list"></div>
+      </div>
+    </section>
+
+    <!-- 3. Jadwal Makan Mingguan (dapat dilipat, tertutup secara default) -->
+    <section class="panel-card" id="panelPlanner" data-panel="rencana">
+      <details id="plannerDetails" class="planner-details">
+        <summary class="planner-summary">
+          <span class="planner-summary-title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="18" height="18" x="3" y="4" rx="2" />
+              <line x1="16" x2="16" y1="2" y2="6" />
+              <line x1="8" x2="8" y1="2" y2="6" />
+              <line x1="3" x2="21" y1="10" y2="10" />
+            </svg>
+            <span>Jadwal mingguan</span>
+          </span>
+          <span class="count-text" id="plannerSummaryHint">Lihat</span>
+        </summary>
+
+        <div class="planner-body">
+          <div class="planner-toolbar">
+            <button type="button" class="btn btn-secondary btn-compact" id="plannerAutoBtn" data-aksi="smart-generate-plan">Isi otomatis</button>
+          </div>
+          <div id="weekTabs" class="week-tabs" role="tablist" aria-label="Hari Senin sampai Minggu"></div>
+          <div id="planSlots" class="plan-slots"></div>
+        </div>
+      </details>
     </section>
   </div>
 </aside>

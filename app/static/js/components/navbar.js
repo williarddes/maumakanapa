@@ -33,13 +33,13 @@ export function syncNavbarUI() {
     clearBtn.hidden = !filters.q;
   }
 
-  const navWishlistCount = document.getElementById("navWishlistCount");
-  if (navWishlistCount) {
-    navWishlistCount.textContent = String(wishlist.ids.length);
+  const navFavoritCount = document.getElementById("navFavoritCount");
+  if (navFavoritCount) {
+    navFavoritCount.textContent = String(wishlist.ids.length);
   }
-  const navWishlistBtn = document.getElementById("navWishlistBtn");
-  if (navWishlistBtn) {
-    navWishlistBtn.classList.toggle("is-active", filters.wishlistOnly);
-    navWishlistBtn.setAttribute("aria-pressed", String(filters.wishlistOnly));
+  const navFavoritBtn = document.getElementById("navFavoritBtn");
+  if (navFavoritBtn) {
+    navFavoritBtn.classList.toggle("is-active", filters.wishlistOnly);
+    navFavoritBtn.setAttribute("aria-pressed", String(filters.wishlistOnly));
   }
 }

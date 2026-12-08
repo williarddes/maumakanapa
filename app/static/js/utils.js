@@ -18,6 +18,34 @@ export function formatRangeHarga(min, max) {
   return `${formatRupiah(min)} - ${formatRupiah(max)}`;
 }
 
+export function formatHargaRingkas(min, max) {
+  const fmtUnit = (val) => (val >= 1000 && val % 1000 === 0 ? `${val / 1000}` : null);
+  const rMin = fmtUnit(min);
+  const rMax = fmtUnit(max);
+  if (min === max) {
+    return rMax ? `Rp${rMax}rb` : formatRupiah(max);
+  }
+  if (rMin && rMax) {
+    return `Rp${rMin}-${rMax}rb`;
+  }
+  return formatRupiah(max);
+}
+
+const JENIS_LABELS = {
+  nasi: "Nasi",
+  mie: "Mie",
+  ayam: "Ayam",
+  sup: "Kuah",
+  minuman: "Minuman",
+  jajanan: "Jajanan",
+  cafe: "Cafe",
+  lainnya: "Lainnya",
+};
+
+export function labelJenis(jenis) {
+  return JENIS_LABELS[jenis] || esc(jenis);
+}
+
 export function debounce(fn, delay = 300) {
   let timer = null;
   return (...args) => {

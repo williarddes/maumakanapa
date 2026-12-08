@@ -80,18 +80,12 @@ export function renderPlanner() {
   `;
 }
 
-export async function generateAutoPlan(overwrite = false) {
+export function hasAnyPlanSlots() {
   const prevDays = getState().plan.days || [];
-  const allAlreadyFilled =
-    !overwrite &&
-    prevDays.length === 7 &&
-    prevDays.every((d) => d.slots?.sarapan && d.slots?.siang && d.slots?.malam);
+  return prevDays.some((d) => d.slots?.sarapan || d.slots?.siang || d.slots?.malam);
+}
 
-  if (allAlreadyFilled) {
-    showToast("Semua slot sudah terisi. Tekan Acak ulang untuk membuat jadwal baru");
-    return;
-  }
-
+export async function generateAutoPlan(overwrite = false) {
   try {
     const res = await api.generatePlan(overwrite);
     getState().plan.days = res.data;

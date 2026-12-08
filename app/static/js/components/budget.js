@@ -12,7 +12,7 @@ export function renderBudgetPanel() {
   if (!input || !pctEl || !bar || !pill) return;
 
   if (document.activeElement !== input) {
-    input.value = String(budget.daily_budget);
+    input.value = formatRupiah(budget.daily_budget);
   }
   pctEl.textContent = `${budget.percent}%`;
 
@@ -33,20 +33,38 @@ export function renderBudgetPanel() {
 
 export function initBudgetForm() {
   const form = document.getElementById("budgetForm");
-  if (!form) return;
+  const input = document.getElementById("budgetInput");
+  if (!form || !input) return;
+
+  input.addEventListener("focus", () => {
+    const digits = input.value.replace(/[^\d]/g, "");
+    input.value = digits || String(getState().budget.daily_budget);
+    input.select();
+  });
+
+  input.addEventListener("blur", () => {
+    const digits = input.value.replace(/[^\d]/g, "");
+    if (digits !== "") {
+      input.value = formatRupiah(Number(digits));
+    } else {
+      input.value = formatRupiah(getState().budget.daily_budget);
+    }
+  });
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const rawStr = document.getElementById("budgetInput")?.value.trim() ?? "";
+    const rawStr = input.value.replace(/[^\d]/g, "");
     if (rawStr === "") {
       showToast("Masukkan nominal budget harian", { error: true });
       return;
     }
     const raw = Number(rawStr);
-    if (!Number.isSafeInteger(raw) || raw < 0) {
-      showToast("Budget harus bilangan bulat 0 atau lebih", { error: true });
+    if (!Number.isSafeInteger(raw) || raw < 0 || raw > 10_000_000) {
+      showToast("Budget harus antara Rp0 sampai Rp10.000.000", { error: true });
       return;
     }
     await saveBudget(raw);
+    input.value = formatRupiah(raw);
   });
 }
 

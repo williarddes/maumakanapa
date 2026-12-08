@@ -11,7 +11,9 @@ import {
 import {
   clearPlanSlot,
   closeDialog,
+  executeConfirmAction,
   openCheckoutLinksDialog,
+  openConfirmDialog,
   openMenuDetail,
   openPlanSlotDialog,
   openVendorDetail,
@@ -21,7 +23,7 @@ import { initSortControl, syncFiltersUI } from "./components/filters.js";
 import { renderRandomizerResult, runRandomizer } from "./components/hero.js";
 import { renderMenuGrid } from "./components/menuGrid.js";
 import { initNavbar, syncNavbarUI } from "./components/navbar.js";
-import { generateAutoPlan, renderPlanner } from "./components/planner.js";
+import { generateAutoPlan, hasAnyPlanSlots, renderPlanner } from "./components/planner.js";
 import { showToast } from "./components/toast.js";
 import { getState, notify, readFiltersFromUrl, resetFilters, setFilters, subscribe, syncFiltersToUrl } from "./state.js";
 
@@ -116,11 +118,22 @@ async function hydrateBeranda() {
       .catch(() => {}),
   ]);
 
+  const plannerDetails = document.getElementById("plannerDetails");
+  const plannerHint = document.getElementById("plannerSummaryHint");
+  if (plannerDetails && plannerHint) {
+    plannerDetails.addEventListener("toggle", () => {
+      plannerHint.textContent = plannerDetails.open ? "Tutup" : "Lihat";
+    });
+  }
+
   if (initialPanel === "jelajah") {
     getState().ui.panel = "jelajah";
     syncBottomNavUI();
     document.getElementById("searchInput")?.focus();
   } else if (initialPanel === "rencana" || initialPanel === "keranjang") {
+    if (initialPanel === "rencana" && plannerDetails) {
+      plannerDetails.open = true;
+    }
     if (window.innerWidth < 1100) {
       openDrawer(initialPanel);
     } else {
@@ -238,10 +251,23 @@ function bindDocumentDelegation() {
         break;
       }
 
+      case "toggle-favorit-filter":
       case "toggle-wishlist-filter":
         setFilters({ wishlistOnly: !state.filters.wishlistOnly, page: 1 });
         fetchMenus();
         break;
+
+      case "toggle-filter-panel": {
+        const panel = document.getElementById("advancedFilterPanel");
+        const btn = document.getElementById("toggleFilterDrawerBtn");
+        if (panel && btn) {
+          const nextOpen = panel.hidden;
+          panel.hidden = !nextOpen;
+          btn.setAttribute("aria-expanded", String(nextOpen));
+          btn.classList.toggle("is-active", nextOpen);
+        }
+        break;
+      }
 
       case "retry-menu":
         fetchMenus();
@@ -359,6 +385,23 @@ function bindDocumentDelegation() {
         await clearPlanSlot();
         break;
 
+      case "smart-generate-plan":
+        if (hasAnyPlanSlots()) {
+          openConfirmDialog({
+            title: "Isi ulang jadwal mingguan",
+            message: "Jadwal mingguan sudah berisi beberapa menu. Ganti seluruh jadwal mingguan dengan rekomendasi baru?",
+            okLabel: "Acak ulang jadwal",
+            onConfirm: () => generateAutoPlan(true),
+          });
+        } else {
+          await generateAutoPlan(false);
+        }
+        break;
+
+      case "confirm-action":
+        await executeConfirmAction();
+        break;
+
       case "generate-plan":
         await generateAutoPlan(false);
         break;
@@ -414,6 +457,22 @@ function bindDocumentDelegation() {
         closeDrawer();
         state.ui.panel = "beranda";
         syncBottomNavUI();
+        break;
+
+      case "confirm-reset-visitor":
+        openConfirmDialog({
+          title: "Reset sesi pengunjung",
+          message: "Semua isi keranjang, favorit, jadwal mingguan, dan pengaturan budget akan dikembalikan ke awal.",
+          okLabel: "Reset sekarang",
+          onConfirm: async () => {
+            try {
+              await api.resetVisitor();
+              window.location.reload();
+            } catch (err) {
+              showToast(err.message, { error: true });
+            }
+          },
+        });
         break;
 
       case "reset-visitor":

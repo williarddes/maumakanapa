@@ -12,7 +12,7 @@
     <div class="hero-copy">
       <h1>Bingung mau makan apa di UI?</h1>
       <p class="hero-sub">
-        Cari menu kantin kampus dan kawasan kos Depok, atur budget harian dengan acuan harga tertinggi, atau acak rekomendasi sesuai sisa uangmu.
+        Pilih makan sesuai sisa uangmu di kantin UI dan kos Depok.
       </p>
     </div>
   </div>
@@ -31,21 +31,20 @@
     <div>
       <label for="randJenisSelect" class="sr-only">Pilih jenis makanan</label>
       <select id="randJenisSelect" class="field-select">
-        <option value="">Semua jenis makanan</option>
-        <option value="nasi">Nasi dan warteg</option>
+        <option value="">Semua jenis</option>
+        <option value="nasi">Nasi</option>
         <option value="ayam">Ayam</option>
-        <option value="mie">Mie dan seblak</option>
-        <option value="sup">Soto dan kuah</option>
+        <option value="mie">Mie</option>
+        <option value="sup">Kuah</option>
         <option value="minuman">Minuman</option>
         <option value="jajanan">Jajanan</option>
         <option value="cafe">Cafe</option>
-        <option value="lainnya">Lainnya</option>
       </select>
     </div>
 
     <div class="mode-switch" role="group" aria-label="Mode pengacak menu">
       <button type="button" class="mode-btn is-active" data-aksi="set-rand-mode" data-mode="acak">Acak</button>
-      <button type="button" class="mode-btn" data-aksi="set-rand-mode" data-mode="kenyang">Paling mengenyangkan</button>
+      <button type="button" class="mode-btn" data-aksi="set-rand-mode" data-mode="kenyang">Kenyang</button>
     </div>
 
     <button type="button" id="randomizeBtn" class="btn btn-primary" data-aksi="randomize">

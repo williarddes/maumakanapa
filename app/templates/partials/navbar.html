@@ -30,16 +30,18 @@
         </svg>
       </button>
     </div>
-
-    <div class="quick-pills" role="group" aria-label="Filter cepat">
-      <button type="button" class="chip is-active" data-aksi="quick-filter" data-quick="all" aria-pressed="true">Semua</button>
-      <button type="button" class="chip" data-aksi="quick-filter" data-quick="hemat" aria-pressed="false">Hemat</button>
-      <button type="button" class="chip" data-aksi="quick-filter" data-quick="lowcal" aria-pressed="false">Di bawah 500 kkal</button>
-      <button type="button" class="chip" data-aksi="quick-filter" data-quick="kampus_ui" aria-pressed="false">Kampus UI</button>
-    </div>
     {% endif %}
 
     <div class="nav-actions">
+      {% if active_page == 'beranda' %}
+      <button type="button" id="navFavoritBtn" class="btn btn-secondary btn-compact" data-aksi="toggle-favorit-filter" aria-pressed="false">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+        </svg>
+        <span>Favorit</span>
+        <span class="count-text" id="navFavoritCount">0</span>
+      </button>
+      {% endif %}
       <a href="/akun" class="btn btn-secondary btn-compact" {% if active_page == 'akun' %}aria-current="page"{% endif %}>
         <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="8" r="4" />
@@ -47,15 +49,6 @@
         </svg>
         <span>Akun</span>
       </a>
-      {% if active_page == 'beranda' %}
-      <button type="button" id="navWishlistBtn" class="btn btn-secondary btn-compact" data-aksi="toggle-wishlist-filter" aria-pressed="false">
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
-        </svg>
-        <span>Favorit</span>
-        <span class="count-text" id="navWishlistCount">0</span>
-      </button>
-      {% endif %}
     </div>
   </div>
 </header>
