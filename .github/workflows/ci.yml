@@ -23,7 +23,7 @@ jobs:
       - name: Pasang dependensi
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
 
       - name: Inisialisasi DB dan jalankan pytest
         run: |

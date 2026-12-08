@@ -1,14 +1,45 @@
 area,warung,tipe,menu,jenis,harga_min,harga_max,kkal,vegetarian,pedas,waktu_makan,tanggal_cek,sumber,catatan
-fasilkom,Warung Geprek Pacil,kantin,Nasi Ayam Geprek Sambal Matah,ayam,15000,18000,450,0,1,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi papan menu Fasilkom
-fasilkom,Kopi Kode Fasilkom,kedai_minuman,Es Kopi Susu Gula Aren Pacil,minuman,12000,15000,190,1,0,sarapan|siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi harga lapangan
-fib,Mie Ayam Mas Kumis Kansas,kantin,Mie Ayam Bakso Mas Kumis,mie,13000,16000,420,0,0,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Kansas FIB
-fib,Gado-Gado Bu Sri Kansas,kantin,Gado-Gado Betawi Bu Sri,nasi,13000,16000,390,1,0,siang,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Kansas FIB
-teknik,Warteg Bu Tini Katek,kantin,Nasi Warteg Komplit Katek,nasi,12000,16000,520,0,0,sarapan|siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Katek FTUI
-ekonomi,Pojok Sarapan & Nasgor FEB,kantin,Nasi Uduk Komplit Pagi,nasi,10000,13000,430,0,0,sarapan,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Kantin FEB
-hukum,Dapur FHUI,kantin,Paket Ayam Bakar Madu,ayam,18000,22000,490,0,0,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Kantin FHUI
-vokasi,Soto Lamongan Cak Hadi,kantin,Soto Ayam Lamongan Koya,sup,14000,17000,380,0,0,sarapan|siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Kantin Vokasi
+fasilkom,Warung Geprek Pacil,kantin,Nasi Ayam Geprek Sambal Matah,ayam,15000,18000,450,0,1,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Fasilkom
+fasilkom,Warung Geprek Pacil,kantin,Tahu Tek dan Pecel Sayur,nasi,11000,14000,360,1,0,sarapan|siang,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Fasilkom
+fasilkom,Warung Geprek Pacil,kantin,Nasi Telur Dadar Krispi,nasi,10000,12000,390,1,0,sarapan|siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Fasilkom
+fasilkom,Kopi Kode Fasilkom,kedai_minuman,Es Kopi Susu Gula Aren Pacil,minuman,12000,15000,190,1,0,sarapan|siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Fasilkom
+fasilkom,Kopi Kode Fasilkom,kedai_minuman,Roti Bakar Keju Cokelat,jajanan,10000,12000,310,1,0,sarapan|siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Fasilkom
+fib,Mie Ayam Mas Kumis Kansas,kantin,Mie Ayam Bakso Mas Kumis,mie,13000,16000,420,0,0,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi FIB
+fib,Mie Ayam Mas Kumis Kansas,kantin,Mie Yamin Manis Pedas,mie,13000,15000,440,0,1,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi FIB
+fib,Mie Ayam Mas Kumis Kansas,kantin,Es Teh Manis Jumbo,minuman,4000,5000,90,1,0,sarapan|siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi FIB
+fib,Gado-Gado Bu Sri Kansas,kantin,Gado-Gado Betawi Bu Sri,nasi,13000,16000,390,1,0,siang,2026-12-06,Ilustrasi awal tim,Perlu verifikasi FIB
+fib,Gado-Gado Bu Sri Kansas,kantin,Ketoprak Telur Ceplok,nasi,12000,15000,430,1,1,sarapan|siang,2026-12-06,Ilustrasi awal tim,Perlu verifikasi FIB
+teknik,Warteg Bu Tini Katek,kantin,Nasi Warteg Komplit Katek,nasi,12000,16000,520,0,0,sarapan|siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Teknik
+teknik,Warteg Bu Tini Katek,kantin,Nasi Sayur Lodeh Tempe Goreng,nasi,10000,13000,410,1,0,sarapan|siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Teknik
+teknik,Katek Bento House,kantin,Chicken Katsu Curry Don,ayam,22000,25000,610,0,0,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Teknik
+teknik,Katek Bento House,kantin,Chicken Teriyaki Rice Bowl,ayam,19000,22000,540,0,0,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Teknik
+ekonomi,Pojok Sarapan & Nasgor FEB,kantin,Nasi Uduk Komplit Pagi,nasi,10000,13000,430,0,0,sarapan,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Ekonomi
+ekonomi,Pojok Sarapan & Nasgor FEB,kantin,Nasi Goreng Gila Mba Yanti,nasi,16000,19000,580,0,1,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Ekonomi
+ekonomi,Pojok Sarapan & Nasgor FEB,kantin,Bubur Ayam Spesial FEB,sup,10000,12000,320,0,0,sarapan,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Ekonomi
+hukum,Dapur FHUI,kantin,Paket Ayam Bakar Madu,ayam,18000,22000,490,0,0,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Hukum
+hukum,Dapur FHUI,kantin,Sop Iga Kuah Bening,sup,24000,28000,510,0,0,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Hukum
+hukum,Dapur FHUI,kantin,Lontong Sayur Medan,nasi,12000,14000,390,1,1,sarapan,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Hukum
+vokasi,Soto Lamongan Cak Hadi,kantin,Soto Ayam Lamongan Koya,sup,14000,17000,380,0,0,sarapan|siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Vokasi
+vokasi,Soto Lamongan Cak Hadi,kantin,Dimsum Mentai Hangat 4 pcs,jajanan,15000,18000,310,0,0,sarapan|siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Vokasi
+vokasi,Soto Lamongan Cak Hadi,kantin,Rawon Daging Surabaya,sup,19000,23000,470,0,0,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Vokasi
 kutek,Warteg Bahari Kutek,warung,Warteg Bahari Telur Balado Orek,nasi,10000,13000,460,0,1,sarapan|siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Kutek
+kutek,Warteg Bahari Kutek,warung,Nasi Tongkol Balado Daun Singkong,nasi,12000,15000,480,0,1,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Kutek
+kutek,Warteg Bahari Kutek,warung,Nasi Capcay Tahu Tempe,nasi,10000,12000,370,1,0,sarapan|siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Kutek
+kutek,Warmindo 24 Jam Kutek,warung,Indomie Goreng Telur Kornet,mie,11000,14000,490,0,1,sarapan|siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Kutek
+kutek,Warmindo 24 Jam Kutek,warung,Bakpao Cokelat dan Kue Cubit,jajanan,8000,10000,290,1,0,sarapan|siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Kutek
+kutek,Warmindo 24 Jam Kutek,warung,Paket Stok Kos Mie Telur Roti,lainnya,24000,28000,,1,0,sarapan|siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Kutek
 kukusan,Seblak & Kue Basah Kukusan,jajanan,Seblak Jeletot Kang Asep,mie,12000,16000,480,0,1,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Kukusan
+kukusan,Seblak & Kue Basah Kukusan,jajanan,Risoles Mayo dan Pastel 4 pcs,jajanan,10000,12000,340,1,0,sarapan|siang,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Kukusan
+kukusan,Seblak & Kue Basah Kukusan,jajanan,Cireng Kuah Rujak,jajanan,8000,10000,280,1,1,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Kukusan
 barel,Penyetan & Angkringan Barel,warung,Ayam Penyet Cabe Ijo Barel,ayam,16000,19000,530,0,1,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Barel
+barel,Penyetan & Angkringan Barel,warung,Pecel Lele Lalapan Sambal Terasi,lainnya,14000,17000,470,0,1,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Barel
+barel,Penyetan & Angkringan Barel,warung,Angkringan Nasi Kucing dan Wedang,nasi,10000,13000,370,0,0,malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Barel
+barel,Penyetan & Angkringan Barel,warung,Nasi Goreng Kampung Barel,nasi,14000,16000,510,0,0,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Barel
 margonda,Ruang Nugas Cafe Margonda,cafe,Matcha Latte dan Croissant,cafe,28000,34000,440,1,0,sarapan|siang,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Margonda
+margonda,Ruang Nugas Cafe Margonda,cafe,Spaghetti Aglio Olio Jamur,cafe,26000,31000,510,1,1,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Margonda
+margonda,Ruang Nugas Cafe Margonda,cafe,Brown Sugar Boba Fresh Milk,minuman,18000,22000,280,1,0,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Margonda
+margonda,Ruang Nugas Cafe Margonda,cafe,Crispy Chicken Burger dan Fries,cafe,22000,26000,560,0,0,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Margonda
 beji,Taichan & Fresh Bowl Beji,warung,Sate Taichan dan Lontong Beji,ayam,18000,22000,410,0,1,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Beji
+beji,Taichan & Fresh Bowl Beji,warung,Salad Buah Yogurt Granola,lainnya,18000,20000,310,1,0,sarapan|siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Beji
+beji,Taichan & Fresh Bowl Beji,warung,Nasi Goreng Ayam Rempah Beji,nasi,18000,22000,590,0,0,siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Beji
+beji,Taichan & Fresh Bowl Beji,warung,Es Jeruk Peras Murni,minuman,7000,7000,,1,0,sarapan|siang|malam,2026-12-06,Ilustrasi awal tim,Perlu verifikasi Beji
