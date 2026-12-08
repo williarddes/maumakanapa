@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import uuid
-from flask import g, session
+from flask import g, request, session
 
 from repo.cart_repo import ensure_visitor
 from repo.db import open_connection
+
+SKIP_VISITOR_PATHS = {"/health", "/favicon.ico", "/manifest.json"}
 
 
 def get_db():
@@ -26,6 +28,9 @@ def close_db(_exc=None) -> None:
 
 def load_anonymous_visitor() -> None:
     """Buat atau baca visitor_id anonim dari sesi bertanda tangan sebelum request."""
+    if request.endpoint == "static" or request.path.startswith("/static/") or request.path in SKIP_VISITOR_PATHS:
+        return
+
     visitor_id = session.get("visitor_id")
     if not visitor_id or not isinstance(visitor_id, str):
         visitor_id = str(uuid.uuid4())

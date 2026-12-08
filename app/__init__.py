@@ -21,7 +21,23 @@ def create_app(test_config: dict | None = None) -> Flask:
         static_folder="static",
     )
 
-    secret_key = os.environ.get("SECRET_KEY") or "dev-local-secret-change-in-prod"
+    is_testing = bool(test_config and test_config.get("TESTING"))
+    is_debug = bool(
+        os.environ.get("FLASK_DEBUG", "").lower() in ("1", "true")
+        or (test_config and test_config.get("DEBUG"))
+    )
+
+    env_secret = os.environ.get("SECRET_KEY")
+    explicit_secret = test_config.get("SECRET_KEY") if test_config else None
+    secret_key = explicit_secret or env_secret
+    if not secret_key:
+        if is_testing or is_debug:
+            secret_key = "dev-local-secret-change-in-prod"
+        else:
+            raise RuntimeError(
+                "SECRET_KEY wajib disetel di environment variable di luar mode debug/test"
+            )
+
     db_path = resolve_db_path()
 
     app.config.from_mapping(
@@ -29,6 +45,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         DATABASE_PATH=str(db_path),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=(not is_testing and not is_debug),
         JSON_SORT_KEYS=False,
     )
 

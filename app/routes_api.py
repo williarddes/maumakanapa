@@ -18,6 +18,7 @@ ALLOWED_JENIS = {"nasi", "mie", "ayam", "sup", "minuman", "jajanan", "cafe", "la
 ALLOWED_MEALS = {"sarapan", "siang", "malam"}
 ALLOWED_SORTS = {"harga", "kkal", "nama"}
 SQLITE_MAX_INT = (1 << 63) - 1
+MAX_DAILY_BUDGET = 10_000_000
 ALLOWED_MENU_PARAMS = {
     "q",
     "area",
@@ -49,7 +50,7 @@ def _require_json_body() -> dict:
 
 
 def _parse_int_id(raw_value: str, field_name: str = "id") -> int:
-    if not raw_value.isdigit():
+    if not (raw_value.isascii() and raw_value.isdigit()):
         raise ApiError(
             400,
             "VALIDATION_ERROR",
@@ -360,8 +361,8 @@ def update_budget():
 
     if "daily_budget" in data:
         val = data["daily_budget"]
-        if isinstance(val, bool) or not isinstance(val, int) or val < 0 or val > SQLITE_MAX_INT:
-            details.append({"field": "daily_budget", "message": "Budget harian harus bilangan bulat 0 atau lebih dalam batas wajar"})
+        if isinstance(val, bool) or not isinstance(val, int) or val < 0 or val > MAX_DAILY_BUDGET:
+            details.append({"field": "daily_budget", "message": f"Budget harian harus antara 0 sampai {MAX_DAILY_BUDGET:,}".replace(",", ".")})
         else:
             daily_budget = val
 
@@ -666,7 +667,7 @@ def get_plan():
 @api_bp.put("/api/plan/<hari_raw>/<waktu>")
 def put_plan_slot(hari_raw: str, waktu: str):
     data = _require_json_body()
-    if not hari_raw.isdigit() or not (0 <= int(hari_raw) <= 6):
+    if not (hari_raw.isascii() and hari_raw.isdigit()) or not (0 <= int(hari_raw) <= 6):
         raise ApiError(
             400,
             "VALIDATION_ERROR",
@@ -719,7 +720,7 @@ def put_plan_slot(hari_raw: str, waktu: str):
 def delete_plan_slot(hari_raw: str, waktu: str):
     if request.content_length and not request.is_json:
         raise ApiError(415, "UNSUPPORTED_MEDIA_TYPE", "Permintaan harus bertipe application/json")
-    if not hari_raw.isdigit() or not (0 <= int(hari_raw) <= 6):
+    if not (hari_raw.isascii() and hari_raw.isdigit()) or not (0 <= int(hari_raw) <= 6):
         raise ApiError(400, "VALIDATION_ERROR", "Hari harus 0 sampai 6")
     if waktu not in ALLOWED_MEALS:
         raise ApiError(400, "VALIDATION_ERROR", "Waktu makan tidak valid")
@@ -754,6 +755,12 @@ def generate_plan():
     filters = _validate_randomize_filters(raw_filters, conn)
     kandidat = menu_repo.list_candidates_by_meal_times(conn, list(MEAL_SLOTS), filters)
     existing = plan_repo.get_weekly_plan_map(conn, g.visitor_id)
+
+    slots_needed = set(MEAL_SLOTS) if overwrite else {
+        w for day in range(7) for w in MEAL_SLOTS if w not in existing.get(day, {})
+    }
+    if slots_needed and any(not kandidat.get(w) for w in slots_needed):
+        return jsonify({"data": None, "reason": "TIDAK_ADA_KANDIDAT"})
 
     results = buat_jadwal_mingguan(
         kandidat,

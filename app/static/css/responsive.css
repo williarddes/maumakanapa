@@ -134,7 +134,13 @@
 
   .food-body {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
+    min-width: 0;
+  }
+
+  .food-meta {
+    width: 100%;
+    min-width: 0;
   }
 
   .food-thumb {

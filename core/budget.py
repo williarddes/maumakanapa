@@ -17,7 +17,7 @@ def status_budget(budget: int, total: int) -> dict:
 
     if total > budget:
         status = "over"
-    elif persen >= 80:
+    elif budget > 0 and total * 100 >= budget * 80:
         status = "hati-hati"
     else:
         status = "aman"
