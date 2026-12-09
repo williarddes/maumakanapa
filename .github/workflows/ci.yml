@@ -24,4 +24,4 @@ jobs:
 
       - name: Jalankan pytest
         run: |
-          pytest -v --cov=core --cov=db
+          python -m pytest -v --cov=core --cov=db
