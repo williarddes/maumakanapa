@@ -1567,6 +1567,9 @@ dialog.app-dialog::backdrop {
 .jadwal-day-foot .btn {
   width: 100%;
   font-size: 12px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.25;
 }
 
 .jadwal-field {

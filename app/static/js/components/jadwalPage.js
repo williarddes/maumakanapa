@@ -272,7 +272,7 @@ function renderJadwalPage() {
               stats.dayFilled > 0
                 ? `<div class="jadwal-day-foot">
                      <button type="button" class="btn btn-quiet btn-compact" data-aksi="jadwal-open-copy" data-day="${day.index}">
-                       Terapkan hari ini ke hari lain
+                       Terapkan ke hari lain
                      </button>
                    </div>`
                 : ""
