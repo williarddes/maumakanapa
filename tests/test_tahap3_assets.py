@@ -42,3 +42,14 @@ def test_tahap3_aset_tersedia_dan_webp_terkompres():
     assert manifest_path.is_file()
     assert (img_dir / "owl-mascot.webp").stat().st_size < 35_000
     assert (img_dir / "owl-mascot@2x.webp").stat().st_size < 35_000
+
+    planner_js = (
+        Path(__file__).resolve().parent.parent
+        / "app"
+        / "static"
+        / "js"
+        / "components"
+        / "planner.js"
+    ).read_text(encoding="utf-8")
+    assert "/static/img/owl-mascot.webp" in planner_js
+    assert "/static/img/owl-mascot@2x.webp" in planner_js
