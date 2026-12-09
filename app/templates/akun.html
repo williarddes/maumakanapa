@@ -34,8 +34,8 @@
         {% if checkout_logs %}
         <div style="display:flex; flex-direction:column; gap:8px;">
           {% for log in checkout_logs %}
-          <div class="plan-slot-row">
-            <div class="plan-slot-info">
+          <div class="list-item-row">
+            <div class="list-item-info">
               <small>{{ log.platform | upper }}</small>
               <strong>{{ log.vendor_name }}</strong>
               <span>{{ log.area_name }} · {{ log.clicked_at }}</span>

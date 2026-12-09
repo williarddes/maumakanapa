@@ -111,8 +111,8 @@ export async function openVendorDetail(vendorId) {
         ${v.menus
           .map(
             (m) => `
-          <div class="plan-slot-row">
-            <div class="plan-slot-info">
+          <div class="list-item-row">
+            <div class="list-item-info">
               <strong>${esc(m.name)}</strong>
               <span class="tabular">${esc(formatRangeHarga(m.price_min, m.price_max))} · ${m.kcal ? `Perkiraan ${m.kcal} kkal` : "Kalori belum dicatat"}</span>
             </div>
@@ -208,8 +208,8 @@ export async function openCheckoutLinksDialog() {
         ${links
           .map(
             (l) => `
-          <div class="plan-slot-row" style="flex-wrap:wrap;">
-            <div class="plan-slot-info">
+          <div class="list-item-row" style="flex-wrap:wrap;">
+            <div class="list-item-info">
               <strong>${esc(l.vendor_name)}</strong>
               <span>Area ${esc(l.area_name)}</span>
             </div>

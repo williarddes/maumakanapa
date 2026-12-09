@@ -1,7 +1,8 @@
-/* Breakpoint sesuai rancangan PDF:
-   - HP: < 700px (1 kolom utama, kartu menu 2 kolom, strip geser horizontal, bottom nav tampil)
-   - Tablet: 700px - 1099px (1 kolom lebar, kartu menu 3-4 kolom, panel sidebar 2 kolom saat dibuka, bottom nav tampil)
-   - Laptop: >= 1100px (2 kolom dengan sidebar kanan 320px sticky, bottom nav disembunyikan)
+/* Breakpoint responsif:
+   - HP: < 700px (h1 32px, tab hari + kartu hari ini + seminggu sekilas, bottom nav tampil)
+   - Tablet: 700px - 1099px (papan jadwal 7 hari, kartu menu 3 kolom, bottom nav tampil)
+   - Di bawah 960px: hero jadwal dan kartu Hari ini / Panduan menumpuk 1 kolom
+   - Laptop/Desktop: >= 1100px (bottom nav disembunyikan; drawer slide-over dari kanan tetap bisa dibuka di semua lebar)
 */
 
 @media (min-width: 1100px) {
@@ -34,53 +35,19 @@
     flex-wrap: nowrap;
   }
 
-  .workspace-grid {
-    grid-template-columns: 1fr;
-  }
-
   .randomizer-bar {
     grid-template-columns: 1fr 1fr;
   }
 
-  .sidebar-column {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 64px;
-    top: auto;
-    max-height: 78vh;
-    overflow-y: auto;
-    z-index: 48;
-    background-color: var(--krem);
-    border-top: 1px solid var(--garis);
-    border-top-left-radius: var(--rad-card);
-    border-top-right-radius: var(--rad-card);
-    padding: var(--sp-4);
-    box-shadow: var(--shadow-md);
-    transform: translateY(115%);
-    transition: transform var(--dur-mid) var(--ease);
-  }
-
-  .sidebar-column.is-open {
-    transform: translateY(0);
-  }
-
-  .sidebar-drawer-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-bottom: var(--sp-2);
-    border-bottom: 1px solid var(--garis-halus);
-  }
-
-  .sidebar-panels-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--sp-4);
-  }
-
   .toast-stack {
     bottom: 80px;
+  }
+}
+
+@media (max-width: 959px) {
+  .schedule-hero-grid,
+  .insights-row {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -99,14 +66,13 @@
     padding-inline: var(--sp-3);
   }
 
-  .brand-name span {
-    display: none;
+  h1 {
+    font-size: 32px;
   }
 
-  .search-wrap {
-    order: 3;
-    flex: 1 1 100%;
-    max-width: 100%;
+  .brand-name span,
+  .primary-nav {
+    display: none;
   }
 
   .quick-filter-chips {
@@ -123,33 +89,26 @@
   }
 
   .workspace-grid {
-    padding-block: var(--sp-3) var(--sp-6);
-    gap: var(--sp-4);
+    padding-block: var(--sp-4) var(--sp-6);
   }
 
-  .hero-card {
-    padding: var(--sp-3);
-    gap: var(--sp-3);
+  .main-column {
+    gap: var(--sp-5);
   }
 
-  .hero-main {
-    flex-direction: row;
-    align-items: center;
-    text-align: left;
-    gap: var(--sp-3);
+  .board-desktop-wrap {
+    display: none;
   }
 
-  .mascot-frame {
-    width: 64px;
-    height: 64px;
+  .board-mobile {
+    display: flex;
   }
 
-  .hero-copy h1 {
-    font-size: 20px;
-  }
-
-  .hero-sub {
-    font-size: 13px;
+  .randomizer-card,
+  .summary-card,
+  .insight-card,
+  .schedule-empty-card {
+    padding: var(--sp-4);
   }
 
   .randomizer-bar {
@@ -195,10 +154,6 @@
 
   .food-actions {
     flex-direction: row;
-  }
-
-  .sidebar-panels-grid {
-    grid-template-columns: 1fr;
   }
 
   .detail-grid {

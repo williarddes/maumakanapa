@@ -22,6 +22,7 @@
 
   --teks: #1F2937;
   --redup: #6B7280;
+  --redup-kuat: #4B5563;
   --garis: #FED7AA;
   --garis-halus: rgba(31, 41, 55, 0.08);
 
@@ -38,7 +39,7 @@
 
   --rad-sm: 6px;
   --rad-ctl: 12px;
-  --rad-card: 18px;
+  --rad-card: 20px;
 
   --shadow-sm: 0 1px 2px rgba(31, 41, 55, 0.05);
   --shadow-md: 0 8px 24px rgba(31, 41, 55, 0.06);
