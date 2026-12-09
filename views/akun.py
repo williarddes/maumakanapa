@@ -1,0 +1,183 @@
+"""Halaman Autentikasi (Daftar/Masuk) dan Pengaturan Akun pengguna."""
+
+from __future__ import annotations
+
+import streamlit as st
+
+from core.budget import hitung_total_keranjang, status_budget
+from core.guidance import format_rupiah
+from core.schedule_dates import senin_minggu_ini
+from db.repositories import cart_repo, plan_repo, user_repo
+
+
+def render_auth_gate(session_factory) -> None:
+    """Tampilkan form Masuk dan Daftar sebelum mengakses aplikasi."""
+    st.title("Mau Makan Apa")
+    st.caption("Makan siang sesuai uang saku — atur jadwal makan mingguan dan budget anak kos UI.")
+
+    tab_masuk, tab_daftar = st.tabs(["Masuk", "Daftar Akun Baru"])
+
+    with tab_masuk:
+        with st.form("form_masuk"):
+            username = st.text_input("Username", placeholder="contoh: williard_ui")
+            password = st.text_input("Password", type="password", placeholder="Minimal 8 karakter")
+            submitted = st.form_submit_button("Masuk", type="primary", use_container_width=True)
+        if submitted:
+            with session_factory() as session:
+                user = user_repo.authenticate_user(session, username=username, password=password)
+            if user is None:
+                st.error("Username atau password salah.")
+            else:
+                st.session_state["user_id"] = user["id"]
+                st.toast(f"Selamat datang kembali, {user['display_name']}!")
+                st.rerun()
+
+    with tab_daftar:
+        with st.form("form_daftar"):
+            new_user = st.text_input("Username (unik, 3-30 karakter)", placeholder="contoh: razan_fasilkom")
+            new_display = st.text_input("Nama tampilan", placeholder="contoh: Razan Adli")
+            new_pw = st.text_input("Password (minimal 8 karakter)", type="password")
+            new_pw2 = st.text_input("Ulangi password", type="password")
+            init_daily = st.number_input("Budget harian awal (Rp)", min_value=0, max_value=10_000_000, value=50_000, step=5000)
+            submitted_reg = st.form_submit_button("Daftar Sekarang", type="primary", use_container_width=True)
+
+        if submitted_reg:
+            if new_pw != new_pw2:
+                st.error("Konfirmasi password tidak cocok.")
+            else:
+                try:
+                    with session_factory() as session:
+                        created = user_repo.register_user(
+                            session,
+                            username=new_user,
+                            password=new_pw,
+                            display_name=new_display or new_user,
+                            daily_budget=int(init_daily),
+                        )
+                    st.session_state["user_id"] = created["id"]
+                    st.toast("Akun berhasil dibuat!")
+                    st.rerun()
+                except ValueError as exc:
+                    st.error(str(exc))
+
+
+@st.dialog("Konfirmasi Reset Data Akun")
+def _confirm_reset_account(session_factory, user_id: int) -> None:
+    st.warning("Semua jadwal makan mingguan, keranjang, favorit, dan riwayat akun Anda akan dihapus permanen.")
+    col1, col2 = st.columns(2)
+    with col1:
+        if st.button("Batal", use_container_width=True):
+            st.rerun()
+    with col2:
+        if st.button("Ya, Reset Semua", type="primary", use_container_width=True):
+            with session_factory() as session:
+                user_repo.reset_user_data(session, user_id)
+            st.toast("Seluruh data akun berhasil direset")
+            st.rerun()
+
+
+def render_akun_page(session_factory, user: dict) -> None:
+    """Halaman profil, preferensi budget/kalori, riwayat tautan pesan, dan impor jadwal."""
+    st.title("Akun dan Preferensi")
+    st.caption(f"Masuk sebagai **{user['display_name']}** (`@{user['username']}`)")
+
+    col_prefs, col_stats = st.columns([1.2, 1])
+
+    with col_prefs:
+        st.subheader("Preferensi Budget dan Kalori")
+        with st.form("form_preferensi_akun"):
+            display_name = st.text_input("Nama tampilan", value=user["display_name"], max_chars=50)
+            daily_budget = st.number_input(
+                "Budget harian (Rp)",
+                min_value=0,
+                max_value=10_000_000,
+                value=int(user["daily_budget"]),
+                step=1000,
+            )
+            weekly_val = user["weekly_budget"] if user["weekly_budget"] is not None else int(user["daily_budget"]) * 7
+            use_custom_weekly = st.checkbox(
+                "Atur batas budget mingguan terpisah (di luar 7 × budget harian)",
+                value=(user["weekly_budget"] is not None),
+            )
+            weekly_budget_input = st.number_input(
+                "Budget mingguan khusus (Rp)",
+                min_value=0,
+                max_value=10_000_000,
+                value=int(weekly_val),
+                step=5000,
+            )
+            target_kcal = st.number_input(
+                "Target kalori harian (kkal)",
+                min_value=500,
+                max_value=6000,
+                value=int(user["target_kcal"]),
+                step=100,
+            )
+            st.caption("Perkiraan kalori hanya sebagai acuan mode Kenyang, bukan saran gizi medis.")
+            save_btn = st.form_submit_button("Simpan Preferensi", type="primary")
+
+        if save_btn:
+            try:
+                with session_factory() as session:
+                    user_repo.update_user_preferences(
+                        session,
+                        user["id"],
+                        display_name=display_name,
+                        daily_budget=int(daily_budget),
+                        weekly_budget=int(weekly_budget_input) if use_custom_weekly else None,
+                        target_kcal=int(target_kcal),
+                    )
+                st.toast("Preferensi akun berhasil disimpan")
+                st.rerun()
+            except ValueError as exc:
+                st.error(str(exc))
+
+    with col_stats:
+        st.subheader("Status Keranjang & Sesi")
+        with session_factory() as session:
+            entries = cart_repo.get_cart_entries(session, user["id"])
+            logs = cart_repo.list_checkout_logs(session, user["id"])
+        spent, total_kcal, total_qty = hitung_total_keranjang(entries)
+        stat = status_budget(user["daily_budget"], spent)
+        st.metric("Item di keranjang", f"{total_qty} item", f"{total_kcal} kkal")
+        st.metric("Total keranjang", format_rupiah(spent), f"Status: {stat['status']}")
+
+        st.divider()
+        col_out, col_rst = st.columns(2)
+        with col_out:
+            if st.button("Keluar", use_container_width=True):
+                st.session_state.pop("user_id", None)
+                st.toast("Anda telah keluar dari akun")
+                st.rerun()
+        with col_rst:
+            if st.button("Reset Data Akun", use_container_width=True):
+                _confirm_reset_account(session_factory, user["id"])
+
+    st.subheader("Riwayat Tautan Pesan (GoFood / GrabFood)")
+    if not logs:
+        st.info("Belum ada tautan pesan yang dibuka pada akun ini.")
+    else:
+        for log in logs:
+            st.markdown(
+                f"- **{log['platform'].upper()}** · {log['vendor_name']} ({log['area_name']}) — `{log['clicked_at']}`"
+            )
+
+    with st.expander("Impor Jadwal Lama (JSON)"):
+        st.caption("Jika Anda memiliki ekspor JSON dari versi sebelumnya, tempel di sini untuk dimasukkan ke minggu berjalan.")
+        raw_json = st.text_area("Tempel JSON jadwal", height=120)
+        if st.button("Impor ke Minggu Ini"):
+            if not raw_json.strip():
+                st.error("Tempel data JSON terlebih dahulu.")
+            else:
+                try:
+                    with session_factory() as session:
+                        count = plan_repo.import_legacy_schedule_json(
+                            session,
+                            user["id"],
+                            senin_minggu_ini(),
+                            raw_json,
+                        )
+                    st.toast(f"Berhasil mengimpor {count} slot jadwal")
+                    st.rerun()
+                except Exception as exc:
+                    st.error(f"Gagal mengimpor JSON: {exc}")

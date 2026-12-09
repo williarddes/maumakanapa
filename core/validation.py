@@ -10,6 +10,7 @@ MAX_COST = 10_000_000
 MIN_PASSWORD_LEN = 8
 
 _MENU_TEXT_RE = re.compile(r"^[A-Za-z0-9À-ÿ\s.,'\"()/+:&\-]+$")
+_DISPLAY_NAME_RE = re.compile(r"^[A-Za-z0-9À-ÿ\s.,'\"()/+:&_ \-]+$")
 _USERNAME_RE = re.compile(r"^[A-Za-z0-9_.-]{3,30}$")
 
 
@@ -71,7 +72,7 @@ def validasi_display_name(display_name: object) -> str:
         raise ValueError("Nama tampilan tidak boleh kosong")
     if len(cleaned) > 50:
         raise ValueError("Nama tampilan paling banyak 50 karakter")
-    if not _MENU_TEXT_RE.fullmatch(cleaned):
+    if not _DISPLAY_NAME_RE.fullmatch(cleaned):
         raise ValueError("Nama tampilan mengandung karakter yang tidak diizinkan")
     return cleaned
 
