@@ -1,8 +1,9 @@
-"""Logika jam buka warung (Asia/Jakarta) dan usia pengecekan harga."""
+"""Logika jam buka warung (Asia/Jakarta), jam makan, dan usia pengecekan harga."""
 
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
+from typing import Mapping
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 try:
@@ -11,10 +12,92 @@ except ZoneInfoNotFoundError:
     JAKARTA_TZ = timezone(timedelta(hours=7), name="Asia/Jakarta")
 
 MEAL_WINDOWS: dict[str, tuple[str, str]] = {
-    "sarapan": ("06:30", "09:00"),
-    "siang": ("11:30", "14:00"),
-    "malam": ("17:30", "20:00"),
+    "sarapan": ("05:00", "10:00"),
+    "siang": ("11:00", "15:00"),
+    "malam": ("17:30", "21:30"),
 }
+
+MEAL_TIME_DEFAULTS: dict[str, time] = {
+    "sarapan": time(7, 0),
+    "siang": time(12, 30),
+    "malam": time(19, 0),
+}
+
+MEAL_TIME_BOUNDS: dict[str, tuple[time, time]] = {
+    "sarapan": (time(5, 0), time(10, 0)),
+    "siang": (time(11, 0), time(15, 0)),
+    "malam": (time(17, 30), time(21, 30)),
+}
+
+MEAL_LABELS_ID: dict[str, str] = {
+    "sarapan": "Sarapan",
+    "siang": "Makan Siang",
+    "malam": "Makan Malam",
+}
+
+MIN_MEAL_GAP_MINUTES = 180
+
+
+def _to_time(val: time | str) -> time:
+    if isinstance(val, time):
+        return time(val.hour, val.minute)
+    if isinstance(val, str):
+        parts = val.strip().replace(".", ":").split(":")
+        if len(parts) >= 2 and parts[0].isdigit() and parts[1].isdigit():
+            h, m = int(parts[0]), int(parts[1])
+            if 0 <= h <= 23 and 0 <= m <= 59:
+                return time(h, m)
+    raise ValueError("Format jam makan tidak valid (gunakan HH:MM)")
+
+
+def _to_minutes(t: time) -> int:
+    return t.hour * 60 + t.minute
+
+
+def _fmt_dot(t: time) -> str:
+    return f"{t.hour:02d}.{t.minute:02d}"
+
+
+def validasi_jam_slot(slot_type: str, jam: time | str) -> time:
+    """Validasi jam makan untuk satu slot waktu terhadap batas yang diizinkan."""
+    if slot_type not in MEAL_TIME_BOUNDS:
+        raise ValueError(f"Jenis waktu makan tidak dikenal: {slot_type}")
+    parsed = _to_time(jam)
+    low, high = MEAL_TIME_BOUNDS[slot_type]
+    if not (low <= parsed <= high):
+        raise ValueError(
+            f"Jam {MEAL_LABELS_ID[slot_type]} harus antara {_fmt_dot(low)}-{_fmt_dot(high)}"
+        )
+    return parsed
+
+
+def validasi_urutan_jam_makan(jam_per_slot: Mapping[str, time | str]) -> dict[str, time]:
+    """Validasi tiap slot jam makan beserta urutan sarapan < siang < malam dan jarak min. 3 jam."""
+    parsed: dict[str, time] = {}
+    for slot_type in ("sarapan", "siang", "malam"):
+        if slot_type in jam_per_slot and jam_per_slot[slot_type] is not None:
+            parsed[slot_type] = validasi_jam_slot(slot_type, jam_per_slot[slot_type])
+
+    if "sarapan" in parsed and "siang" in parsed:
+        diff = _to_minutes(parsed["siang"]) - _to_minutes(parsed["sarapan"])
+        if diff <= 0:
+            raise ValueError("Jam Makan Siang harus lebih siang daripada Sarapan")
+        if diff < MIN_MEAL_GAP_MINUTES:
+            raise ValueError("Jarak antara Sarapan dan Makan Siang minimal 3 jam")
+
+    if "siang" in parsed and "malam" in parsed:
+        diff = _to_minutes(parsed["malam"]) - _to_minutes(parsed["siang"])
+        if diff <= 0:
+            raise ValueError("Jam Makan Malam harus lebih malam daripada Makan Siang")
+        if diff < MIN_MEAL_GAP_MINUTES:
+            raise ValueError("Jarak antara Makan Siang dan Makan Malam minimal 3 jam")
+
+    if "sarapan" in parsed and "malam" in parsed:
+        diff = _to_minutes(parsed["malam"]) - _to_minutes(parsed["sarapan"])
+        if diff <= 0:
+            raise ValueError("Jam Makan Malam harus lebih malam daripada Sarapan")
+
+    return parsed
 
 
 def jakarta_now(now: datetime | None = None) -> tuple[str, date]:
