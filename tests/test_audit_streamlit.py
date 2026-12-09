@@ -2,7 +2,6 @@
 
 from datetime import date
 from pathlib import Path
-from time import monotonic
 
 import pytest
 from streamlit.testing.v1 import AppTest
@@ -10,7 +9,7 @@ from streamlit.testing.v1 import AppTest
 import app as streamlit_app
 from db.repositories import cart_repo, plan_repo, user_repo
 from views.jadwal import _run_auto_generate
-from views.session import require_user_session
+from views.session import IDLE_TIMEOUT, SESSION_TIMEOUT, require_user_session
 
 ROOT = Path(__file__).resolve().parents[1]
 PASSWORD = "sandi-audit-2026"
@@ -57,7 +56,8 @@ def test_logout_membersihkan_data_akun_dan_widget(setup_app):
 @pytest.mark.parametrize("field", ["auth_last_activity", "auth_started_at"])
 def test_sesi_kedaluwarsa_kembali_ke_login(setup_app, field):
     at = _login()
-    at.session_state[field] = 0
+    timeout = IDLE_TIMEOUT if field == "auth_last_activity" else SESSION_TIMEOUT
+    at.session_state[field] -= timeout + 1
     at.session_state["draft_privat"] = "rahasia"
     at.run()
     assert not at.exception
@@ -66,10 +66,12 @@ def test_sesi_kedaluwarsa_kembali_ke_login(setup_app, field):
     assert any(tab.label == "Masuk" for tab in at.tabs)
 
 
-@pytest.mark.parametrize("uid,last", [(2, None), (1, 0)])
-def test_dialog_tidak_bisa_memakai_sesi_akun_lain_atau_kedaluwarsa(monkeypatch, uid, last):
-    now = monotonic()
-    state = {"user_id": uid, "auth_started_at": now, "auth_last_activity": now if last is None else last, "draft": "privat"}
+@pytest.mark.parametrize("uid,expired", [(2, False), (1, True)])
+def test_dialog_tidak_bisa_memakai_sesi_akun_lain_atau_kedaluwarsa(monkeypatch, uid, expired):
+    now = 900.0  # Runner CI bisa baru menyala, bukan selalu memiliki uptime panjang.
+    last = now - IDLE_TIMEOUT - 1 if expired else now
+    state = {"user_id": uid, "auth_started_at": now, "auth_last_activity": last, "draft": "privat"}
+    monkeypatch.setattr("views.session.monotonic", lambda: now)
     monkeypatch.setattr("views.session.st.session_state", state)
 
     def rerun():
