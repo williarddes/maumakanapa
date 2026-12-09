@@ -88,6 +88,10 @@
   .menu-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+
+  .jadwal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 699px) {
@@ -207,5 +211,35 @@
 
   .bottom-nav-btn {
     font-size: 11px;
+  }
+
+  .jadwal-hero {
+    padding: var(--sp-3);
+  }
+
+  .jadwal-mobile-tabs {
+    display: flex;
+  }
+
+  .jadwal-mobile-tabs .day-tab {
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+
+  .jadwal-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .jadwal-day-card {
+    display: none;
+  }
+
+  .jadwal-day-card.is-mobile-active {
+    display: flex;
+  }
+
+  .jadwal-copy-targets {
+    grid-template-columns: 1fr;
   }
 }

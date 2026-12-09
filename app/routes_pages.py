@@ -27,6 +27,11 @@ def home():
     )
 
 
+@pages_bp.get("/jadwal")
+def jadwal():
+    return render_template("jadwal.html", active_page="jadwal")
+
+
 @pages_bp.get("/akun")
 def akun():
     conn = get_db()

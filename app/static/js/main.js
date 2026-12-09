@@ -24,6 +24,7 @@ import { renderRandomizerResult, runRandomizer } from "./components/hero.js";
 import { renderMenuGrid } from "./components/menuGrid.js";
 import { initNavbar, syncNavbarUI } from "./components/navbar.js";
 import { copyPlanToWhatsapp, generateAutoPlan, hasAnyPlanSlots, renderPlanner } from "./components/planner.js";
+import { handleJadwalAction, initJadwalPage } from "./components/jadwalPage.js";
 import { showToast } from "./components/toast.js";
 import { getState, notify, readFiltersFromUrl, resetFilters, setFilters, subscribe, syncFiltersToUrl } from "./state.js";
 
@@ -186,6 +187,9 @@ function bindDocumentDelegation() {
     if (!target) return;
 
     const aksi = target.dataset.aksi;
+    if (handleJadwalAction(aksi, target)) {
+      return;
+    }
     const state = getState();
 
     switch (aksi) {
@@ -527,8 +531,11 @@ function bindDocumentDelegation() {
 
 document.addEventListener("DOMContentLoaded", () => {
   bindDocumentDelegation();
-  if (document.body.dataset.page === "akun") {
+  const page = document.body.dataset.page;
+  if (page === "akun") {
     initAkunPage();
+  } else if (page === "jadwal") {
+    initJadwalPage();
   } else {
     hydrateBeranda();
   }
