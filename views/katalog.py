@@ -176,14 +176,14 @@ def render_katalog_page(session_factory, user: dict) -> None:
                     st.markdown(
                         f'<div class="mma-card">'
                         f'<div style="font-size:16px;font-weight:700;">{html.escape(item.name)}</div>'
-                        f'<div style="font-size:13px;color:#4B5563;">{html.escape(item.vendor_name)} · {html.escape(item.area_name)}</div>'
-                        f'<div style="font-weight:700;color:#C2410C;margin-top:4px;">'
+                        f'<div style="font-size:13px;color:var(--mma-muted);">{html.escape(item.vendor_name)} · {html.escape(item.area_name)}</div>'
+                        f'<div style="font-weight:700;color:var(--mma-primary);margin-top:4px;">'
                         f"{html.escape(format_rupiah(item.price_min))} - {html.escape(format_rupiah(item.price_max))}</div>"
-                        f'<div style="font-size:12px;color:#4B5563;">{html.escape(kcal_text)} · {html.escape(age_label)} · {" · ".join(badges)}</div>'
+                        f'<div style="font-size:12px;color:var(--mma-muted);">{html.escape(kcal_text)} · {html.escape(age_label)} · {" · ".join(badges)}</div>'
                         f"</div>",
                         unsafe_allow_html=True,
                     )
-                    b_cart, b_fav, b_vendor, b_rep = st.columns(4)
+                    b_cart, b_fav = st.columns(2)
                     with b_cart:
                         if st.button("+ Keranjang", key=f"add_c_{item.id}", use_container_width=True):
                             with session_factory() as session:
@@ -199,6 +199,7 @@ def render_katalog_page(session_factory, user: dict) -> None:
                                 else:
                                     cart_repo.add_wishlist(session, user["id"], item.id)
                             st.rerun()
+                    b_vendor, b_rep = st.columns(2)
                     with b_vendor:
                         if st.button("Warung", key=f"vnd_{item.id}", use_container_width=True):
                             _show_vendor_dialog(session_factory, user["id"], item.vendor_id)
@@ -299,7 +300,7 @@ def render_katalog_page(session_factory, user: dict) -> None:
                         f'<small><strong>{w.capitalize()}</strong></small>'
                         f'<div style="font-weight:700;margin:4px 0;">{html.escape(m.name)}</div>'
                         f'<div style="font-size:13px;">{html.escape(m.vendor_name)} · {html.escape(m.area_name)}</div>'
-                        f'<div style="color:#C2410C;font-weight:700;">{format_rupiah(m.price_max)} · {m.kcal or "?"} kkal</div>'
+                        f'<div style="color:var(--mma-primary);font-weight:700;">{format_rupiah(m.price_max)} · {m.kcal or "?"} kkal</div>'
                         f"</div>",
                         unsafe_allow_html=True,
                     )

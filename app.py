@@ -17,7 +17,7 @@ from views.katalog import render_katalog_page
 from views.ringkasan import render_ringkasan_page
 from views.session import clear_user_session, session_expired
 
-LOGO_PATH = Path(__file__).resolve().parent / "assets" / "logo.svg"
+LOGO_PATH = Path(__file__).resolve().parent / "assets" / "logo-burung-hantu.png"
 
 
 @st.cache_resource
@@ -35,7 +35,10 @@ def main() -> None:
         layout="wide",
     )
     if LOGO_PATH.exists():
-        st.logo(str(LOGO_PATH))
+        st.logo(str(LOGO_PATH), size="large")
+
+    with st.container(key="theme_controls"):
+        st.toggle("Mode gelap", value=False, key="dark_mode")
 
     inject_custom_css()
     _, session_factory = get_db_resources(resolve_database_url())

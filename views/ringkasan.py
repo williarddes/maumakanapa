@@ -52,7 +52,9 @@ def render_ringkasan_page(session_factory, user: dict) -> None:
 
     c1, c2, c3 = st.columns(3)
     c1.metric("Total Biaya Mingguan", format_rupiah(summary["weekly_total"]))
-    c2.metric("Batas Budget Mingguan", format_rupiah(summary["weekly_budget"]), f"Status: {summary['status']}")
+    warna_status = {"aman": "green", "hati-hati": "orange", "over": "red"}
+    c2.metric("Batas Budget Mingguan", format_rupiah(summary["weekly_budget"]),
+              f"Status: {summary['status']}", delta_color=warna_status[summary["status"]], delta_arrow="off")
     c3.metric("Total Kalori Mingguan", f"{weekly_kcal} kkal")
     st.progress(min(1.0, max(0.0, summary["percent"] / 100.0)))
 

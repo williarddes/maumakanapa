@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import base64
+from pathlib import Path
+
 import streamlit as st
 
 from core.budget import hitung_total_keranjang, status_budget
@@ -15,53 +18,89 @@ from views.session import clear_user_session, require_user_session, start_user_s
 
 def render_auth_gate(session_factory) -> None:
     """Tampilkan form Masuk dan Daftar sebelum mengakses aplikasi."""
-    st.title("Mau Makan Apa")
-    st.caption("Makan siang sesuai uang saku — atur jadwal makan mingguan dan budget anak kos UI.")
+    assets = Path(__file__).resolve().parent.parent / "assets"
+    st.markdown("<style>" + (assets / "auth.css").read_text(encoding="utf-8") + "</style>", unsafe_allow_html=True)
+    hungry = base64.b64encode((assets / "maskot-lapar.png").read_bytes()).decode("ascii")
+    sad = base64.b64encode((assets / "maskot-sedih.png").read_bytes()).decode("ascii")
 
-    tab_masuk, tab_daftar = st.tabs(["Masuk", "Daftar Akun Baru"])
+    with st.container(key="auth_shell"):
+        with st.container(key="auth_brand"):
+            st.title("Mau Makan Apa?")
+            st.caption("Teman makan anak kampus.")
+        with st.container(key="auth_layout"):
+            col_intro, col_form = st.columns([1.05, 1], gap="large", vertical_alignment="top")
+            with col_intro:
+                st.markdown(
+                    f"""
+                    <section class="mma-auth-intro" aria-label="Rencanakan makan sesuai uang saku">
+                      <div class="mma-auth-copy">
+                        <p class="mma-auth-eyebrow">Mulai dari rencana kecil.</p>
+                        <h2>Makan teratur.<br><span class="mma-auth-accent">Dompet tetap aman.</span></h2>
+                        <p class="mma-auth-description">Susun jadwal makan, cari menu sekitar UI, dan jaga uang sakumu.</p>
+                      </div>
+                      <div class="mma-auth-scene">
+                        <img class="mma-auth-mascot is-hungry" src="data:image/png;base64,{hungry}"
+                             alt="Maskot burung hantu biru membayangkan sepiring nasi dan telur" width="330" height="330">
+                        <img class="mma-auth-mascot is-sad" src="data:image/png;base64,{sad}"
+                             alt="Maskot burung hantu biru menunggu kamu mencoba lagi" width="330" height="330">
+                      </div>
+                      <p class="mma-auth-note">Biar sibuk kuliah, makan jangan lupa.</p>
+                    </section>
+                    """,
+                    unsafe_allow_html=True,
+                )
+            with col_form, st.container(key="auth_form"):
+                st.subheader("Selamat datang!")
+                st.caption("Rencana makan yang rapi dimulai dari sini.")
+                tab_masuk, tab_daftar = st.tabs(["Masuk", "Daftar Akun Baru"])
 
-    with tab_masuk:
-        with st.form("form_masuk"):
-            username = st.text_input("Username", placeholder="contoh: williard_ui", max_chars=30)
-            password = st.text_input("Password", type="password", placeholder="Minimal 8 karakter", max_chars=MAX_PASSWORD_LEN)
-            submitted = st.form_submit_button("Masuk", type="primary", use_container_width=True)
-        if submitted:
-            with session_factory() as session:
-                user = user_repo.authenticate_user(session, username=username, password=password)
-            if user is None:
-                st.error("Tidak dapat masuk. Periksa username/password atau coba lagi setelah 15 menit jika sudah gagal 5 kali.")
-            else:
-                start_user_session(user["id"])
-                st.toast(f"Selamat datang kembali, {user['display_name']}!")
-                st.rerun()
+                with tab_masuk:
+                    with st.form("form_masuk"):
+                        username = st.text_input("Username", placeholder="Username kamu", max_chars=30)
+                        password = st.text_input("Password", type="password", placeholder="Minimal 8 karakter", max_chars=MAX_PASSWORD_LEN)
+                        submitted = st.form_submit_button("Masuk", type="primary", use_container_width=True)
+                    if submitted:
+                        with session_factory() as session:
+                            user = user_repo.authenticate_user(session, username=username, password=password)
+                        if user is None:
+                            st.error("Tidak dapat masuk. Periksa username/password atau coba lagi setelah 15 menit jika sudah gagal 5 kali.")
+                        else:
+                            start_user_session(user["id"])
+                            st.toast(f"Selamat datang kembali, {user['display_name']}!")
+                            st.rerun()
 
-    with tab_daftar:
-        with st.form("form_daftar"):
-            new_user = st.text_input("Username (unik, 3-30 karakter)", placeholder="contoh: razan_fasilkom", max_chars=30)
-            new_display = st.text_input("Nama tampilan", placeholder="contoh: Razan Adli", max_chars=50)
-            new_pw = st.text_input("Password (minimal 8 karakter)", type="password", max_chars=MAX_PASSWORD_LEN)
-            new_pw2 = st.text_input("Ulangi password", type="password", max_chars=MAX_PASSWORD_LEN)
-            init_daily = st.number_input("Budget harian awal (Rp)", min_value=0, max_value=10_000_000, value=50_000, step=5000)
-            submitted_reg = st.form_submit_button("Daftar Sekarang", type="primary", use_container_width=True)
+                with tab_daftar:
+                    with st.form("form_daftar"):
+                        new_user = st.text_input("Username (unik, 3-30 karakter)", placeholder="contoh: razan_fasilkom", max_chars=30)
+                        new_display = st.text_input("Nama tampilan", placeholder="contoh: Razan Adli", max_chars=50)
+                        new_pw = st.text_input("Password (minimal 8 karakter)", type="password", max_chars=MAX_PASSWORD_LEN)
+                        new_pw2 = st.text_input("Ulangi password", type="password", max_chars=MAX_PASSWORD_LEN)
+                        init_daily = st.number_input("Budget harian awal (Rp)", min_value=0, max_value=10_000_000, value=50_000, step=5000)
+                        submitted_reg = st.form_submit_button("Daftar Sekarang", type="primary", use_container_width=True)
 
-        if submitted_reg:
-            if new_pw != new_pw2:
-                st.error("Konfirmasi password tidak cocok.")
-            else:
-                try:
-                    with session_factory() as session:
-                        created = user_repo.register_user(
-                            session,
-                            username=new_user,
-                            password=new_pw,
-                            display_name=new_display or new_user,
-                            daily_budget=int(init_daily),
-                        )
-                    start_user_session(created["id"])
-                    st.toast("Akun berhasil dibuat!")
-                    st.rerun()
-                except ValueError as exc:
-                    st.error(str(exc))
+                    if submitted_reg:
+                        if new_pw != new_pw2:
+                            st.error("Konfirmasi password tidak cocok.")
+                        else:
+                            try:
+                                with session_factory() as session:
+                                    created = user_repo.register_user(
+                                        session,
+                                        username=new_user,
+                                        password=new_pw,
+                                        display_name=new_display or new_user,
+                                        daily_budget=int(init_daily),
+                                    )
+                                start_user_session(created["id"])
+                                st.toast("Akun berhasil dibuat!")
+                                st.rerun()
+                            except ValueError as exc:
+                                st.error(str(exc))
+
+                st.markdown(
+                    '<p class="mma-auth-form-note">Jadwal, budget, dan menu favoritmu tersimpan di akunmu.</p>',
+                    unsafe_allow_html=True,
+                )
 
 
 @st.dialog("Konfirmasi Reset Data Akun")
@@ -93,7 +132,7 @@ def render_akun_page(session_factory, user: dict) -> None:
         status_av = "Foto tersimpan permanen di akun Anda." if user.get("avatar_bytes") else "Menggunakan inisial username."
         st.markdown(
             f'<div style="display:flex;align-items:center;gap:14px;">{avatar_html}'
-            f'<div style="font-size:13px;color:#4B5563;">{status_av}</div></div>',
+            f'<div style="font-size:13px;color:var(--mma-muted);">{status_av}</div></div>',
             unsafe_allow_html=True,
         )
     with col_av_form:
@@ -188,8 +227,10 @@ def render_akun_page(session_factory, user: dict) -> None:
             logs = cart_repo.list_checkout_logs(session, user["id"])
         spent, total_kcal, total_qty = hitung_total_keranjang(entries)
         stat = status_budget(user["daily_budget"], spent)
-        st.metric("Item di keranjang", f"{total_qty} item", f"{total_kcal} kkal")
-        st.metric("Total keranjang", format_rupiah(spent), f"Status: {stat['status']}")
+        st.metric("Item di keranjang", f"{total_qty} item", f"{total_kcal} kkal", delta_color="off", delta_arrow="off")
+        warna_status = {"aman": "green", "hati-hati": "orange", "over": "red"}
+        st.metric("Total keranjang", format_rupiah(spent), f"Status: {stat['status']}",
+                  delta_color=warna_status[stat["status"]], delta_arrow="off")
 
         st.divider()
         col_out, col_rst = st.columns(2)
