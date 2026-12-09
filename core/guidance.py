@@ -18,7 +18,7 @@ def _ambil_field(slot: object, key: str):
 
 
 def buat_panduan(days: Iterable[Mapping]) -> list[dict[str, str]]:
-    """Susun maksimal 3 poin panduan pola makan berdasarkan slot terisi dengan data kkal."""
+    """Susun paling banyak 3 poin panduan pola makan berdasarkan slot terisi dengan data kkal."""
     kcal_by_meal: dict[str, list[int]] = {"sarapan": [], "siang": [], "malam": []}
     price_by_meal: dict[str, list[int]] = {"sarapan": [], "siang": [], "malam": []}
     full_days: list[tuple[int, int, int]] = []
