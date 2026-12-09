@@ -10,6 +10,12 @@ try:
 except ZoneInfoNotFoundError:
     JAKARTA_TZ = timezone(timedelta(hours=7), name="Asia/Jakarta")
 
+MEAL_WINDOWS: dict[str, tuple[str, str]] = {
+    "sarapan": ("06:30", "09:00"),
+    "siang": ("11:30", "14:00"),
+    "malam": ("17:30", "20:00"),
+}
+
 
 def jakarta_now(now: datetime | None = None) -> tuple[str, date]:
     """Kembalikan (HH:MM, date) saat ini untuk zona waktu Asia/Jakarta."""

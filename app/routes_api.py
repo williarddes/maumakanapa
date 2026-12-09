@@ -7,7 +7,8 @@ from flask import Blueprint, g, jsonify, request
 from app.errors import ApiError
 from app.visitor import get_db
 from core.budget import hitung_total_keranjang, ringkasan_mingguan, status_budget
-from core.hours import calc_price_age_days, format_price_age_label, jakarta_now
+from core.guidance import buat_panduan
+from core.hours import MEAL_WINDOWS, calc_price_age_days, format_price_age_label, jakarta_now
 from core.planner import MEAL_SLOTS, buat_jadwal_mingguan
 from core.randomizer import acak_menu, hitung_kombinasi_termurah, kombinasi_kenyang
 from repo import cart_repo, menu_repo, plan_repo
@@ -118,6 +119,8 @@ def _plan_response(days_data: list[dict], daily_budget: int) -> dict:
     return {
         "data": days_data,
         "summary": ringkasan_mingguan(weekly_total, daily_budget),
+        "guidance": buat_panduan(days_data),
+        "meal_windows": {k: list(v) for k, v in MEAL_WINDOWS.items()},
     }
 
 
