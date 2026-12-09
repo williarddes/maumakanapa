@@ -15,10 +15,10 @@ def test_tahap2_beranda_sederhana_dan_satu_istilah_favorit(client):
     assert "Wishlist" not in html
     assert "Favorit" in html
 
-    # Filter lanjutan & jadwal mingguan tertutup secara default
+    # Filter lanjutan tertutup secara default dan panel jadwal lama (#plannerDetails) sudah diganti papan utama
     assert 'id="advancedFilterPanel"' in html
-    assert 'id="plannerDetails" class="planner-details"' in html
-    assert '<details id="plannerDetails" class="planner-details" open' not in html
+    assert 'id="plannerDetails"' not in html
+    assert 'id="scheduleBoard"' in html
     assert 'id="confirmDialog"' in html
 
 

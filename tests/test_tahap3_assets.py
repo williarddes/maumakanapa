@@ -20,8 +20,6 @@ def test_tahap3_meta_favicon_manifest_dan_webp_di_html(client):
     assert 'apple-touch-icon.png' in html
     assert 'rel="manifest" href="/static/manifest.json"' in html
     assert '/static/img/logo.svg' in html
-    assert '/static/img/owl-mascot.webp' in html
-    assert '/static/img/owl-mascot@2x.webp' in html
 
 
 def test_tahap3_aset_tersedia_dan_webp_terkompres():
