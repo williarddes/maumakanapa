@@ -1,6 +1,7 @@
 import { api } from "../api.js";
 import { getState, notify } from "../state.js";
 import { formatRupiah, iconSvg } from "../utils.js";
+import { applyPlanPayload } from "./planner.js";
 import { showToast } from "./toast.js";
 
 export function renderBudgetPanel() {
@@ -73,6 +74,13 @@ export async function saveBudget(dailyBudget) {
     const res = await api.updateBudget({ daily_budget: dailyBudget });
     getState().budget = res;
     notify("budget");
+    api
+      .getPlan()
+      .then((planRes) => {
+        applyPlanPayload(planRes);
+        notify("plan");
+      })
+      .catch(() => {});
     showToast(`Budget harian disimpan (${formatRupiah(dailyBudget)})`);
   } catch (err) {
     showToast(err.message, { error: true });

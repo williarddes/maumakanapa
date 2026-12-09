@@ -1,6 +1,7 @@
 import { api } from "../api.js";
 import { getState, notify } from "../state.js";
 import { esc, formatRangeHarga, formatRupiah, iconSvg, labelJenis } from "../utils.js";
+import { applyPlanPayload } from "./planner.js";
 import { showToast } from "./toast.js";
 
 let editingSlot = null;
@@ -164,8 +165,7 @@ export async function savePlanSlot() {
   const menuId = Number(select?.value);
   try {
     const res = await api.setPlanSlot(editingSlot.day, editingSlot.waktu, menuId);
-    getState().plan.days = res.data;
-    if (res.summary) getState().plan.summary = res.summary;
+    applyPlanPayload(res);
     notify("plan");
     closeDialog("planSlotDialog");
     showToast("Slot jadwal disimpan");
@@ -178,8 +178,7 @@ export async function clearPlanSlot() {
   if (!editingSlot) return;
   try {
     const res = await api.deletePlanSlot(editingSlot.day, editingSlot.waktu);
-    getState().plan.days = res.data;
-    if (res.summary) getState().plan.summary = res.summary;
+    applyPlanPayload(res);
     notify("plan");
     closeDialog("planSlotDialog");
     showToast("Slot jadwal dikosongkan");
