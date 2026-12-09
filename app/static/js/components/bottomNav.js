@@ -1,29 +1,31 @@
 import { getState } from "../state.js";
 
 const PANEL_TITLES = {
-  rencana: "Jadwal dan budget",
+  budget: "Atur budget harian",
   keranjang: "Keranjang dan favorit",
   akun: "Akun",
 };
 
 export function openDrawer(panelKey) {
+  const normalized = panelKey === "rencana" ? "budget" : panelKey;
   const drawer = document.getElementById("sidebarDrawer");
   const backdrop = document.getElementById("drawerBackdrop");
   const titleEl = document.getElementById("drawerTitle");
   if (!drawer || !backdrop) return;
 
   if (titleEl) {
-    titleEl.textContent = PANEL_TITLES[panelKey] || "Panel";
+    titleEl.textContent = PANEL_TITLES[normalized] || "Panel";
   }
 
   drawer.querySelectorAll("[data-panel]").forEach((card) => {
-    card.hidden = card.dataset.panel !== panelKey;
+    card.hidden = card.dataset.panel !== normalized;
   });
 
   drawer.scrollTop = 0;
   drawer.classList.add("is-open");
+  drawer.setAttribute("aria-hidden", "false");
   backdrop.hidden = false;
-  getState().ui.panel = panelKey;
+  getState().ui.panel = normalized;
   syncBottomNavUI();
 }
 
@@ -33,13 +35,8 @@ export function closeDrawer() {
   if (!drawer || !backdrop) return;
 
   drawer.classList.remove("is-open");
+  drawer.setAttribute("aria-hidden", "true");
   backdrop.hidden = true;
-
-  if (window.innerWidth >= 1100) {
-    drawer.querySelectorAll("[data-panel]").forEach((card) => {
-      card.hidden = false;
-    });
-  }
 }
 
 export function syncBottomNavUI() {
@@ -58,19 +55,9 @@ export function syncBottomNavUI() {
 export function initResponsiveDrawer() {
   const syncVisibility = () => {
     const nav = document.getElementById("bottomNav");
-    const drawer = document.getElementById("sidebarDrawer");
-    const backdrop = document.getElementById("drawerBackdrop");
     const isDesktop = window.innerWidth >= 1100;
-
     if (nav) {
       nav.hidden = isDesktop;
-    }
-    if (isDesktop && drawer) {
-      drawer.classList.remove("is-open");
-      if (backdrop) backdrop.hidden = true;
-      drawer.querySelectorAll("[data-panel]").forEach((card) => {
-        card.hidden = false;
-      });
     }
   };
 

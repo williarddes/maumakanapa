@@ -23,7 +23,14 @@ import { initSortControl, syncFiltersUI } from "./components/filters.js";
 import { renderRandomizerResult, runRandomizer } from "./components/hero.js";
 import { renderMenuGrid } from "./components/menuGrid.js";
 import { initNavbar, syncNavbarUI } from "./components/navbar.js";
-import { copyPlanToWhatsapp, generateAutoPlan, hasAnyPlanSlots, renderPlanner } from "./components/planner.js";
+import {
+  applyPlanPayload,
+  copyPlanToWhatsapp,
+  generateAutoPlan,
+  hasAnyPlanSlots,
+  renderPlanner,
+  startTodayTicker,
+} from "./components/planner.js";
 import { handleJadwalAction, initJadwalPage } from "./components/jadwalPage.js";
 import { showToast } from "./components/toast.js";
 import { getState, notify, readFiltersFromUrl, resetFilters, setFilters, subscribe, syncFiltersToUrl } from "./state.js";
@@ -70,6 +77,20 @@ async function fetchMenus() {
   }
 }
 
+async function fetchPlan() {
+  const plan = getState().plan;
+  plan.status = "loading";
+  renderPlanner();
+  try {
+    const res = await api.getPlan();
+    applyPlanPayload(res);
+    notify("plan");
+  } catch {
+    plan.status = "error";
+    notify("plan");
+  }
+}
+
 async function hydrateBeranda() {
   const initialPanel = new URLSearchParams(window.location.search).get("panel");
   readFiltersFromUrl();
@@ -101,6 +122,9 @@ async function hydrateBeranda() {
     }
   });
 
+  renderPlanner();
+  startTodayTicker();
+
   await Promise.all([
     fetchMenus(),
     api.getCart().then(syncCartPayload).catch(() => {}),
@@ -111,37 +135,13 @@ async function hydrateBeranda() {
         notify("wishlist");
       })
       .catch(() => {}),
-    api
-      .getPlan()
-      .then((res) => {
-        getState().plan.days = res.data || [];
-        getState().plan.summary = res.summary || null;
-        notify("plan");
-      })
-      .catch(() => {}),
+    fetchPlan(),
   ]);
 
-  const plannerDetails = document.getElementById("plannerDetails");
-  const plannerHint = document.getElementById("plannerSummaryHint");
-  if (plannerDetails && plannerHint) {
-    plannerDetails.addEventListener("toggle", () => {
-      plannerHint.textContent = plannerDetails.open ? "Tutup" : "Lihat";
-    });
-  }
-
-  if (initialPanel === "jelajah") {
-    getState().ui.panel = "jelajah";
-    syncBottomNavUI();
-    document.getElementById("searchInput")?.focus();
-  } else if (initialPanel === "rencana" || initialPanel === "keranjang") {
-    if (initialPanel === "rencana" && plannerDetails) {
-      plannerDetails.open = true;
-    }
-    if (window.innerWidth < 1100) {
-      openDrawer(initialPanel);
-    } else {
-      document.getElementById(initialPanel === "rencana" ? "panelPlanner" : "panelCart")?.scrollIntoView({ behavior: "smooth" });
-    }
+  if (initialPanel === "keranjang" || initialPanel === "budget") {
+    openDrawer(initialPanel);
+  } else if (initialPanel === "katalog") {
+    document.getElementById("katalog")?.scrollIntoView({ behavior: "smooth" });
   }
 }
 
@@ -261,6 +261,17 @@ function bindDocumentDelegation() {
       case "toggle-wishlist-filter":
         setFilters({ wishlistOnly: !state.filters.wishlistOnly, page: 1 });
         fetchMenus();
+        if (state.filters.wishlistOnly) {
+          document.getElementById("katalog")?.scrollIntoView({ behavior: "smooth" });
+        }
+        break;
+
+      case "retry-plan":
+        await fetchPlan();
+        break;
+
+      case "open-drawer":
+        openDrawer(target.dataset.panel || "keranjang");
         break;
 
       case "toggle-filter-panel": {
@@ -462,36 +473,35 @@ function bindDocumentDelegation() {
 
       case "bnav": {
         const panel = target.dataset.panel;
-        if (panel === "beranda") {
+        if (panel === "jadwal") {
           if (document.body.dataset.page === "beranda") {
             e.preventDefault();
             closeDrawer();
-            state.ui.panel = "beranda";
+            state.ui.panel = "jadwal";
             syncBottomNavUI();
-            window.scrollTo({ top: 0, behavior: "smooth" });
+            document.getElementById("jadwal")?.scrollIntoView({ behavior: "smooth" });
           }
-        } else if (panel === "jelajah") {
+        } else if (panel === "menu") {
+          if (document.body.dataset.page === "beranda") {
+            e.preventDefault();
+            closeDrawer();
+            state.ui.panel = "menu";
+            syncBottomNavUI();
+            document.getElementById("katalog")?.scrollIntoView({ behavior: "smooth" });
+          }
+        } else if (panel === "keranjang") {
           if (document.body.dataset.page !== "beranda") {
-            window.location.href = "/?panel=jelajah";
+            window.location.href = "/?panel=keranjang";
             return;
           }
-          closeDrawer();
-          state.ui.panel = "jelajah";
-          syncBottomNavUI();
-          document.getElementById("searchInput")?.focus();
-        } else if (panel === "rencana" || panel === "keranjang") {
-          if (document.body.dataset.page !== "beranda") {
-            window.location.href = `/?panel=${panel}`;
-            return;
-          }
-          openDrawer(panel);
+          openDrawer("keranjang");
         }
         break;
       }
 
       case "close-drawer":
         closeDrawer();
-        state.ui.panel = "beranda";
+        state.ui.panel = "jadwal";
         syncBottomNavUI();
         break;
 
@@ -524,8 +534,19 @@ function bindDocumentDelegation() {
 
   document.getElementById("drawerBackdrop")?.addEventListener("click", () => {
     closeDrawer();
-    getState().ui.panel = "beranda";
+    getState().ui.panel = "jadwal";
     syncBottomNavUI();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      const drawer = document.getElementById("sidebarDrawer");
+      if (drawer?.classList.contains("is-open")) {
+        closeDrawer();
+        getState().ui.panel = "jadwal";
+        syncBottomNavUI();
+      }
+    }
   });
 }
 

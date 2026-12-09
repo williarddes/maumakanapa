@@ -7,7 +7,8 @@ from flask import Blueprint, g, jsonify, request
 from app.errors import ApiError
 from app.visitor import get_db
 from core.budget import hitung_total_keranjang, ringkasan_mingguan, status_budget
-from core.hours import calc_price_age_days, format_price_age_label, jakarta_now
+from core.guidance import buat_panduan
+from core.hours import MEAL_WINDOWS, calc_price_age_days, format_price_age_label, jakarta_now
 from core.planner import MEAL_SLOTS, buat_jadwal_mingguan
 from core.randomizer import acak_menu, hitung_kombinasi_termurah, kombinasi_kenyang
 from repo import cart_repo, menu_repo, plan_repo
@@ -118,6 +119,8 @@ def _plan_response(days_data: list[dict], daily_budget: int) -> dict:
     return {
         "data": days_data,
         "summary": ringkasan_mingguan(weekly_total, daily_budget),
+        "guidance": buat_panduan(days_data),
+        "meal_windows": {k: list(v) for k, v in MEAL_WINDOWS.items()},
     }
 
 
@@ -842,6 +845,13 @@ def create_price_report():
     conn = get_db()
     if menu_repo.get_menu_by_id(conn, menu_item_id) is None:
         raise ApiError(404, "NOT_FOUND", "Menu tidak ditemukan")
+
+    if cart_repo.count_today_price_reports(conn, g.visitor_id) >= 10:
+        raise ApiError(
+            429,
+            "RATE_LIMITED",
+            "Batas laporan harga harian (10 laporan) sudah tercapai. Silakan coba lagi besok.",
+        )
 
     created = cart_repo.create_price_report(conn, g.visitor_id, menu_item_id, catatan)
     return jsonify({"data": {"id": created["id"], "menu_item_id": created["menu_item_id"], "catatan": created["catatan"]}}), 201

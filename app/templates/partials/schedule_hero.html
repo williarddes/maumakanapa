@@ -1,0 +1,65 @@
+<section id="jadwal" class="schedule-hero" aria-label="Jadwal makan mingguan">
+  <div class="schedule-hero-grid">
+    <div class="schedule-hero-copy">
+      <span id="scheduleDateChip" class="date-chip">Minggu ini · 7 sampai 13 Desember 2026</span>
+      <h1>Mau makan apa minggu ini?</h1>
+      <p class="hero-sub">
+        Jadwal 7 hari yang sudah disesuaikan dengan budget dan kalorimu. Ikuti urutannya: uang aman, makan jadi teratur.
+      </p>
+      <div class="schedule-hero-actions">
+        <button type="button" id="plannerAutoBtn" class="btn btn-primary" data-aksi="smart-generate-plan">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="18" height="18" x="3" y="4" rx="2" />
+            <line x1="16" x2="16" y1="2" y2="6" />
+            <line x1="8" x2="8" y1="2" y2="6" />
+            <line x1="3" x2="21" y1="10" y2="10" />
+          </svg>
+          <span>Isi otomatis</span>
+        </button>
+        <button type="button" class="btn btn-secondary" data-aksi="copy-plan-whatsapp">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+          </svg>
+          <span>Salin ke WhatsApp</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="summaryCard" class="panel-card summary-card" aria-live="polite">
+      <div class="summary-card-head">
+        <span id="summaryBudgetLabel" class="summary-budget-label">Budget 7 hari (Rp50.000 per hari)</span>
+        <button type="button" class="summary-edit-link" data-aksi="open-drawer" data-panel="budget">Ubah budget</button>
+      </div>
+
+      <div class="summary-total-row">
+        <strong id="summaryWeeklyTotal" class="summary-total-value tabular">Rp0</strong>
+        <span id="summaryWeeklyBudget" class="summary-budget-cap tabular">dari Rp350.000</span>
+      </div>
+
+      <div
+        id="summaryProgressTrack"
+        class="progress-track"
+        role="img"
+        aria-label="Terpakai 0% dari budget 7 hari"
+      >
+        <div id="summaryProgressBar" class="progress-bar" style="width: 0%;"></div>
+      </div>
+
+      <div id="summaryStatusPill" class="budget-status-pill status-aman">
+        <span>Aman · sisa Rp350.000</span>
+      </div>
+
+      <div class="summary-stats-grid">
+        <div class="summary-stat">
+          <small>Rata-rata biaya</small>
+          <strong id="summaryAvgCost" class="tabular">Rp0 / hari</strong>
+        </div>
+        <div class="summary-stat">
+          <small>Rata-rata kalori</small>
+          <strong id="summaryAvgKcal" class="tabular">0 kkal / hari</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -5,17 +5,18 @@ Mahasiswa UI dan anak kos di sekitar Depok (Kutek, Kukusan, Barel, Margonda, Bej
 ## Daftar Fitur
 
 ### Prioritas Wajib (P0)
-- **Pencarian real-time dan filter gabungan:** Pencarian instan dengan penundaan 300 ms, chip cepat (**Buka sekarang**, **Vegetarian**, **Pedas**, **Hemat**, **Kampus UI**), serta panel **Filter** lanjutan untuk area fakultas UI/Depok, waktu makan, jenis hidangan, dan batas harga atau kalori.
-- **Maskot dan pengacak menu sesuai sisa budget (`acak_menu`):** Memilih kombinasi sarapan, siang, dan malam secara acak yang dijamin tidak melampaui sisa budget harian.
+- **Sorotan utama jadwal makan mingguan (`#jadwal`, `#scheduleBoard`):** Papan jadwal Senin–Minggu menjadi fokus utama beranda (kolom hari ini tersorot, status budget harian `aman` / `hati-hati` / `over`, serta ringkasan 7 hari dan rata-rata biaya/kalori per hari), dilengkapi tampilan tab per hari dan *Seminggu sekilas* di layar HP (`< 700 px`).
+- **Kartu Hari ini (`#todayCard`) dan Panduan pola makan (`#guidanceCard`):** Menampilkan status waktu makan real-time zona WIB (`Sudah lewat` / `Sekarang` / `Nanti`) berdasarkan `MEAL_WINDOWS` serta hingga 3 panduan pola makan yang dihitung otomatis di `core/guidance.py` dari slot jadwal berkalori (*perkiraan kalori bukan saran gizi medis*).
+- **Pencarian real-time dan filter gabungan:** Pencarian instan dengan penundaan 300 ms, chip cepat (**Buka sekarang**, **Vegetarian**, **Pedas**, **Hemat**, **Kampus UI**), serta panel **Filter** lanjutan untuk area fakultas UI/Depok, waktu makan, jenis hidangan, dan batas harga atau kalori di bagian `#katalog`.
+- **Pengacak menu sesuai sisa budget (`acak_menu`):** Memilih kombinasi sarapan, siang, dan malam secara acak yang dijamin tidak melampaui sisa budget harian.
 - **Katalog dalam dan luar kampus UI:** Menampilkan 44 menu ilustratif pada 15 warung/kantin di 11 area dengan range harga, label **usia cek harga** (`price_updated_at`), dan perkiraan kalori (`kkal`).
-- **Budget harian dengan progress bar:** Menghitung sisa uang secara konservatif menggunakan harga maksimum (`price_max`), dengan pembandingan ambang `>= 80%` sebelum pembulatan (`aman`, `hati-hati`, dan `over`), input berformat Rupiah, serta batas atas input yang wajar.
-- **Keranjang, favorit, dan jadwal mingguan:** Tersimpan di SQLite per pengunjung anonim melalui cookie sesi bertanda tangan (`HttpOnly`, `SameSite=Lax`), memakai satu istilah konsisten **Favorit**.
-- **Navigasi responsif dan PWA dasar:** Mendukung tampilan laptop (`>= 1100 px`), tablet (`700–1099 px`), dan HP (`< 700 px`) dengan *bottom navigation bar*, logo SVG burung hantu orisinal, aset maskot WebP ringan, metadata Open Graph, serta `manifest.json`.
+- **Budget harian, keranjang, dan favorit dalam drawer kanan:** Tersimpan di SQLite per pengunjung anonim melalui cookie sesi bertanda tangan (`HttpOnly`, `SameSite=Lax`), memakai satu istilah konsisten **Favorit**, dan dapat dibuka dari mana saja lewat tombol **Keranjang** maupun **Ubah budget**.
+- **Navigasi responsif dan PWA dasar:** Mendukung tampilan laptop (`>= 1100 px`), tablet (`700–1099 px`), dan HP (`< 700 px`) dengan *bottom navigation bar* 4 menu (`Jadwal`, `Menu`, `Keranjang`, `Akun`), logo SVG burung hantu orisinal, aset maskot WebP ringan di empty state jadwal, metadata Open Graph, serta `manifest.json`.
 
 ### Prioritas Lanjutan (P1)
 - **Mode paling mengenyangkan (`kombinasi_kenyang`):** Algoritma *dynamic programming* knapsack berkelompok untuk memaksimalkan total perkiraan kalori dalam batas sisa budget dan target kalori.
-- **Jadwal mingguan otomatis, ringkasan, dan bagikan WhatsApp:** Panel jadwal dapat dilipat (*collapsible*), mengisi slot Senin–Minggu otomatis lewat satu tombol cerdas (dengan konfirmasi saat jadwal sudah terisi), menampilkan **ringkasan mingguan** (`total seminggu` vs `budget harian × 7`), dan tombol **Salin jadwal** siap tempel ke WhatsApp.
-- **Laporan perubahan harga (`POST /api/price-reports`):** Tombol **"Harga sudah berubah?"** pada detail menu untuk mencatat laporan harga pengguna ke tabel `price_report`.
+- **Jadwal mingguan otomatis dan bagikan WhatsApp:** Mengisi slot Senin–Minggu otomatis lewat satu tombol cerdas (dengan konfirmasi saat jadwal sudah terisi), tombol **Salin ke WhatsApp**, serta endpoint `/api/plan*` yang menyertakan `summary`, `guidance`, dan `meal_windows`.
+- **Laporan perubahan harga (`POST /api/price-reports`):** Tombol **"Harga sudah berubah?"** pada detail menu untuk mencatat laporan harga pengguna ke tabel `price_report` (dibatasi maksimal 10 laporan per pengunjung per hari dengan status `429`, dan dapat diekspor ke CSV lewat `python scripts/export_price_reports.py`).
 - **Halaman detail warung dan akun (`/akun`):** Melihat daftar menu per warung, mengubah preferensi budget dan target kalori, serta mereset data sesi (dengan dialog konfirmasi).
 - **Tautan checkout GoFood dan GrabFood (`/api/checkout-links`):** Membuka pencarian warung di GoFood/GrabFood dan mencatat riwayat klik pada `checkout_log`.
 
@@ -45,16 +46,16 @@ app/ (Flask Blueprint, validasi query/JSON, cookie visitor_id anonim, galat JSON
 │   ├── routes_api.py        # Blueprint REST API /api/* dan /health
 │   ├── routes_pages.py      # Halaman GET / dan GET /akun
 │   ├── visitor.py           # Pengunjung anonim lewat cookie sesi
-│   ├── templates/           # Templat Jinja (base, index, akun, partials/)
+│   ├── templates/           # Templat Jinja (base, index, akun, partials/schedule_hero, schedule_board, randomizer)
 │   └── static/
 │       ├── manifest.json    # Konfigurasi PWA dasar
 │       ├── css/             # tokens.css, base.css, components.css, responsive.css
 │       ├── js/              # Modul ES: main, api, state, utils, components/
 │       └── img/             # Logo SVG, ikon PWA, og-image, maskot WebP, ilustrasi menu
-├── core/                    # Logika Python murni (models, budget, randomizer, planner, hours)
+├── core/                    # Logika Python murni (models, budget, randomizer, planner, hours, guidance)
 ├── repo/                    # Akses SQLite terparameter (db, menu_repo, cart_repo, plan_repo)
 ├── data/                    # schema.sql, seed.sql, lembar_data.csv (44 menu)
-├── scripts/                 # init_db.py dan cleanup_visitors.py
+├── scripts/                 # init_db.py, cleanup_visitors.py, dan export_price_reports.py
 ├── tests/                   # Pengujian pytest (unit, repo, API, regresi Tahap 1-4)
 ├── docs/                    # Kontrak API dan arsip prototipe lama
 ├── .github/workflows/ci.yml # GitHub Actions CI untuk pytest
@@ -77,7 +78,7 @@ app/ (Flask Blueprint, validasi query/JSON, cookie visitor_id anonim, galat JSON
    ```powershell
    pip install -r requirements.txt
    ```
-4. *(Opsional)* Salin `.env.example` menjadi `.env` dan isi `SECRET_KEY` dengan nilai acak.
+4. *(Opsional)* Salin `.env.example` menjadi `.env` dan isi `SECRET_KEY` dengan nilai acak. Untuk demo produksi lokal lewat HTTP biasa (tanpa HTTPS), setel `SESSION_COOKIE_SECURE=0`.
 5. Inisialisasi database SQLite:
    ```powershell
    python scripts/init_db.py

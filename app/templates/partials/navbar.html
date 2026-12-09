@@ -10,22 +10,21 @@
       </span>
     </a>
 
-    {% if active_page == 'beranda' %}
-    <div class="search-wrap">
-      <svg class="icon search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="11" cy="11" r="8" />
-        <path d="m21 21-4.3-4.3" />
-      </svg>
-      <label for="searchInput" class="sr-only">Cari menu atau warung</label>
-      <input type="search" id="searchInput" class="search-input" placeholder="Cari menu atau warung" autocomplete="off" />
-      <button type="button" id="searchClearBtn" class="search-clear-btn" data-aksi="clear-search" aria-label="Hapus pencarian" hidden>
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M18 6 6 18" />
-          <path d="m6 6 12 12" />
-        </svg>
-      </button>
-    </div>
-    {% endif %}
+    <nav class="primary-nav" aria-label="Navigasi utama">
+      <a
+        href="{{ '#jadwal' if active_page == 'beranda' else '/#jadwal' }}"
+        class="nav-link {% if active_page == 'beranda' %}is-active{% endif %}"
+        {% if active_page == 'beranda' %}aria-current="page"{% endif %}
+      >
+        Jadwal mingguan
+      </a>
+      <a
+        href="{{ '#katalog' if active_page == 'beranda' else '/#katalog' }}"
+        class="nav-link"
+      >
+        Cari menu
+      </a>
+    </nav>
 
     <div class="nav-actions">
       {% if active_page == 'beranda' %}
@@ -35,6 +34,15 @@
         </svg>
         <span>Favorit</span>
         <span class="count-text" id="navFavoritCount">0</span>
+      </button>
+      <button type="button" id="navCartBtn" class="btn btn-secondary btn-compact" data-aksi="open-drawer" data-panel="keranjang">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="8" cy="21" r="1" />
+          <circle cx="19" cy="21" r="1" />
+          <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+        </svg>
+        <span>Keranjang</span>
+        <span class="count-text" id="navCartCount">0</span>
       </button>
       {% endif %}
       <a href="/jadwal" class="btn btn-secondary btn-compact" {% if active_page == 'jadwal' %}aria-current="page"{% endif %}>

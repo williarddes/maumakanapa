@@ -1,6 +1,7 @@
 import { api } from "../api.js";
 import { getState, notify } from "../state.js";
 import { esc, formatRangeHarga, formatRupiah, iconSvg, labelJenis } from "../utils.js";
+import { applyPlanPayload } from "./planner.js";
 import { showToast } from "./toast.js";
 
 let editingSlot = null;
@@ -62,17 +63,17 @@ export async function openMenuDetail(menuId) {
           <strong class="tabular">${item.kcal !== null ? `${item.kcal} kkal` : "Belum dicatat"}</strong>
         </div>
         <div class="detail-stat">
-          <small>Tanggal cek harga</small>
+          <small>Usia cek harga</small>
           <strong class="tabular">${esc(item.price_age_label || item.price_updated_at)}</strong>
         </div>
       </div>
 
-      <p class="disclaimer-note">Perkiraan kalori hanya sebagai acuan umum, bukan saran gizi medis. Budget dihitung memakai harga tertinggi (${formatRupiah(item.price_max)}). Dicek pada ${esc(item.price_updated_at)}.</p>
+      <p class="disclaimer-note">Perkiraan kalori hanya sebagai acuan umum, bukan saran gizi medis. Budget dihitung memakai harga tertinggi (${formatRupiah(item.price_max)}).</p>
 
       <div style="margin-bottom:12px;">
         <button type="button" class="btn btn-secondary btn-compact" data-aksi="toggle-price-report">Harga sudah berubah?</button>
-        <div id="priceReportFormBox" class="hidden" style="margin-top:8px; padding:10px; border:1px solid var(--garis); border-radius:var(--radius-sm); background:var(--krem);">
-          <label for="priceReportNoteInput" style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Catatan perubahan harga (opsional/maks 300 karakter)</label>
+        <div id="priceReportFormBox" hidden style="margin-top:8px; padding:10px; border:1px solid var(--garis); border-radius:var(--radius-sm); background:var(--krem);">
+          <label for="priceReportNoteInput" style="display:block; font-size:12px; font-weight:600; margin-bottom:4px;">Catatan perubahan harga (wajib diisi, maks 300 karakter)</label>
           <textarea id="priceReportNoteInput" rows="2" maxlength="300" placeholder="Misal: Sekarang naik jadi Rp18.000 per porsi" style="width:100%; padding:8px; border:1px solid var(--garis); border-radius:var(--radius-sm); font:inherit; font-size:13px;"></textarea>
           <div style="margin-top:6px; display:flex; justify-content:flex-end;">
             <button type="button" class="btn btn-primary btn-compact" data-aksi="submit-price-report" data-menu-id="${item.id}">Kirim laporan</button>
@@ -110,8 +111,8 @@ export async function openVendorDetail(vendorId) {
         ${v.menus
           .map(
             (m) => `
-          <div class="plan-slot-row">
-            <div class="plan-slot-info">
+          <div class="list-item-row">
+            <div class="list-item-info">
               <strong>${esc(m.name)}</strong>
               <span class="tabular">${esc(formatRangeHarga(m.price_min, m.price_max))} · ${m.kcal ? `Perkiraan ${m.kcal} kkal` : "Kalori belum dicatat"}</span>
             </div>
@@ -164,8 +165,7 @@ export async function savePlanSlot() {
   const menuId = Number(select?.value);
   try {
     const res = await api.setPlanSlot(editingSlot.day, editingSlot.waktu, menuId);
-    getState().plan.days = res.data;
-    if (res.summary) getState().plan.summary = res.summary;
+    applyPlanPayload(res);
     notify("plan");
     closeDialog("planSlotDialog");
     showToast("Slot jadwal disimpan");
@@ -178,8 +178,7 @@ export async function clearPlanSlot() {
   if (!editingSlot) return;
   try {
     const res = await api.deletePlanSlot(editingSlot.day, editingSlot.waktu);
-    getState().plan.days = res.data;
-    if (res.summary) getState().plan.summary = res.summary;
+    applyPlanPayload(res);
     notify("plan");
     closeDialog("planSlotDialog");
     showToast("Slot jadwal dikosongkan");
@@ -209,8 +208,8 @@ export async function openCheckoutLinksDialog() {
         ${links
           .map(
             (l) => `
-          <div class="plan-slot-row" style="flex-wrap:wrap;">
-            <div class="plan-slot-info">
+          <div class="list-item-row" style="flex-wrap:wrap;">
+            <div class="list-item-info">
               <strong>${esc(l.vendor_name)}</strong>
               <span>Area ${esc(l.area_name)}</span>
             </div>

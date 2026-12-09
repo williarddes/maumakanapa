@@ -22,12 +22,14 @@ export function renderCartPanel() {
 
   const cartTabCount = document.getElementById("cartTabCount");
   const favoritTabCount = document.getElementById("favoritTabCount");
+  const navCartCount = document.getElementById("navCartCount");
   const bnavCartCount = document.getElementById("bnavCartCount");
   const totalEl = document.getElementById("cartTotalDisplay");
   const kcalEl = document.getElementById("cartKcalDisplay");
 
   if (cartTabCount) cartTabCount.textContent = String(cart.total_qty);
   if (favoritTabCount) favoritTabCount.textContent = String(wishlist.items.length);
+  if (navCartCount) navCartCount.textContent = String(cart.total_qty);
   if (bnavCartCount) bnavCartCount.textContent = String(cart.total_qty);
   if (totalEl) totalEl.textContent = formatRupiah(cart.total);
   if (kcalEl) kcalEl.textContent = `${cart.total_kcal} kkal`;

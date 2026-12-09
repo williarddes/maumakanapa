@@ -1,3 +1,39 @@
+const WEEKDAY_TO_INDEX = {
+  Mon: 0,
+  Tue: 1,
+  Wed: 2,
+  Thu: 3,
+  Fri: 4,
+  Sat: 5,
+  Sun: 6,
+};
+
+export function getJakartaNowParts(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    weekday: "short",
+  }).formatToParts(date);
+
+  const map = {};
+  parts.forEach((p) => {
+    map[p.type] = p.value;
+  });
+  const hour = map.hour === "24" ? "00" : map.hour;
+  return {
+    year: Number(map.year),
+    month: Number(map.month),
+    day: Number(map.day),
+    hhmm: `${hour}:${map.minute}`,
+    dayIndex: WEEKDAY_TO_INDEX[map.weekday] ?? 0,
+  };
+}
+
 const DEFAULT_FILTERS = {
   q: "",
   area: "",
@@ -20,9 +56,16 @@ const appState = {
   budget: { daily_budget: 50000, spent: 0, remaining: 50000, percent: 0, status: "aman" },
   cart: { items: [], total: 0, total_kcal: 0, total_qty: 0 },
   wishlist: { items: [], ids: [] },
-  plan: { days: [], summary: null, selectedDay: 0 },
+  plan: {
+    status: "loading",
+    days: [],
+    summary: null,
+    guidance: [],
+    meal_windows: null,
+    selectedDay: getJakartaNowParts().dayIndex,
+  },
   randomizer: { mode: "acak", result: null },
-  ui: { panel: "beranda", cartTab: "cart" },
+  ui: { panel: "jadwal", cartTab: "cart" },
 };
 
 const listeners = new Set();

@@ -55,12 +55,18 @@ def create_app(test_config: dict | None = None) -> Flask:
 
     db_path = resolve_db_path()
 
+    env_secure = os.environ.get("SESSION_COOKIE_SECURE")
+    if env_secure is not None and env_secure.strip() != "":
+        cookie_secure = env_secure.strip().lower() not in ("0", "false", "no")
+    else:
+        cookie_secure = not is_testing and not is_debug
+
     app.config.from_mapping(
         SECRET_KEY=secret_key,
         DATABASE_PATH=str(db_path),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
-        SESSION_COOKIE_SECURE=(not is_testing and not is_debug),
+        SESSION_COOKIE_SECURE=cookie_secure,
         JSON_SORT_KEYS=False,
     )
 

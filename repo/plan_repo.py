@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 
+from core.budget import status_budget
 from core.models import DayPlanResult, MenuItem
 from repo.menu_repo import BASE_MENU_SELECT, _row_to_menu_item
 
@@ -72,6 +73,14 @@ def serialize_weekly_plan(
             else (total_price_max if over_daily else None)
         )
 
+        if daily_budget is not None and bool(slots):
+            day_stat = status_budget(daily_budget, total_price_max)
+            day_percent: int | None = day_stat["percent"]
+            day_status: str | None = day_stat["status"]
+        else:
+            day_percent = None
+            day_status = None
+
         entry = {
             "day_of_week": day_idx,
             "day_name": day_name,
@@ -80,6 +89,8 @@ def serialize_weekly_plan(
             "total_kcal": total_kcal,
             "budget_kurang": is_kurang,
             "cheapest_total": cheapest_total,
+            "percent": day_percent,
+            "status": day_status,
         }
         days.append(entry)
     return days
