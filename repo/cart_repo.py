@@ -230,7 +230,7 @@ def count_today_price_reports(conn: sqlite3.Connection, visitor_id: str) -> int:
     row = conn.execute(
         """
         SELECT COUNT(*) FROM price_report
-        WHERE visitor_id = ? AND date(created_at) = date('now')
+        WHERE visitor_id = ? AND date(datetime(created_at, '+7 hours')) = date(datetime('now', '+7 hours'))
         """,
         (visitor_id,),
     ).fetchone()
