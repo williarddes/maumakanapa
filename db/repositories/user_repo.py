@@ -6,6 +6,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from core.validation import (
+    proses_foto_profil,
     validasi_biaya,
     validasi_display_name,
     validasi_username,
@@ -24,6 +25,7 @@ def _user_to_dict(user: User) -> dict:
         "weekly_budget": user.weekly_budget,
         "daily_budget": user.daily_budget,
         "target_kcal": user.target_kcal,
+        "avatar_bytes": user.avatar_bytes,
         "created_at": user.created_at.isoformat() if user.created_at else None,
     }
 
@@ -133,6 +135,27 @@ def reset_user_data(session: Session, user_id: int) -> dict:
     user.daily_budget = 50000
     user.weekly_budget = None
     user.target_kcal = 2000
+    user.avatar_bytes = None
+    session.commit()
+    session.refresh(user)
+    return _user_to_dict(user)
+
+
+def update_user_avatar(
+    session: Session,
+    user_id: int,
+    avatar_bytes: bytes | None,
+) -> dict:
+    """Simpan atau hapus foto profil user (per user_id) setelah validasi dan resize."""
+    user = session.get(User, user_id)
+    if user is None:
+        raise ValueError("Pengguna tidak ditemukan")
+
+    if avatar_bytes is None:
+        user.avatar_bytes = None
+    else:
+        user.avatar_bytes = proses_foto_profil(avatar_bytes)
+
     session.commit()
     session.refresh(user)
     return _user_to_dict(user)

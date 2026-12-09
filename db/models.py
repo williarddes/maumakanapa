@@ -11,6 +11,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    LargeBinary,
     String,
     Time,
     UniqueConstraint,
@@ -37,6 +38,7 @@ class User(Base):
     weekly_budget: Mapped[int | None] = mapped_column(Integer, nullable=True)
     daily_budget: Mapped[int] = mapped_column(Integer, nullable=False, default=50000)
     target_kcal: Mapped[int] = mapped_column(Integer, nullable=False, default=2000)
+    avatar_bytes: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=_utc_now)
 
     meal_plans: Mapped[list["MealPlan"]] = relationship(

@@ -28,7 +28,7 @@ def test_auth_gate_daftar_keluar_masuk_dan_isolasi_user(isolated_app_db: Path):
     assert not at.exception
     assert any("Mau Makan Apa" in t.value for t in at.title)
     footer_html = "\n".join(m.value for m in at.markdown)
-    assert "Tim Seribu Perak" in footer_html
+    assert "Tim Makan Terus" in footer_html
     assert "Williard Desnine" in footer_html
     assert "Nichlous Osler" in footer_html
     assert "Razan Adli Amirta" in footer_html
@@ -44,12 +44,17 @@ def test_auth_gate_daftar_keluar_masuk_dan_isolasi_user(isolated_app_db: Path):
 
     assert not at.exception
     assert not at.error
-    assert any("Halo, Williard" in m.value for m in at.sidebar.markdown)
+    sidebar_html = "\n".join(m.value for m in at.sidebar.markdown)
+    assert "williard_ui" in sidebar_html
+    assert "Budget harian" in sidebar_html
 
     # Generate jadwal otomatis di halaman Jadwal Mingguan
     gen_btn = next(b for b in at.button if "Isi Otomatis" in b.label)
     gen_btn.click().run()
     assert not at.exception
+    main_html = "\n".join(m.value for m in at.markdown)
+    assert "mma-board-grid" in main_html
+    assert "mma-summary-card" in main_html
 
     # Keluar dari akun
     keluar_btn = next(b for b in at.sidebar.button if b.label == "Keluar")
@@ -65,7 +70,8 @@ def test_auth_gate_daftar_keluar_masuk_dan_isolasi_user(isolated_app_db: Path):
 
     assert not at.exception
     assert not at.error
-    assert any("Halo, Williard" in m.value for m in at.sidebar.markdown)
+    sidebar_html_after = "\n".join(m.value for m in at.sidebar.markdown)
+    assert "williard_ui" in sidebar_html_after
     assert any("Mau makan apa minggu ini?" in t.value for t in at.title)
     assert any("Reset Minggu Ini" in b.label for b in at.button)
 
@@ -83,19 +89,34 @@ def test_navigasi_halaman_katalog_ringkasan_akun(isolated_app_db: Path):
     assert not at.error
 
     # Pindah ke Katalog & Pengacak
-    at.sidebar.radio[0].set_value("Katalog & Pengacak").run()
+    next(b for b in at.sidebar.button if b.label == "Katalog & Pengacak").click().run()
     assert not at.exception
     assert any("Katalog Menu UI & Kos Depok" in t.value for t in at.title)
 
     # Pindah ke Ringkasan Biaya
-    at.sidebar.radio[0].set_value("Ringkasan Biaya").run()
+    next(b for b in at.sidebar.button if b.label == "Ringkasan Biaya").click().run()
     assert not at.exception
     assert any("Ringkasan Biaya Makan" in t.value for t in at.title)
 
     # Pindah ke Akun
-    at.sidebar.radio[0].set_value("Akun").run()
+    next(b for b in at.sidebar.button if b.label == "Akun").click().run()
     assert not at.exception
     assert any("Akun dan Preferensi" in t.value for t in at.title)
+    assert any(b.label == "Simpan foto" for b in at.button)
+    assert any(b.label == "Hapus foto" for b in at.button)
+
+
+def test_render_avatar_html_inisial_dan_base64():
+    from views.components import render_avatar_html
+
+    init_html = render_avatar_html("rajan123", None, size_px=40)
+    assert "#C2410C" in init_html
+    assert ">R<" in init_html
+
+    sample_bytes = b"sample-png-bytes"
+    img_html = render_avatar_html("rajan123", sample_bytes, size_px=40)
+    assert "data:image/png;base64," in img_html
+    assert "object-fit:cover" in img_html
 
 
 def test_branding_logo_svg_dan_zero_brand_lama():

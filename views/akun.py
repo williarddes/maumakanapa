@@ -7,7 +7,9 @@ import streamlit as st
 from core.budget import hitung_total_keranjang, status_budget
 from core.guidance import format_rupiah
 from core.schedule_dates import senin_minggu_ini
+from core.validation import proses_foto_profil
 from db.repositories import cart_repo, plan_repo, user_repo
+from views.components import render_avatar_html
 
 
 def render_auth_gate(session_factory) -> None:
@@ -77,9 +79,53 @@ def _confirm_reset_account(session_factory, user_id: int) -> None:
 
 
 def render_akun_page(session_factory, user: dict) -> None:
-    """Halaman profil, preferensi budget/kalori, riwayat tautan pesan, dan impor jadwal."""
+    """Halaman profil, foto profil, preferensi budget/kalori, riwayat tautan pesan, dan impor jadwal."""
     st.title("Akun dan Preferensi")
     st.caption(f"Masuk sebagai **{user['display_name']}** (`@{user['username']}`)")
+
+    st.subheader("Foto profil")
+    col_av_prev, col_av_form = st.columns([0.9, 2.1])
+    with col_av_prev:
+        avatar_html = render_avatar_html(user["username"], user.get("avatar_bytes"), size_px=72)
+        status_av = "Foto tersimpan permanen di akun Anda." if user.get("avatar_bytes") else "Menggunakan inisial username."
+        st.markdown(
+            f'<div style="display:flex;align-items:center;gap:14px;">{avatar_html}'
+            f'<div style="font-size:13px;color:#4B5563;">{status_av}</div></div>',
+            unsafe_allow_html=True,
+        )
+    with col_av_form:
+        uploaded = st.file_uploader(
+            "Pilih foto",
+            type=["png", "jpg", "jpeg", "webp"],
+            key=f"avatar_uploader_{user['id']}",
+            help="Maksimal 2 MB. Foto akan di-crop persegi dari tengah ke ukuran 256x256.",
+        )
+        col_btn_save, col_btn_del = st.columns(2)
+        with col_btn_save:
+            if st.button("Simpan foto", type="primary", use_container_width=True):
+                if uploaded is None:
+                    st.error("Pilih file foto terlebih dahulu sebelum menyimpan.")
+                else:
+                    try:
+                        processed = proses_foto_profil(uploaded.getvalue())
+                        with session_factory() as session:
+                            user_repo.update_user_avatar(session, user["id"], processed)
+                        st.toast("Foto profil berhasil disimpan")
+                        st.rerun()
+                    except ValueError as exc:
+                        st.error(str(exc))
+        with col_btn_del:
+            if st.button(
+                "Hapus foto",
+                use_container_width=True,
+                disabled=user.get("avatar_bytes") is None,
+            ):
+                with session_factory() as session:
+                    user_repo.update_user_avatar(session, user["id"], None)
+                st.toast("Foto profil dihapus")
+                st.rerun()
+
+    st.divider()
 
     col_prefs, col_stats = st.columns([1.2, 1])
 

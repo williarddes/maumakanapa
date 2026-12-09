@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import sqlite3
 
-from sqlalchemy import Engine, create_engine, event, select
+from sqlalchemy import Engine, create_engine, event, inspect, select, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from db.models import Area, Base, CatalogMenuItem, Vendor
@@ -125,8 +125,13 @@ def seed_catalog_if_empty(session: Session) -> None:
 
 
 def init_db(engine: Engine, *, seed_catalog: bool = True) -> None:
-    """Buat seluruh tabel jika belum ada lalu isi seed katalog awal bila masih kosong."""
+    """Buat seluruh tabel jika belum ada, pastikan kolom migrasi ringan ada, lalu isi seed awal."""
     Base.metadata.create_all(engine)
+    cols = {col["name"] for col in inspect(engine).get_columns("users")}
+    if "avatar_bytes" not in cols:
+        col_type = "BLOB" if engine.dialect.name == "sqlite" else "BYTEA"
+        with engine.begin() as conn:
+            conn.execute(text(f"ALTER TABLE users ADD COLUMN avatar_bytes {col_type}"))
     if seed_catalog:
         with Session(engine) as session:
             seed_catalog_if_empty(session)

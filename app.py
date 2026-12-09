@@ -6,11 +6,10 @@ from pathlib import Path
 import streamlit as st
 
 from core.budget import hitung_total_keranjang
-from core.guidance import format_rupiah
 from db.engine import create_db_engine, get_session_factory, init_db
 from db.repositories import cart_repo, user_repo
 from views.akun import render_akun_page, render_auth_gate
-from views.components import inject_custom_css, render_footer
+from views.components import inject_custom_css, render_footer, render_sidebar
 from views.jadwal import render_jadwal_page
 from views.katalog import render_katalog_page
 from views.ringkasan import render_ringkasan_page
@@ -51,25 +50,16 @@ def main() -> None:
         render_footer()
         return
 
-    with st.sidebar:
-        st.markdown(f"### Halo, {user['display_name']}")
-        st.caption(f"Budget harian: **{format_rupiah(user['daily_budget'])}**")
-        with session_factory() as session:
-            cart_entries = cart_repo.get_cart_entries(session, user["id"])
-        spent, _, qty = hitung_total_keranjang(cart_entries)
-        st.caption(f"Keranjang: **{qty} item** ({format_rupiah(spent)})")
-        st.divider()
+    with session_factory() as session:
+        cart_entries = cart_repo.get_cart_entries(session, user["id"])
+    spent, _, qty = hitung_total_keranjang(cart_entries)
 
-        halaman = st.radio(
-            "Navigasi",
-            options=["Jadwal Mingguan", "Katalog & Pengacak", "Ringkasan Biaya", "Akun"],
-            index=0,
-        )
-        st.divider()
-        if st.button("Keluar", use_container_width=True):
-            st.session_state.pop("user_id", None)
-            st.toast("Anda telah keluar dari akun")
-            st.rerun()
+    halaman = render_sidebar(
+        user,
+        cart_qty=qty,
+        cart_spent=spent,
+        avatar_bytes=user.get("avatar_bytes"),
+    )
 
     if halaman == "Jadwal Mingguan":
         render_jadwal_page(session_factory, user)

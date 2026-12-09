@@ -1,8 +1,10 @@
 """Pengujian Tahap 2: SQLAlchemy DB, hash password, multi-minggu, validasi server, dan isolasi user."""
 
 from datetime import date, time
+from io import BytesIO
 from pathlib import Path
 import json
+from PIL import Image
 import pytest
 from sqlalchemy import select
 
@@ -163,3 +165,31 @@ def test_katalog_seed_dan_impor_json_lama(db_session_factory):
         days = plan_repo.get_weekly_plan_data(session, u["id"], w, daily_budget=50000)
         assert days[0]["slots"]["sarapan"]["name"] == "Nasi Uduk Lama"
         assert days[0]["slots"]["siang"]["name"] == "Mie Ayam Lama"
+
+
+def test_foto_profil_tersimpan_permanen_dan_terisolasi_per_user(db_session_factory):
+    factory, db_file = db_session_factory
+    buf = BytesIO()
+    Image.new("RGB", (300, 180), color=(194, 65, 12)).save(buf, format="PNG")
+    raw_png = buf.getvalue()
+
+    with factory() as session:
+        u1 = user_repo.register_user(session, username="rajan_avatar", password="password123")
+        u2 = user_repo.register_user(session, username="teman_lain", password="password123")
+        assert u1["avatar_bytes"] is None
+
+        updated = user_repo.update_user_avatar(session, u1["id"], raw_png)
+        assert updated["avatar_bytes"] is not None
+        assert user_repo.get_user_by_id(session, u2["id"])["avatar_bytes"] is None
+
+    engine2 = create_db_engine(f"sqlite:///{db_file.as_posix()}")
+    init_db(engine2, seed_catalog=False)
+    factory2 = get_session_factory(engine2)
+    try:
+        with factory2() as session2:
+            persisted = user_repo.get_user_by_id(session2, u1["id"])
+            assert persisted["avatar_bytes"] is not None
+            cleared = user_repo.update_user_avatar(session2, u1["id"], None)
+            assert cleared["avatar_bytes"] is None
+    finally:
+        engine2.dispose()
