@@ -58,6 +58,6 @@ Repositori saat ini **sudah berupa aplikasi web Python (Flask + SQLite + Jinja +
 Sementara itu, instruksi migrasi pada permintaan terbaru meminta:
 1. Mengubah entry point menjadi **Streamlit (`streamlit run app.py`)** (menghapus/mengganti server Flask lama).
 2. Menambahkan **autentikasi user (`users`, Daftar/Masuk/Keluar)** serta skema `meal_plans` (per `week_start`) dan `meal_slots` (input bebas `menu_name`, `est_cost`, `meal_time` dengan validasi jam makan & jarak 3 jam).
-3. Menambahkan branding **Tim Seribu Perak** dan footer dua kolom di setiap halaman Streamlit.
+3. Menambahkan branding **Tim Makan Terus** dan footer dua kolom di setiap halaman Streamlit.
 
 Karena perubahan ini berisiko **menghapus atau menggantikan seluruh antarmuka Flask (`app/templates`, `app/static/js`, `app/routes_api.py`) serta mengubah skema database**, keputusan cakupan fitur perlu dikonfirmasi terlebih dahulu sebelum kode diubah (sesuai instruksi Tahap 0).

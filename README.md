@@ -1,6 +1,6 @@
 # Mau Makan Apa
 
-Aplikasi perencana jadwal makan mingguan, panduan pola makan mahasiswa, dan pencari menu sesuai uang saku di sekitar kampus UI Depok. Proyek DDP1 Gasal 2026/2027, Fasilkom Universitas Indonesia (**Tim Seribu Perak**).
+Aplikasi perencana jadwal makan mingguan, panduan pola makan mahasiswa, dan pencari menu sesuai uang saku di sekitar kampus UI Depok. Proyek DDP1 Gasal 2026/2027, Fasilkom Universitas Indonesia (**Tim Makan Terus**).
 
 Aplikasi dibangun dengan **Streamlit**, **SQLAlchemy**, dan **SQLite** (siap beralih ke **PostgreSQL** lewat `DATABASE_URL`).
 
@@ -57,7 +57,7 @@ maumakanapa/
 │       └── user_repo.py
 ├── views/                      # Antarmuka halaman Streamlit
 │   ├── akun.py                 # Halaman Daftar/Masuk, preferensi akun, impor JSON
-│   ├── components.py           # CSS ringan, format WhatsApp, footer Tim Seribu Perak
+│   ├── components.py           # CSS ringan, format WhatsApp, footer Tim Makan Terus
 │   ├── jadwal.py               # Jadwal mingguan, jam makan, Hari Ini, Panduan
 │   ├── katalog.py              # Katalog 44 menu, pengacak, keranjang, favorit, lapor harga
 │   └── ringkasan.py            # Ringkasan biaya harian/mingguan & histori minggu
