@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/*, fix/*]
   pull_request:
     branches: [main]
 
@@ -11,21 +11,17 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repositori
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Siapkan Python 3.12
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-          cache: "pip"
+          python-version: "3.11"
 
-      - name: Pasang dependensi
+      - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt
+          pip install -r requirements.txt -r requirements-dev.txt
 
-      - name: Inisialisasi DB dan jalankan pytest
+      - name: Jalankan pytest
         run: |
-          python scripts/init_db.py
-          pytest -v --cov=core --cov=repo --cov=app
+          python -m pytest -v --cov=core --cov=db

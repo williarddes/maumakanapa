@@ -1,0 +1,114 @@
+"""Pengujian integrasi Streamlit AppTest: autentikasi, alur jadwal, isolasi user, dan branding."""
+
+from __future__ import annotations
+
+from pathlib import Path
+import re
+import pytest
+from streamlit.testing.v1 import AppTest
+
+import app as streamlit_app_module
+
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+
+
+@pytest.fixture()
+def isolated_app_db(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    db_path = tmp_path / "streamlit_app_test.db"
+    monkeypatch.setenv("DATABASE_URL", f"sqlite:///{db_path.as_posix()}")
+    streamlit_app_module.get_db_resources.clear()
+    return db_path
+
+
+def test_auth_gate_daftar_keluar_masuk_dan_isolasi_user(isolated_app_db: Path):
+    at = AppTest.from_file(str(ROOT_DIR / "app.py"), default_timeout=20)
+    at.run()
+
+    assert not at.exception
+    assert any("Mau Makan Apa" in t.value for t in at.title)
+    footer_html = "\n".join(m.value for m in at.markdown)
+    assert "Tim Seribu Perak" in footer_html
+    assert "Williard Desnine" in footer_html
+    assert "Nichlous Osler" in footer_html
+    assert "Razan Adli Amirta" in footer_html
+
+    # Tab Daftar Akun Baru -> isi form daftar lalu submit
+    assert len(at.text_input) >= 6
+    at.text_input[2].set_value("williard_ui")
+    at.text_input[3].set_value("Williard")
+    at.text_input[4].set_value("rahasia123")
+    at.text_input[5].set_value("rahasia123")
+    daftar_btn = next(b for b in at.button if b.label == "Daftar Sekarang")
+    daftar_btn.click().run()
+
+    assert not at.exception
+    assert not at.error
+    assert any("Halo, Williard" in m.value for m in at.sidebar.markdown)
+
+    # Generate jadwal otomatis di halaman Jadwal Mingguan
+    gen_btn = next(b for b in at.button if "Isi Otomatis" in b.label)
+    gen_btn.click().run()
+    assert not at.exception
+
+    # Keluar dari akun
+    keluar_btn = next(b for b in at.sidebar.button if b.label == "Keluar")
+    keluar_btn.click().run()
+    assert not at.exception
+    assert any("Masuk" in t.label for t in at.tabs)
+
+    # Masuk kembali dengan akun yang sama -> data tetap ada
+    at.text_input[0].set_value("williard_ui")
+    at.text_input[1].set_value("rahasia123")
+    masuk_btn = next(b for b in at.button if b.label == "Masuk")
+    masuk_btn.click().run()
+
+    assert not at.exception
+    assert not at.error
+    assert any("Halo, Williard" in m.value for m in at.sidebar.markdown)
+    assert any("Mau makan apa minggu ini?" in t.value for t in at.title)
+    assert any("Reset Minggu Ini" in b.label for b in at.button)
+
+
+def test_navigasi_halaman_katalog_ringkasan_akun(isolated_app_db: Path):
+    at = AppTest.from_file(str(ROOT_DIR / "app.py"), default_timeout=20)
+    at.run()
+
+    at.text_input[2].set_value("razan_fasilkom")
+    at.text_input[3].set_value("Razan Adli")
+    at.text_input[4].set_value("sandikuat99")
+    at.text_input[5].set_value("sandikuat99")
+    next(b for b in at.button if b.label == "Daftar Sekarang").click().run()
+    assert not at.exception
+    assert not at.error
+
+    # Pindah ke Katalog & Pengacak
+    at.sidebar.radio[0].set_value("Katalog & Pengacak").run()
+    assert not at.exception
+    assert any("Katalog Menu UI & Kos Depok" in t.value for t in at.title)
+
+    # Pindah ke Ringkasan Biaya
+    at.sidebar.radio[0].set_value("Ringkasan Biaya").run()
+    assert not at.exception
+    assert any("Ringkasan Biaya Makan" in t.value for t in at.title)
+
+    # Pindah ke Akun
+    at.sidebar.radio[0].set_value("Akun").run()
+    assert not at.exception
+    assert any("Akun dan Preferensi" in t.value for t in at.title)
+
+
+def test_branding_logo_svg_dan_zero_brand_lama():
+    logo_path = ROOT_DIR / "assets" / "logo.svg"
+    assert logo_path.exists()
+    svg = logo_path.read_text(encoding="utf-8")
+    assert "<svg" in svg and "#FACC15" in svg
+
+    legacy_brand = "ma" + "ksi"
+    pattern = re.compile(rf"\b{legacy_brand}\b", re.IGNORECASE)
+    for folder in ("core", "db", "views", "scripts"):
+        for py_file in (ROOT_DIR / folder).rglob("*.py"):
+            content = py_file.read_text(encoding="utf-8")
+            assert not pattern.search(content), f"Ditemukan istilah merek lama di {py_file}"
+
+    assert not pattern.search((ROOT_DIR / "app.py").read_text(encoding="utf-8"))

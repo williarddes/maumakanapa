@@ -58,6 +58,17 @@ def buat_jadwal_mingguan(
             kandidat_hari[w] = alternatif if alternatif else pool
 
         picked = acak_menu(kandidat_hari, sisa_budget, rng=rng)
+        if picked is not None and "siang" in picked and "malam" in picked and picked["siang"].id == picked["malam"].id:
+            alt_malam = [item for item in kandidat_hari.get("malam", []) if item.id != picked["siang"].id]
+            if alt_malam:
+                kandidat_alt = {
+                    **{w: [picked[w]] for w in slot_kosong if w != "malam"},
+                    "malam": alt_malam,
+                }
+                alt_picked = acak_menu(kandidat_alt, sisa_budget, rng=rng)
+                if alt_picked is not None:
+                    picked = alt_picked
+
         kandidat_penuh = {w: list(kandidat_per_waktu.get(w, [])) for w in slot_kosong}
         if picked is None:
             # Coba ulang tanpa filter anti-pengulangan bila alternatif kemarin melebihi budget

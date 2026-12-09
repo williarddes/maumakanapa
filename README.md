@@ -1,135 +1,129 @@
-# Mau Makan Apa? — Edisi Anak Kos dan Mahasiswa UI
+# Mau Makan Apa
 
-Mahasiswa UI dan anak kos di sekitar Depok (Kutek, Kukusan, Barel, Margonda, Beji) sering kesulitan memutuskan menu makan harian karena informasi harga, lokasi kantin, dan perkiraan kalori tersebar di banyak tempat. Aplikasi web berbasis Python ini menyatukan pencarian menu, pemantau budget harian, pengacak menu otomatis sesuai sisa uang, dan jadwal makan mingguan dalam satu antarmuka responsif tanpa login.
+Aplikasi perencana jadwal makan mingguan, panduan pola makan mahasiswa, dan pencari menu sesuai uang saku di sekitar kampus UI Depok. Proyek DDP1 Gasal 2026/2027, Fasilkom Universitas Indonesia (**Tim Seribu Perak**).
 
-## Daftar Fitur
+Aplikasi dibangun dengan **Streamlit**, **SQLAlchemy**, dan **SQLite** (siap beralih ke **PostgreSQL** lewat `DATABASE_URL`).
 
-### Prioritas Wajib (P0)
-- **Sorotan utama jadwal makan mingguan (`#jadwal`, `#scheduleBoard`):** Papan jadwal Senin–Minggu menjadi fokus utama beranda (kolom hari ini tersorot, status budget harian `aman` / `hati-hati` / `over`, serta ringkasan 7 hari dan rata-rata biaya/kalori per hari), dilengkapi tampilan tab per hari dan *Seminggu sekilas* di layar HP (`< 700 px`).
-- **Kartu Hari ini (`#todayCard`) dan Panduan pola makan (`#guidanceCard`):** Menampilkan status waktu makan real-time zona WIB (`Sudah lewat` / `Sekarang` / `Nanti`) berdasarkan `MEAL_WINDOWS` serta hingga 3 panduan pola makan yang dihitung otomatis di `core/guidance.py` dari slot jadwal berkalori (*perkiraan kalori bukan saran gizi medis*).
-- **Pencarian real-time dan filter gabungan:** Pencarian instan dengan penundaan 300 ms, chip cepat (**Buka sekarang**, **Vegetarian**, **Pedas**, **Hemat**, **Kampus UI**), serta panel **Filter** lanjutan untuk area fakultas UI/Depok, waktu makan, jenis hidangan, dan batas harga atau kalori di bagian `#katalog`.
-- **Pengacak menu sesuai sisa budget (`acak_menu`):** Memilih kombinasi sarapan, siang, dan malam secara acak yang dijamin tidak melampaui sisa budget harian.
-- **Katalog dalam dan luar kampus UI:** Menampilkan 44 menu ilustratif pada 15 warung/kantin di 11 area dengan range harga, label **usia cek harga** (`price_updated_at`), dan perkiraan kalori (`kkal`).
-- **Budget harian, keranjang, dan favorit dalam drawer kanan:** Tersimpan di SQLite per pengunjung anonim melalui cookie sesi bertanda tangan (`HttpOnly`, `SameSite=Lax`), memakai satu istilah konsisten **Favorit**, dan dapat dibuka dari mana saja lewat tombol **Keranjang** maupun **Ubah budget**.
-- **Navigasi responsif dan PWA dasar:** Mendukung tampilan laptop (`>= 1100 px`), tablet (`700–1099 px`), dan HP (`< 700 px`) dengan *bottom navigation bar* 4 menu (`Jadwal`, `Menu`, `Keranjang`, `Akun`), logo SVG burung hantu orisinal, aset maskot WebP ringan di empty state jadwal, metadata Open Graph, serta `manifest.json`.
+## Fitur Utama
 
-### Prioritas Lanjutan (P1)
-- **Mode paling mengenyangkan (`kombinasi_kenyang`):** Algoritma *dynamic programming* knapsack berkelompok untuk memaksimalkan total perkiraan kalori dalam batas sisa budget dan target kalori.
-- **Jadwal mingguan otomatis dan bagikan WhatsApp:** Mengisi slot Senin–Minggu otomatis lewat satu tombol cerdas (dengan konfirmasi saat jadwal sudah terisi), tombol **Salin ke WhatsApp**, serta endpoint `/api/plan*` yang menyertakan `summary`, `guidance`, dan `meal_windows`.
-- **Laporan perubahan harga (`POST /api/price-reports`):** Tombol **"Harga sudah berubah?"** pada detail menu untuk mencatat laporan harga pengguna ke tabel `price_report` (dibatasi maksimal 10 laporan per pengunjung per hari dengan status `429`, dan dapat diekspor ke CSV lewat `python scripts/export_price_reports.py`).
-- **Halaman detail warung dan akun (`/akun`):** Melihat daftar menu per warung, mengubah preferensi budget dan target kalori, serta mereset data sesi (dengan dialog konfirmasi).
-- **Tautan checkout GoFood dan GrabFood (`/api/checkout-links`):** Membuka pencarian warung di GoFood/GrabFood dan mencatat riwayat klik pada `checkout_log`.
+1. **Autentikasi Akun & Isolasi Data:**
+   - Daftar akun baru, Masuk, dan Keluar dengan sesi persisten.
+   - Password di-hash menggunakan `hashlib.scrypt` dengan salt acak 16-byte dan dibandingkan memakai `hmac.compare_digest`.
+   - Seluruh data jadwal, keranjang, favorit, dan riwayat terisolasi per `user_id`.
+2. **Jadwal Makan Mingguan (7 Hari × 3 Slot) Multi-Minggu:**
+   - Pemilih minggu (**Minggu Ini**, **Minggu Depan** yang dihitung tepat `hari_ini + (7 - hari_ini.weekday())` dalam zona waktu `Asia/Jakarta`, serta pemilih tanggal yang otomatis men-snap ke hari Senin).
+   - Validasi jam makan per slot (**Sarapan** `05.00-10.00`, **Makan Siang** `11.00-15.00`, **Makan Malam** `17.30-21.30`) dengan urutan `sarapan < siang < malam` dan jarak minimal 3 jam.
+   - Tombol **Isi Otomatis**, salin jadwal satu hari ke hari lain, **Salin ke WhatsApp**, serta dialog konfirmasi saat reset atau menimpa jadwal.
+   - Kartu **Hari Ini (WIB)** dan **Panduan Pola Makan** yang disusun otomatis dari slot jadwal (perkiraan kalori bukan merupakan saran gizi medis).
+3. **Katalog 44 Menu UI/Depok & Pengacak Menu:**
+   - 44 menu ilustratif dari 15 warung/kantin di 11 area sekitar UI Depok (`data/seed.sql`).
+   - Pencarian dan filter area, waktu makan, jenis, vegetarian, pedas, warung buka sekarang (WIB), serta batas harga/kalori.
+   - Pengacak menu (*Acak Aja* & kombinasi kenyang DP terhadap sisa budget), keranjang belanja, daftar favorit, tautan pencarian GoFood/GrabFood, dan lapor perubahan harga (maks. 10 laporan/hari WIB per user).
+4. **Ringkasan Biaya & Pengaturan Akun:**
+   - Rincian pengeluaran per hari, per minggu, perbandingan antar minggu tersimpan, ubah budget harian/mingguan dan preferensi diet, serta jalur **Impor Jadwal JSON** dari data aplikasi lama.
 
-## Arsitektur Sistem
+## Dependensi Baru & Stack
 
-Aplikasi menerapkan arsitektur monolit tiga lapis agar logika bisnis murni di `core/` dapat diuji terpisah tanpa server maupun database:
+- `streamlit==1.68.0` — Antarmuka web Python interaktif (`app.py`, `views/`).
+- `SQLAlchemy==2.1.10` — Lapisan ORM & query terparameter untuk SQLite dan PostgreSQL (`db/`).
+- `pytest==8.3.5` dan `pytest-cov==6.0.0` (di `requirements-dev.txt`) — Pengujian unit, DB, dan `streamlit.testing.v1.AppTest`.
 
-```text
-Browser (Jinja + Vanilla JS ES Modules)
-   │  GET / , GET /akun , fetch JSON /api/...
-   ▼
-app/ (Flask Blueprint, validasi query/JSON, cookie visitor_id anonim, galat JSON seragam)
-   ├──▶ core/ (Logika Python murni: models, budget, randomizer, planner — tanpa Flask/SQL)
-   └──▶ repo/ (Kueri SQLite terparameter dengan PRAGMA foreign_keys = ON)
-          │
-          ▼
-     data/makanapa.db (dibuat dari data/schema.sql + data/seed.sql)
-```
-
-## Struktur Proyek
+## Struktur Folder
 
 ```text
-.
-├── app/
-│   ├── __init__.py          # Application factory create_app()
-│   ├── errors.py            # Penanganan galat JSON seragam
-│   ├── routes_api.py        # Blueprint REST API /api/* dan /health
-│   ├── routes_pages.py      # Halaman GET / dan GET /akun
-│   ├── visitor.py           # Pengunjung anonim lewat cookie sesi
-│   ├── templates/           # Templat Jinja (base, index, akun, partials/schedule_hero, schedule_board, randomizer)
-│   └── static/
-│       ├── manifest.json    # Konfigurasi PWA dasar
-│       ├── css/             # tokens.css, base.css, components.css, responsive.css
-│       ├── js/              # Modul ES: main, api, state, utils, components/
-│       └── img/             # Logo SVG, ikon PWA, og-image, maskot WebP, ilustrasi menu
-├── core/                    # Logika Python murni (models, budget, randomizer, planner, hours, guidance)
-├── repo/                    # Akses SQLite terparameter (db, menu_repo, cart_repo, plan_repo)
-├── data/                    # schema.sql, seed.sql, lembar_data.csv (44 menu)
-├── scripts/                 # init_db.py, cleanup_visitors.py, dan export_price_reports.py
-├── tests/                   # Pengujian pytest (unit, repo, API, regresi Tahap 1-4)
-├── docs/                    # Kontrak API dan arsip prototipe lama
-├── .github/workflows/ci.yml # GitHub Actions CI untuk pytest
-├── .env.example
-├── LICENSE
-├── requirements.txt         # Dependensi runtime Flask
-└── requirements-dev.txt     # Dependensi pengujian (pytest, pytest-cov)
+maumakanapa/
+├── app.py                      # Entry point Streamlit (auth gate, navigasi, footer)
+├── assets/
+│   └── logo.svg                # Logo & favicon Mau Makan Apa
+├── .streamlit/
+│   └── config.toml             # Tema warna kuning/krem Mau Makan Apa
+├── core/                       # Logika bisnis murni (tanpa import streamlit/SQL)
+│   ├── budget.py               # Status budget harian & ringkasan mingguan
+│   ├── guidance.py             # Panduan pola makan otomatis & format Rupiah
+│   ├── hours.py                # Zona waktu WIB, jam buka warung, validasi jam makan
+│   ├── models.py               # Dataclass MenuItem, CartEntry, PlannedSlot
+│   ├── planner.py              # Generator jadwal mingguan bebas duplikat
+│   ├── randomizer.py           # Pengacak menu & DP kombinasi_kenyang
+│   ├── schedule_dates.py       # Perhitungan Senin minggu ini/depan & format tanggal ID
+│   └── validation.py           # Validasi server-side nama menu, biaya, catatan, username, password
+├── db/                         # Lapisan database SQLAlchemy
+│   ├── engine.py               # Engine, init_db, seed_catalog_if_empty, resolver DATABASE_URL
+│   ├── models.py               # Tabel ORM (users, meal_plans, meal_slots, area, vendor, menu_item, dll.)
+│   ├── security.py             # Hashing & verifikasi password (scrypt + compare_digest)
+│   └── repositories/           # Query terparameter per user_id
+│       ├── cart_repo.py
+│       ├── catalog_repo.py
+│       ├── plan_repo.py
+│       └── user_repo.py
+├── views/                      # Antarmuka halaman Streamlit
+│   ├── akun.py                 # Halaman Daftar/Masuk, preferensi akun, impor JSON
+│   ├── components.py           # CSS ringan, format WhatsApp, footer Tim Seribu Perak
+│   ├── jadwal.py               # Jadwal mingguan, jam makan, Hari Ini, Panduan
+│   ├── katalog.py              # Katalog 44 menu, pengacak, keranjang, favorit, lapor harga
+│   └── ringkasan.py            # Ringkasan biaya harian/mingguan & histori minggu
+├── data/
+│   ├── schema.sql              # Skema sumber seed katalog awal
+│   └── seed.sql                # 11 area, 15 warung, 44 menu awal
+├── scripts/
+│   └── export_price_reports.py # Ekspor laporan perubahan harga ke CSV
+├── tests/                      # Pengujian pytest & AppTest
+├── requirements.txt
+└── requirements-dev.txt
 ```
 
-## Cara Menjalankan dari Nol
+## Cara Install dan Menjalankan
 
-1. Pastikan **Python 3.11+** terpasang di komputer Anda.
-2. Buat virtual environment dan aktifkan:
-   ```powershell
-   python -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   ```
-   *(Linux/macOS: `source .venv/bin/activate`)*
-3. Pasang dependensi:
-   ```powershell
-   pip install -r requirements.txt
-   ```
-4. *(Opsional)* Salin `.env.example` menjadi `.env` dan isi `SECRET_KEY` dengan nilai acak. Untuk demo produksi lokal lewat HTTP biasa (tanpa HTTPS), setel `SESSION_COOKIE_SECURE=0`.
-5. Inisialisasi database SQLite:
-   ```powershell
-   python scripts/init_db.py
-   ```
-6. Jalankan server Flask:
-   ```powershell
-   flask --app app run --debug
-   ```
-7. Buka `http://127.0.0.1:5000` di browser.
+1. Buat dan aktifkan virtual environment Python (minimal Python 3.11):
 
-## Cara Menjalankan Tes
-
-Pasang dependensi pengembangan terlebih dahulu lalu jalankan seluruh pengujian unit, repositori, API, dan regresi dengan `pytest`:
-
-```powershell
-pip install -r requirements-dev.txt
-pytest -v --cov=core --cov=repo --cov=app
+```bash
+python -m venv .venv
+# Windows (PowerShell):
+.\.venv\Scripts\Activate.ps1
+# Linux/macOS:
+source .venv/bin/activate
 ```
 
-## Sumber Data dan Pengumpulan
+2. Pasang seluruh dependensi:
 
-- Data awal di [data/seed.sql](data/seed.sql) dan [data/lembar_data.csv](data/lembar_data.csv) sudah disinkronkan agar sama-sama memuat 11 area (6 area dalam kampus UI: Fasilkom, FIB, Teknik, Ekonomi, Hukum, Vokasi; 5 area luar kampus: Kutek, Kukusan, Barel, Margonda, Beji), 15 warung/kantin, dan 44 menu bertanggal pengecekan `2026-12-06`.
-- Seluruh angka harga dan perkiraan kalori pada seed awal tetap ditandai sebagai data ilustratif terstruktur (`Ilustrasi awal tim`) sampai tim melakukan survei langsung di lapangan.
+```bash
+pip install -r requirements.txt -r requirements-dev.txt
+```
 
-## Konsep Baru yang Dipelajari
+3. Jalankan aplikasi Streamlit (port default `8501`):
 
-- Pemisahan arsitektur tiga lapis (*HTTP -> Pure Python Core -> Parameterized SQLite Repo*) dengan *application factory* Flask.
-- Penanganan sesi pengunjung anonim tanpa login menggunakan cookie bertanda tangan (`HttpOnly`, `SameSite=Lax`).
-- Algoritma *dynamic programming* knapsack berkelompok (`kombinasi_kenyang`) dan pemangkasan kandidat linear (`acak_menu`).
-- Pengujian otomatis berbasis `pytest` (termasuk pengujian properti 1000 seed dan perbandingan *brute force* dengan `itertools.product`) serta CI lewat GitHub Actions.
-- Modul ES JavaScript tanpa *bundler* dengan *event delegation* dan *URL state synchronization* (`history.replaceState`).
+```bash
+streamlit run app.py
+```
 
-## Anggota Kelompok dan Kontribusi
+Database lokal `data/maumakanapa.db` dan katalog awal otomatis dibuat saat pertama kali aplikasi dijalankan. Data akun dan jadwal dari aplikasi versi lama (sebelum migrasi) tidak otomatis berpindah; pengguna dapat mengimpor file jadwal JSON lama lewat menu **Akun -> Impor Jadwal dari JSON**.
 
-- **Williard Desnine** — Lapisan `app/` (rute API, error handler, cookie pengunjung anonim), lapisan `repo/`, skema & seed database, dan kontrak API.
-- **Razan Adli Amirta** — Lapisan `core/` (`models`, `budget`, `randomizer`, `planner`), rangkaian uji `pytest` (T1–T13), GitHub Actions CI, dan dokumentasi teknis.
-- **Nichlous Osler** — Antarmuka Jinja, sistem desain CSS (`tokens`, `base`, `components`, `responsive`), modul ES frontend, aset visual, validasi pengguna, perbaikan bug, dan juga simplifikasi kode.
+## Cara Menjalankan Test
 
-## Penggunaan AI dan Sumber Aset
+```bash
+pytest -v
+```
 
-Penyusunan struktur kode, pemfaktoran ulang antarmuka menggunakan panduan desain `unslop` (oleh Damir Sokolovsky / `@heydamir`, CC BY 4.0), perbaikan bug dan validasi API, penyederhanaan antarmuka web, penambahan fitur jam buka/laporan harga/ringkasan mingguan, serta penulisan suite pengujian dibantu oleh asisten AI (Claude dan Gemini/Antigravity) sebagai alat bantu pengembangan. Seluruh anggota kelompok memeriksa, memahami, dan menguji setiap modul sebelum rilis. Untuk aset visual:
-- Logo SVG burung hantu + mangkuk/sendok orisinal di `app/static/img/logo.svg`, `favicon.svg`, ikon PNG, dan `og-image.png` dibuat berbantuan AI menggunakan palet tokens aplikasi (`#C2410C` dan `#FACC15`) tanpa meniru logo resmi UI (makara) maupun merek lain.
-- Maskot burung hantu berjaket almamater kuning dihasilkan lewat generator gambar AI dan dikompres ke format WebP (`app/static/img/owl-mascot.webp` dan `owl-mascot@2x.webp`).
-- Ilustrasi menu di `app/static/img/foods/*.svg` dibuat dalam bentuk vektor SVG lokal tanpa mengambil foto berhak cipta dari pihak ketiga.
+Untuk memeriksa coverage modul inti dan database:
 
-## Tautan Video Demonstrasi
+```bash
+pytest -v --cov=core --cov=db
+```
 
-- Video YouTube: *(akan ditambahkan setelah perekaman dan unggahan selesai)*
+Untuk mengekspor laporan harga pengguna ke CSV:
 
-## Batasan Aplikasi
+```bash
+python scripts/export_price_reports.py --output data/price_reports.csv
+```
 
-- Angka kalori bersifat **perkiraan umum** dan bukan saran gizi atau medis.
-- Tidak ada integrasi pemesanan atau pembayaran langsung dari dalam aplikasi; fitur checkout hanya membuka tautan pencarian eksternal ke GoFood atau GrabFood.
-- Tidak ada peta interaktif, pelacakan GPS, ataupun sistem login pengguna.
+## Catatan Deployment & Beralih ke PostgreSQL
+
+Secara bawaan aplikasi memakai SQLite (`data/maumakanapa.db`). Untuk produksi (misalnya Streamlit Community Cloud atau server VPS) dengan **PostgreSQL**:
+
+1. Pasang driver PostgreSQL yang sesuai di `requirements.txt` (misalnya `psycopg2-binary` atau `psycopg[binary]`).
+2. Atur environment variable `DATABASE_URL` atau tambahkan di `.streamlit/secrets.toml` (jangan di-commit ke Git):
+
+```toml
+DATABASE_URL = "postgresql+psycopg2://USER:PASSWORD@HOST:5432/NAMA_DB"
+```
+
+Saat dijalankan, `db/engine.py` otomatis mendeteksi `DATABASE_URL`, membuat seluruh tabel skema, dan mengisi 44 data katalog awal bila tabel masih kosong.
