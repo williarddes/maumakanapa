@@ -45,7 +45,7 @@ def test_auth_gate_daftar_keluar_masuk_dan_isolasi_user(isolated_app_db: Path):
     assert not at.exception
     assert not at.error
     sidebar_html = "\n".join(m.value for m in at.sidebar.markdown)
-    assert "Williard" in sidebar_html
+    assert "williard_ui" in sidebar_html
     assert "Budget harian" in sidebar_html
 
     # Generate jadwal otomatis di halaman Jadwal Mingguan
@@ -71,7 +71,7 @@ def test_auth_gate_daftar_keluar_masuk_dan_isolasi_user(isolated_app_db: Path):
     assert not at.exception
     assert not at.error
     sidebar_html_after = "\n".join(m.value for m in at.sidebar.markdown)
-    assert "Williard" in sidebar_html_after
+    assert "williard_ui" in sidebar_html_after
     assert any("Mau makan apa minggu ini?" in t.value for t in at.title)
     assert any("Reset Minggu Ini" in b.label for b in at.button)
 
@@ -102,6 +102,21 @@ def test_navigasi_halaman_katalog_ringkasan_akun(isolated_app_db: Path):
     next(b for b in at.sidebar.button if b.label == "Akun").click().run()
     assert not at.exception
     assert any("Akun dan Preferensi" in t.value for t in at.title)
+    assert any(b.label == "Simpan foto" for b in at.button)
+    assert any(b.label == "Hapus foto" for b in at.button)
+
+
+def test_render_avatar_html_inisial_dan_base64():
+    from views.components import render_avatar_html
+
+    init_html = render_avatar_html("rajan123", None, size_px=40)
+    assert "#C2410C" in init_html
+    assert ">R<" in init_html
+
+    sample_bytes = b"sample-png-bytes"
+    img_html = render_avatar_html("rajan123", sample_bytes, size_px=40)
+    assert "data:image/png;base64," in img_html
+    assert "object-fit:cover" in img_html
 
 
 def test_branding_logo_svg_dan_zero_brand_lama():

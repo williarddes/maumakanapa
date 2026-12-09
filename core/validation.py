@@ -2,12 +2,15 @@
 
 from __future__ import annotations
 
+from io import BytesIO
 import re
 
 MAX_MENU_NAME_LEN = 60
 MAX_NOTE_LEN = 300
 MAX_COST = 10_000_000
 MIN_PASSWORD_LEN = 8
+MAX_AVATAR_BYTES = 2 * 1024 * 1024
+AVATAR_SIZE = 256
 
 _MENU_TEXT_RE = re.compile(r"^[A-Za-z0-9À-ÿ\s.,'\"()/+:&\-]+$")
 _DISPLAY_NAME_RE = re.compile(r"^[A-Za-z0-9À-ÿ\s.,'\"()/+:&_ \-]+$")
@@ -86,3 +89,36 @@ def validasi_password(password: object) -> str:
     if not password.strip():
         raise ValueError("Password tidak boleh hanya berisi spasi")
     return password
+
+
+def proses_foto_profil(raw_bytes: object) -> bytes:
+    """Validasi (< 2 MB, gambar valid), crop persegi dari tengah, resize 256x256, dan simpan PNG."""
+    if not isinstance(raw_bytes, (bytes, bytearray)) or not raw_bytes:
+        raise ValueError("File foto masih kosong")
+    data = bytes(raw_bytes)
+    if len(data) > MAX_AVATAR_BYTES:
+        raise ValueError("Ukuran foto maksimal 2 MB. Pilih gambar lain yang lebih kecil.")
+
+    from PIL import Image, ImageOps, UnidentifiedImageError
+
+    try:
+        with Image.open(BytesIO(data)) as opened:
+            opened.load()
+            img = ImageOps.exif_transpose(opened)
+            if img.mode not in ("RGB", "RGBA"):
+                img = img.convert("RGBA" if "A" in img.getbands() else "RGB")
+            w, h = img.size
+            if w <= 0 or h <= 0:
+                raise ValueError("Dimensi gambar tidak valid")
+            side = min(w, h)
+            left = (w - side) // 2
+            top = (h - side) // 2
+            cropped = img.crop((left, top, left + side, top + side))
+            resized = cropped.resize((AVATAR_SIZE, AVATAR_SIZE), Image.Resampling.LANCZOS)
+            out = BytesIO()
+            resized.save(out, format="PNG", optimize=True)
+            return out.getvalue()
+    except (UnidentifiedImageError, OSError, ValueError) as exc:
+        if "Ukuran foto" in str(exc) or "Dimensi" in str(exc):
+            raise
+        raise ValueError("File bukan gambar yang valid (gunakan PNG, JPG, JPEG, atau WEBP)") from exc

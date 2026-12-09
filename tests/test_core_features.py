@@ -3,10 +3,14 @@
 from __future__ import annotations
 
 from datetime import date
+from io import BytesIO
+from PIL import Image
+import pytest
 
 from core.budget import ringkasan_mingguan
 from core.guidance import buat_panduan, format_rupiah
 from core.hours import calc_price_age_days, format_price_age_label, is_vendor_open
+from core.validation import MAX_AVATAR_BYTES, proses_foto_profil
 
 
 def test_is_vendor_open_regular_dan_lewat_tengah_malam():
@@ -81,3 +85,19 @@ def test_buat_panduan_klaim_benar_netral_dan_tanpa_kcal():
     assert "Usahakan makan sebelum jam 09.00." in panduan_netral[0]["isi"]
     assert panduan_netral[1]["judul"] == "Makan siang jangan dilewatkan"
     assert panduan_netral[2]["judul"] == "Atur makan malam"
+
+
+def test_proses_foto_profil_crop_resize_dan_tolak_invalid():
+    buf = BytesIO()
+    Image.new("RGB", (400, 200), color=(250, 204, 21)).save(buf, format="JPEG")
+    processed = proses_foto_profil(buf.getvalue())
+
+    with Image.open(BytesIO(processed)) as out_img:
+        assert out_img.format == "PNG"
+        assert out_img.size == (256, 256)
+
+    with pytest.raises(ValueError, match="2 MB"):
+        proses_foto_profil(b"x" * (MAX_AVATAR_BYTES + 1))
+
+    with pytest.raises(ValueError, match="gambar"):
+        proses_foto_profil(b"bukan file gambar sama sekali")

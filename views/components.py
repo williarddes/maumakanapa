@@ -1,4 +1,4 @@
-"""Komponen antarmuka Streamlit bersama: tema, navigasi, WhatsApp, dan footer."""
+"""Komponen antarmuka Streamlit bersama: tema, navigasi sidebar, WhatsApp, dan footer."""
 
 from __future__ import annotations
 
@@ -20,6 +20,13 @@ TIM_MAKAN_TERUS: list[tuple[str, str]] = [
     ("Razan Adli Amirta", "Menambah fitur, back end, dan database"),
 ]
 
+NAV_ITEMS: tuple[tuple[str, str, str], ...] = (
+    ("nav_jadwal", "Jadwal Mingguan", ":material/calendar_month:"),
+    ("nav_katalog", "Katalog & Pengacak", ":material/restaurant:"),
+    ("nav_ringkasan", "Ringkasan Biaya", ":material/receipt_long:"),
+    ("nav_akun", "Akun", ":material/person:"),
+)
+
 STATUS_BADGE_MAP: dict[str, tuple[str, str, str]] = {
     "aman": ("Aman", "#ECFDF5", "#15803D"),
     "hati-hati": ("Hati-hati", "#FFF2E6", "#C2410C"),
@@ -35,22 +42,29 @@ def inject_custom_css() -> None:
         /* --- Sidebar Navigation (Modern Card + Pill Nav) --- */
         [data-testid="stSidebar"] {
             background-color: #FDF4E7;
-            border-right: 1px solid rgba(31, 41, 55, 0.08);
+            border-right: 1px solid #EFE2C8;
+        }
+        [data-testid="stSidebarUserContent"] {
+            padding-top: 0.75rem !important;
         }
         .mma-side-profile {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
             background: #FFFFFF;
-            border: 1px solid rgba(31, 41, 55, 0.08);
-            border-radius: 16px;
-            padding: 12px 14px;
+            border: 1px solid #EFE2C8;
+            border-radius: 14px;
+            padding: 10px 12px;
+            height: 64px;
+            box-sizing: border-box;
             box-shadow: 0 2px 8px rgba(31, 41, 55, 0.04);
             margin-bottom: 10px;
+            overflow: hidden;
         }
         .mma-side-avatar {
-            width: 38px;
-            height: 38px;
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
             border-radius: 50%;
             background: #C2410C;
             color: #FFFFFF;
@@ -60,25 +74,44 @@ def inject_custom_css() -> None:
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            overflow: hidden;
+        }
+        .mma-side-avatar-img {
+            width: 40px;
+            height: 40px;
+            min-width: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            flex-shrink: 0;
+        }
+        .mma-side-meta {
+            min-width: 0;
+            flex: 1;
         }
         .mma-side-name {
             font-size: 14px;
             font-weight: 700;
             color: #1F2937;
             line-height: 1.2;
-            word-break: break-word;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .mma-side-sub {
-            font-size: 12px;
+            font-size: 11.5px;
             color: #6B7280;
             margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .mma-side-cart {
             background: #F6EBD8;
-            border: 1px solid rgba(194, 65, 12, 0.12);
+            border: 1px solid #EFE2C8;
             border-radius: 14px;
-            padding: 12px 14px;
-            margin-bottom: 16px;
+            padding: 11px 13px;
+            margin-bottom: 14px;
         }
         .mma-side-cart-top {
             display: flex;
@@ -86,7 +119,7 @@ def inject_custom_css() -> None:
             align-items: center;
             font-size: 12.5px;
             color: #4B5563;
-            margin-bottom: 8px;
+            margin-bottom: 7px;
         }
         .mma-side-cart-top strong {
             color: #1F2937;
@@ -113,48 +146,59 @@ def inject_custom_css() -> None:
             font-size: 12px;
             font-weight: 700;
             color: #6B7280;
-            margin: 6px 4px 6px 4px;
+            margin: 4px 4px 6px 4px;
             letter-spacing: 0.02em;
         }
 
-        /* Sidebar nav buttons */
+        /* Sidebar nav buttons via key classes */
         [data-testid="stSidebar"] .st-key-nav_jadwal button,
         [data-testid="stSidebar"] .st-key-nav_katalog button,
         [data-testid="stSidebar"] .st-key-nav_ringkasan button,
-        [data-testid="stSidebar"] .st-key-nav_akun button {
+        [data-testid="stSidebar"] .st-key-nav_akun button,
+        [data-testid="stSidebar"] .st-key-nav_jadwal_active button,
+        [data-testid="stSidebar"] .st-key-nav_katalog_active button,
+        [data-testid="stSidebar"] .st-key-nav_ringkasan_active button,
+        [data-testid="stSidebar"] .st-key-nav_akun_active button {
             justify-content: flex-start !important;
             text-align: left !important;
             border-radius: 14px !important;
-            padding: 0.58rem 0.9rem !important;
+            padding: 0.55rem 0.9rem !important;
             min-height: 44px !important;
             transition: all 0.15s ease;
         }
-        [data-testid="stSidebar"] .st-key-nav_jadwal button[kind="primary"],
-        [data-testid="stSidebar"] .st-key-nav_katalog button[kind="primary"],
-        [data-testid="stSidebar"] .st-key-nav_ringkasan button[kind="primary"],
-        [data-testid="stSidebar"] .st-key-nav_akun button[kind="primary"] {
+        [data-testid="stSidebar"] .st-key-nav_jadwal_active button,
+        [data-testid="stSidebar"] .st-key-nav_katalog_active button,
+        [data-testid="stSidebar"] .st-key-nav_ringkasan_active button,
+        [data-testid="stSidebar"] .st-key-nav_akun_active button {
             background: #FFFFFF !important;
             color: #C2410C !important;
-            border: 1px solid rgba(31, 41, 55, 0.06) !important;
+            border: 1px solid #EFE2C8 !important;
             border-left: 4px solid #C2410C !important;
             box-shadow: 0 4px 12px rgba(31, 41, 55, 0.08) !important;
             font-weight: 700 !important;
         }
-        [data-testid="stSidebar"] .st-key-nav_jadwal button[kind="secondary"],
-        [data-testid="stSidebar"] .st-key-nav_katalog button[kind="secondary"],
-        [data-testid="stSidebar"] .st-key-nav_ringkasan button[kind="secondary"],
-        [data-testid="stSidebar"] .st-key-nav_akun button[kind="secondary"] {
+        [data-testid="stSidebar"] .st-key-nav_jadwal_active button *,
+        [data-testid="stSidebar"] .st-key-nav_katalog_active button *,
+        [data-testid="stSidebar"] .st-key-nav_ringkasan_active button *,
+        [data-testid="stSidebar"] .st-key-nav_akun_active button * {
+            color: #C2410C !important;
+            font-weight: 700 !important;
+        }
+        [data-testid="stSidebar"] .st-key-nav_jadwal button,
+        [data-testid="stSidebar"] .st-key-nav_katalog button,
+        [data-testid="stSidebar"] .st-key-nav_ringkasan button,
+        [data-testid="stSidebar"] .st-key-nav_akun button {
             background: transparent !important;
             color: #4B5563 !important;
             border: 1px solid transparent !important;
             box-shadow: none !important;
             font-weight: 500 !important;
         }
-        [data-testid="stSidebar"] .st-key-nav_jadwal button[kind="secondary"]:hover,
-        [data-testid="stSidebar"] .st-key-nav_katalog button[kind="secondary"]:hover,
-        [data-testid="stSidebar"] .st-key-nav_ringkasan button[kind="secondary"]:hover,
-        [data-testid="stSidebar"] .st-key-nav_akun button[kind="secondary"]:hover {
-            background: rgba(255, 255, 255, 0.7) !important;
+        [data-testid="stSidebar"] .st-key-nav_jadwal button:hover,
+        [data-testid="stSidebar"] .st-key-nav_katalog button:hover,
+        [data-testid="stSidebar"] .st-key-nav_ringkasan button:hover,
+        [data-testid="stSidebar"] .st-key-nav_akun button:hover {
+            background: rgba(255, 255, 255, 0.72) !important;
             color: #1F2937 !important;
         }
         [data-testid="stSidebar"] .st-key-btn_logout {
@@ -163,10 +207,14 @@ def inject_custom_css() -> None:
         [data-testid="stSidebar"] .st-key-btn_logout button {
             background: #FFFFFF !important;
             color: #9A3412 !important;
-            border: 1px solid rgba(194, 65, 12, 0.25) !important;
+            border: 1px solid #EFE2C8 !important;
             border-radius: 14px !important;
             min-height: 44px !important;
             font-weight: 600 !important;
+            box-shadow: 0 1px 4px rgba(31, 41, 55, 0.04) !important;
+        }
+        [data-testid="stSidebar"] .st-key-btn_logout button * {
+            color: #9A3412 !important;
         }
         [data-testid="stSidebar"] .st-key-btn_logout button:hover {
             background: #FFF2E6 !important;
@@ -522,6 +570,109 @@ def inject_custom_css() -> None:
         """,
         unsafe_allow_html=True,
     )
+
+
+def render_avatar_html(
+    username: str,
+    avatar_bytes: bytes | None = None,
+    *,
+    size_px: int = 40,
+) -> str:
+    """Bangun HTML avatar bulat (foto base64 jika tersedia, atau inisial oranye #C2410C)."""
+    if avatar_bytes:
+        b64 = base64.b64encode(avatar_bytes).decode("ascii")
+        alt = html.escape(f"Foto profil {username}")
+        return (
+            f'<img src="data:image/png;base64,{b64}" alt="{alt}" '
+            f'style="width:{size_px}px;height:{size_px}px;min-width:{size_px}px;'
+            f'border-radius:50%;object-fit:cover;display:block;flex-shrink:0;" />'
+        )
+    initial = html.escape((username or "U").strip()[:1].upper())
+    font_size = max(14, round(size_px * 0.4))
+    return (
+        f'<div style="width:{size_px}px;height:{size_px}px;min-width:{size_px}px;'
+        f"border-radius:50%;background:#C2410C;color:#FFFFFF;font-weight:800;"
+        f"font-size:{font_size}px;display:flex;align-items:center;justify-content:center;"
+        f'flex-shrink:0;">{initial}</div>'
+    )
+
+
+def render_sidebar(
+    user: dict,
+    *,
+    cart_qty: int = 0,
+    cart_spent: int = 0,
+    avatar_bytes: bytes | None = None,
+) -> str:
+    """Render navigasi sidebar (kartu profil, ringkasan keranjang, menu pill, dan keluar)."""
+    if "active_page" not in st.session_state:
+        st.session_state["active_page"] = "Jadwal Mingguan"
+
+    daily_budget = int(user["daily_budget"])
+    if daily_budget > 0:
+        pct = min(100, round(cart_spent / daily_budget * 100))
+    else:
+        pct = 0 if cart_spent == 0 else 100
+
+    username_raw = str(user.get("username") or user.get("display_name") or "User")
+    avatar_html = render_avatar_html(username_raw, avatar_bytes, size_px=40)
+    username_escaped = html.escape(username_raw)
+    budget_escaped = html.escape(format_rupiah(daily_budget))
+    spent_escaped = html.escape(format_rupiah(cart_spent))
+
+    with st.sidebar:
+        st.markdown(
+            f"""
+            <div class="mma-side-profile">
+              {avatar_html}
+              <div class="mma-side-meta">
+                <div class="mma-side-name">{username_escaped}</div>
+                <div class="mma-side-sub">Budget harian {budget_escaped}</div>
+              </div>
+            </div>
+            <div class="mma-side-cart">
+              <div class="mma-side-cart-top">
+                <span>Keranjang ({cart_qty} item)</span>
+                <strong>{spent_escaped}</strong>
+              </div>
+              <div class="mma-side-track">
+                <div class="mma-side-fill" style="width:{pct}%;"></div>
+              </div>
+              <div class="mma-side-cap">Terpakai {pct}% dari budget</div>
+            </div>
+            <div class="mma-side-label">Menu</div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+        current_page = st.session_state["active_page"]
+        for key, label, icon in NAV_ITEMS:
+            is_active = current_page == label
+            btn_key = f"{key}_active" if is_active else key
+            if st.button(
+                label,
+                key=btn_key,
+                icon=icon,
+                type="primary" if is_active else "secondary",
+                use_container_width=True,
+            ):
+                if not is_active:
+                    st.session_state["active_page"] = label
+                    st.rerun()
+
+        if st.button(
+            "Keluar",
+            key="btn_logout",
+            icon=":material/logout:",
+            type="secondary",
+            use_container_width=True,
+        ):
+            st.session_state.pop("user_id", None)
+            st.session_state.pop("active_page", None)
+            st.toast("Anda telah keluar dari akun")
+            st.rerun()
+
+    return st.session_state["active_page"]
 
 
 def render_status_pill_html(status: str | None) -> str:
