@@ -21,6 +21,9 @@ Aplikasi dibangun dengan **Streamlit**, **SQLAlchemy**, dan **SQLite** (siap ber
    - Pengacak menu (*Acak Aja* & kombinasi kenyang DP terhadap sisa budget), keranjang belanja, daftar favorit, tautan pencarian GoFood/GrabFood, dan lapor perubahan harga (maks. 10 laporan/hari WIB per user).
 4. **Ringkasan Biaya & Pengaturan Akun:**
    - Rincian pengeluaran per hari, per minggu, perbandingan antar minggu tersimpan, ubah budget harian/mingguan dan preferensi diet, serta jalur **Impor Jadwal JSON** dari data aplikasi lama.
+5. **Tampilan Terang dan Gelap:**
+   - Tema biru dengan logo burung hantu, halaman login, dan tampilan responsif.
+   - Gunakan sakelar **Mode gelap** di bagian atas halaman. Default-nya terang; pilihan tetap digunakan saat masuk/keluar akun selama sesi browser yang sama.
 
 ## Dependensi Baru & Stack
 
@@ -34,9 +37,14 @@ Aplikasi dibangun dengan **Streamlit**, **SQLAlchemy**, dan **SQLite** (siap ber
 maumakanapa/
 ├── app.py                      # Entry point Streamlit (auth gate, navigasi, footer)
 ├── assets/
-│   └── logo.svg                # Logo & favicon Mau Makan Apa
+│   ├── logo-burung-hantu.png   # Logo dan favicon transparan
+│   ├── maskot-lapar.png        # Maskot halaman login
+│   ├── maskot-sedih.png        # Maskot saat form login menampilkan kesalahan
+│   ├── app.css                 # Gaya bersama seluruh halaman
+│   ├── auth.css                # Gaya halaman masuk/daftar
+│   └── dark.css                # Warna mode gelap
 ├── .streamlit/
-│   └── config.toml             # Tema warna kuning/krem Mau Makan Apa
+│   └── config.toml             # Tema dasar terang dengan aksen biru
 ├── core/                       # Logika bisnis murni (tanpa import streamlit/SQL)
 │   ├── budget.py               # Status budget harian & ringkasan mingguan
 │   ├── guidance.py             # Panduan pola makan otomatis & format Rupiah

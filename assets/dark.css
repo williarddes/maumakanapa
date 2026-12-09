@@ -1,0 +1,126 @@
+/* Diaktifkan oleh toggle Streamlit; tema dipilih per sesi, bukan global server. */
+:root {
+    color-scheme: dark;
+    --mma-bg: #101E24;
+    --mma-surface: #192C34;
+    --mma-input: #142730;
+    --mma-primary: #63CAE9;
+    --mma-primary-dark: #A1DFF2;
+    --mma-ink: #E5F2F7;
+    --mma-muted: #A9BCC5;
+    --mma-border: #35515E;
+    --mma-soft: #203B47;
+    --mma-safe: #78DCA7;
+    --mma-warning: #FFC286;
+    --mma-danger: #FF9A9A;
+}
+[data-testid="stAppViewContainer"], [data-testid="stMain"],
+[data-testid="stBottomBlockContainer"] { background: var(--mma-bg); color: var(--mma-ink); }
+[data-testid="stWidgetLabel"], [data-testid="stWidgetLabel"] p,
+[data-testid="stMetricLabel"],
+[data-testid="stExpander"] summary,
+[role="tab"] { color: var(--mma-ink); }
+[data-testid="stTextInputRootElement"], [data-testid="stNumberInputRootElement"],
+[data-testid="stTextAreaRootElement"] { border-color: var(--mma-border); }
+[data-testid="stTextInputRootElement"] button,
+[data-testid="stNumberInputRootElement"] button,
+[data-testid="stDateInput"] button { color: var(--mma-muted); background: transparent; }
+[data-testid="stAppViewContainer"] input,
+[data-testid="stAppViewContainer"] textarea { color: var(--mma-ink); background: var(--mma-input); }
+[data-testid="stAppViewContainer"] input::placeholder,
+[data-testid="stAppViewContainer"] textarea::placeholder { color: #91A9B4 !important; }
+[data-testid="stHeader"] button { color: var(--mma-ink); }
+[data-testid="stSelectbox"] [role="group"],
+[data-testid="stMultiSelect"] [role="group"] {
+    background: var(--mma-input);
+    border-color: var(--mma-border);
+}
+[data-testid="stSelectbox"] [role="group"] button,
+[data-testid="stMultiSelect"] [role="group"] button {
+    background: transparent;
+    color: var(--mma-muted);
+}
+[data-testid="stSelectbox"] [role="combobox"],
+[data-testid="stMultiSelect"] [role="combobox"],
+[data-testid="stDateInput"] [role="group"],
+[role="listbox"], [role="option"], [role="dialog"],
+[role="menu"], [role="menuitem"], [role="menuitemradio"] {
+    color: var(--mma-ink);
+    background-color: var(--mma-surface);
+    border-color: var(--mma-border);
+}
+[role="option"][aria-selected="true"], [role="option"]:hover { background: var(--mma-soft); }
+[data-testid="stDateInput"] [role="spinbutton"] { color: var(--mma-ink); }
+/* Latar seluruh isian tanggal/jam, termasuk area ikon kalender. */
+[data-testid="stDateInputField"], [data-testid="stTimeInputField"] {
+    background: var(--mma-input);
+    border: 1px solid var(--mma-border);
+}
+[data-testid="stDateInputField"]:focus-within,
+[data-testid="stTimeInputField"]:focus-within {
+    border-color: var(--mma-primary);
+    box-shadow: 0 0 0 2px #63CAE92B;
+}
+[data-testid="stDateInput"] [role="group"],
+[data-testid="stTimeInput"] [role="group"] { background: transparent; }
+[data-testid="stDateInput"] [data-type],
+[data-testid="stTimeInput"] [data-type] { color: var(--mma-ink); }
+[data-testid="stDateInputCalendarButton"],
+[data-testid="stDateInputCalendarButton"] svg {
+    background: transparent;
+    color: var(--mma-ink);
+}
+/* Kalender React Aria berada di luar isian tanggal. */
+[role="application"]:has([role="grid"]) { color: var(--mma-ink); background: var(--mma-surface); }
+[role="application"]:has([role="grid"]) header button,
+[role="application"] [role="columnheader"],
+[role="application"] [role="grid"] th { color: var(--mma-muted); }
+[role="application"] [role="gridcell"] [role="button"] { color: var(--mma-ink); background: transparent; }
+[role="application"] [role="gridcell"] [role="button"]:hover:not([aria-disabled="true"]) { background: var(--mma-soft); }
+[role="application"] [role="gridcell"][aria-selected="true"] [role="button"] {
+    color: #FFFFFF;
+    background: #117DA5;
+}
+[role="application"] [role="gridcell"] [aria-disabled="true"] { color: #8197A1; }
+[data-testid="stBaseButton-primary"],
+[data-testid="stBaseButton-primaryFormSubmit"],
+.st-key-auth_form [data-testid="stFormSubmitButton"] button {
+    background: #117DA5;
+    border-bottom-color: #085574;
+    color: #FFFFFF;
+}
+[data-testid="stBaseButton-secondary"],
+[data-testid="stBaseButton-secondaryFormSubmit"],
+[data-testid="stBaseLinkButton-secondary"] { border-bottom-color: var(--mma-border); }
+[data-testid="stBaseButton-secondary"]:hover,
+[data-testid="stBaseButton-secondaryFormSubmit"]:hover,
+[data-testid="stBaseLinkButton-secondary"]:hover { background: var(--mma-soft); color: var(--mma-ink); }
+[data-testid="stAppViewContainer"] button:disabled { color: var(--mma-muted); opacity: 0.5; }
+[data-testid="stFileUploaderDropzone"] { background: var(--mma-surface); border-color: var(--mma-border); color: var(--mma-ink); }
+[data-testid="stFileUploaderDropzoneInstructions"] span { color: var(--mma-muted); }
+[data-testid="stMetric"] { border-bottom-color: var(--mma-border); }
+[data-testid="stProgressBarTrack"] { background: var(--mma-border); }
+[data-testid="stSidebar"] button:hover { background-color: var(--mma-soft) !important; }
+.mma-side-cart, .mma-slot-cell.is-empty { background: var(--mma-input); }
+.mma-side-track, .mma-progress-track { background: var(--mma-border); }
+.mma-card, .mma-summary-card, .mma-day-head, .mma-row-label,
+.mma-slot-cell, .mma-total-cell, .mma-mob-day, .mma-mob-day-head,
+.mma-summary-stats { border-color: var(--mma-border); }
+.mma-day-col.is-today .mma-day-head { background: #117DA5; border-color: #117DA5; }
+.mma-today-pill { color: #173744; }
+/* Kartu slot dengan warna status inline tetap memakai teks gelap yang terbaca. */
+.mma-card[style*="background:"] { color: #173744; }
+.mma-card[style*="background:"] .mma-pill { color: var(--mma-ink); }
+[data-testid="stApp"] .st-key-auth_brand,
+[data-testid="stApp"] .st-key-auth_form [role="tablist"],
+[data-testid="stApp"] .mma-auth-form-note,
+[data-testid="stApp"] .mma-footer-wrap { border-color: var(--mma-border); }
+[data-testid="stApp"] .st-key-auth_form [data-testid="stTextInputRootElement"] {
+    background: var(--mma-input);
+    border-color: var(--mma-border);
+}
+[data-testid="stApp"] .st-key-auth_form input { color: var(--mma-ink); }
+/* Ilustrasi tetap di atas panel biru muda agar warna maskot asli terjaga. */
+.mma-auth-intro { border-color: #365867; }
+.mma-footer-title img { mix-blend-mode: normal !important; border-radius: 10px; }
+[data-testid="stLogo"] { border-radius: 8px; }

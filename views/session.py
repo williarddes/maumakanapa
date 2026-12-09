@@ -9,9 +9,10 @@ SESSION_TIMEOUT = 12 * 60 * 60
 
 
 def clear_user_session() -> None:
-    """Buang hasil pengacak, isian, password widget, dan seluruh state akun lama."""
+    """Buang state akun lama; pilihan tema hanya preferensi tampilan sesi browser."""
     for key in list(st.session_state):
-        del st.session_state[key]
+        if key != "dark_mode":
+            del st.session_state[key]
 
 
 def start_user_session(user_id: int) -> None:

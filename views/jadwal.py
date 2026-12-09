@@ -146,24 +146,24 @@ def _today_slot_status(slot_type: str, cur_hhmm: str, meal_time_str: str | None)
     start_s = meal_time_str or f"{low.hour:02d}:{low.minute:02d}"
     end_s = f"{high.hour:02d}:{high.minute:02d}"
     if cur_hhmm > end_s:
-        return "Sudah lewat", "#FDF4E7"
+        return "Sudah lewat", "#F3F6F6"
     if start_s <= cur_hhmm <= end_s:
-        return "Sekarang", "#FFF2E6"
+        return "Sekarang", "#E7F3F8"
     return f"Nanti ({start_s.replace(':', '.')})", "#ECFDF5"
 
 
 def _render_summary_card(summary: dict, user: dict, avg_cost: int, avg_kcal: int) -> None:
     status = summary["status"]
     if status == "aman":
-        bar_color = "#15803D"
+        bar_color = "var(--mma-safe)"
         status_text = f"Aman · sisa {format_rupiah(summary['remaining'])}"
         pill_bg, pill_fg = "#ECFDF5", "#15803D"
     elif status == "hati-hati":
-        bar_color = "#C2410C"
+        bar_color = "var(--mma-warning)"
         status_text = f"Hati-hati · sisa {format_rupiah(summary['remaining'])}"
         pill_bg, pill_fg = "#FFF2E6", "#C2410C"
     else:
-        bar_color = "#B91C1C"
+        bar_color = "var(--mma-danger)"
         status_text = f"Melebihi budget · lebih {format_rupiah(abs(summary['remaining']))}"
         pill_bg, pill_fg = "#FEF2F2", "#B91C1C"
 
@@ -222,22 +222,22 @@ def _render_schedule_board(
         """
         <div class="mma-board-head">
           <div>
-            <h2 style="margin:0;font-size:22px;font-weight:800;color:#1F2937;">Jadwal makan 7 hari</h2>
-            <p style="margin:2px 0 0 0;font-size:13.5px;color:#4B5563;">
+            <h2 style="margin:0;font-size:22px;font-weight:800;color:var(--mma-ink);">Jadwal makan 7 hari</h2>
+            <p style="margin:2px 0 0 0;font-size:13.5px;color:var(--mma-muted);">
               Ringkasan Senin sampai Minggu. Gunakan panel ubah slot di bawah untuk mengganti menu atau jam makan.
             </p>
           </div>
           <div class="mma-board-legend">
             <span class="mma-legend-item">
-              <span class="mma-legend-dot" style="background:#15803D;"></span>
+              <span class="mma-legend-dot" style="background:var(--mma-safe);"></span>
               <span>Aman (&lt; 80% budget)</span>
             </span>
             <span class="mma-legend-item">
-              <span class="mma-legend-dot" style="background:#C2410C;"></span>
+              <span class="mma-legend-dot" style="background:var(--mma-warning);"></span>
               <span>Hati-hati (&ge; 80%)</span>
             </span>
             <span class="mma-legend-item">
-              <span class="mma-legend-dot" style="background:#B91C1C;"></span>
+              <span class="mma-legend-dot" style="background:var(--mma-danger);"></span>
               <span>Melebihi budget</span>
             </span>
           </div>
@@ -249,7 +249,7 @@ def _render_schedule_board(
     # Kolom label (kiri)
     row_labels_html = [
         '<div class="mma-day-col">'
-        '<div class="mma-day-head" style="background:#FDF4E7;">'
+        '<div class="mma-day-head" style="background:var(--mma-soft);">'
         '<span class="mma-day-name">Waktu</span>'
         '<span class="mma-day-date">Rentang WIB</span>'
         "</div>"
@@ -311,7 +311,7 @@ def _render_schedule_board(
             else:
                 cells.append('<div class="mma-slot-cell is-empty">Kosong</div>')
                 mob_rows.append(
-                    f'<div class="mma-mob-row" style="color:#6B7280;">'
+                    f'<div class="mma-mob-row" style="color:var(--mma-muted);">'
                     f"<span>{html.escape(MEAL_LABELS_ID[waktu])}: Kosong</span>"
                     f"<span>-</span>"
                     f"</div>"
@@ -621,7 +621,7 @@ def render_jadwal_page(session_factory, user: dict) -> None:
                 f'<div class="mma-card" style="background:{bg_col};">'
                 f'<div style="display:flex;justify-content:space-between;align-items:center;">'
                 f'<strong>{MEAL_ICONS[waktu]} {html.escape(MEAL_LABELS_ID[waktu])}</strong>'
-                f'<span class="mma-pill" style="background:#FFFFFF;color:#1F2937;">{html.escape(status_lbl)}</span>'
+                f'<span class="mma-pill" style="background:var(--mma-surface);color:var(--mma-ink);">{html.escape(status_lbl)}</span>'
                 f"</div>"
                 f'<div style="font-weight:700;margin-top:4px;">{html.escape(title)}</div>'
                 f"<small>{html.escape(cost_txt)}</small></div>",
