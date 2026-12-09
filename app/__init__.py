@@ -13,6 +13,21 @@ from app.routes_pages import pages_bp
 from app.visitor import close_db, load_anonymous_visitor
 from scripts.init_db import init_database, resolve_db_path
 
+FOOTER_TEAM = (
+    {
+        "nama": "Williard Desnine",
+        "peran": "Ketua · Front end, logika, pengujian, dan pengembangan web",
+    },
+    {
+        "nama": "Nichlous Osler",
+        "peran": "Back end dan perbaikan bug",
+    },
+    {
+        "nama": "Razan Adli Amirta",
+        "peran": "Menambah fitur, back end, dan database",
+    },
+)
+
 
 def create_app(test_config: dict | None = None) -> Flask:
     app = Flask(
@@ -74,5 +89,9 @@ def create_app(test_config: dict | None = None) -> Flask:
     app.register_blueprint(pages_bp)
     app.register_blueprint(api_bp)
     register_error_handlers(app)
+
+    @app.context_processor
+    def inject_footer_team() -> dict:
+        return {"footer_team": FOOTER_TEAM}
 
     return app

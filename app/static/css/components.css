@@ -1633,3 +1633,71 @@ dialog.app-dialog::backdrop {
   background-color: var(--kuning-almamater);
   color: var(--teks);
 }
+
+/* Footer dua kolom responsif */
+.site-footer {
+  margin-top: var(--sp-8);
+  padding-block: var(--sp-6);
+  background-color: var(--naik);
+  border-top: 1px solid rgba(31, 41, 55, 0.25);
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: var(--sp-6);
+  align-items: start;
+}
+
+.footer-brand-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+}
+
+.footer-brand-head strong {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--teks);
+}
+
+.footer-desc {
+  margin: 0;
+  font-size: 14px;
+  color: var(--redup);
+  max-width: 34rem;
+}
+
+.footer-team-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--teks);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  margin-bottom: var(--sp-3);
+}
+
+.footer-team-list {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.footer-team-item {
+  font-size: 14px;
+}
+
+.footer-member-name {
+  display: block;
+  font-weight: 600;
+  color: var(--teks);
+}
+
+.footer-member-role {
+  display: block;
+  font-size: 13px;
+  color: var(--redup);
+}

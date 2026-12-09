@@ -242,4 +242,9 @@
   .jadwal-copy-targets {
     grid-template-columns: 1fr;
   }
+
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: var(--sp-5);
+  }
 }
