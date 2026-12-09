@@ -98,16 +98,17 @@ def test_navigasi_halaman_katalog_ringkasan_akun(isolated_app_db: Path):
     assert any("Akun dan Preferensi" in t.value for t in at.title)
 
 
-def test_branding_logo_svg_dan_zero_maksi():
+def test_branding_logo_svg_dan_zero_brand_lama():
     logo_path = ROOT_DIR / "assets" / "logo.svg"
     assert logo_path.exists()
     svg = logo_path.read_text(encoding="utf-8")
     assert "<svg" in svg and "#FACC15" in svg
 
-    pattern = re.compile(r"\bmaksi\b", re.IGNORECASE)
+    legacy_brand = "ma" + "ksi"
+    pattern = re.compile(rf"\b{legacy_brand}\b", re.IGNORECASE)
     for folder in ("core", "db", "views", "scripts"):
         for py_file in (ROOT_DIR / folder).rglob("*.py"):
             content = py_file.read_text(encoding="utf-8")
-            assert not pattern.search(content), f"Ditemukan kata Maksi di {py_file}"
+            assert not pattern.search(content), f"Ditemukan istilah merek lama di {py_file}"
 
     assert not pattern.search((ROOT_DIR / "app.py").read_text(encoding="utf-8"))
