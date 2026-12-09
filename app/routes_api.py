@@ -846,6 +846,13 @@ def create_price_report():
     if menu_repo.get_menu_by_id(conn, menu_item_id) is None:
         raise ApiError(404, "NOT_FOUND", "Menu tidak ditemukan")
 
+    if cart_repo.count_today_price_reports(conn, g.visitor_id) >= 10:
+        raise ApiError(
+            429,
+            "RATE_LIMITED",
+            "Batas laporan harga harian (10 laporan) sudah tercapai. Silakan coba lagi besok.",
+        )
+
     created = cart_repo.create_price_report(conn, g.visitor_id, menu_item_id, catatan)
     return jsonify({"data": {"id": created["id"], "menu_item_id": created["menu_item_id"], "catatan": created["catatan"]}}), 201
 

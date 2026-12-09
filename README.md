@@ -16,7 +16,7 @@ Mahasiswa UI dan anak kos di sekitar Depok (Kutek, Kukusan, Barel, Margonda, Bej
 ### Prioritas Lanjutan (P1)
 - **Mode paling mengenyangkan (`kombinasi_kenyang`):** Algoritma *dynamic programming* knapsack berkelompok untuk memaksimalkan total perkiraan kalori dalam batas sisa budget dan target kalori.
 - **Jadwal mingguan otomatis dan bagikan WhatsApp:** Mengisi slot Senin–Minggu otomatis lewat satu tombol cerdas (dengan konfirmasi saat jadwal sudah terisi), tombol **Salin ke WhatsApp**, serta endpoint `/api/plan*` yang menyertakan `summary`, `guidance`, dan `meal_windows`.
-- **Laporan perubahan harga (`POST /api/price-reports`):** Tombol **"Harga sudah berubah?"** pada detail menu untuk mencatat laporan harga pengguna ke tabel `price_report`.
+- **Laporan perubahan harga (`POST /api/price-reports`):** Tombol **"Harga sudah berubah?"** pada detail menu untuk mencatat laporan harga pengguna ke tabel `price_report` (dibatasi maksimal 10 laporan per pengunjung per hari dengan status `429`, dan dapat diekspor ke CSV lewat `python scripts/export_price_reports.py`).
 - **Halaman detail warung dan akun (`/akun`):** Melihat daftar menu per warung, mengubah preferensi budget dan target kalori, serta mereset data sesi (dengan dialog konfirmasi).
 - **Tautan checkout GoFood dan GrabFood (`/api/checkout-links`):** Membuka pencarian warung di GoFood/GrabFood dan mencatat riwayat klik pada `checkout_log`.
 
@@ -55,7 +55,7 @@ app/ (Flask Blueprint, validasi query/JSON, cookie visitor_id anonim, galat JSON
 ├── core/                    # Logika Python murni (models, budget, randomizer, planner, hours, guidance)
 ├── repo/                    # Akses SQLite terparameter (db, menu_repo, cart_repo, plan_repo)
 ├── data/                    # schema.sql, seed.sql, lembar_data.csv (44 menu)
-├── scripts/                 # init_db.py dan cleanup_visitors.py
+├── scripts/                 # init_db.py, cleanup_visitors.py, dan export_price_reports.py
 ├── tests/                   # Pengujian pytest (unit, repo, API, regresi Tahap 1-4)
 ├── docs/                    # Kontrak API dan arsip prototipe lama
 ├── .github/workflows/ci.yml # GitHub Actions CI untuk pytest
@@ -78,7 +78,7 @@ app/ (Flask Blueprint, validasi query/JSON, cookie visitor_id anonim, galat JSON
    ```powershell
    pip install -r requirements.txt
    ```
-4. *(Opsional)* Salin `.env.example` menjadi `.env` dan isi `SECRET_KEY` dengan nilai acak.
+4. *(Opsional)* Salin `.env.example` menjadi `.env` dan isi `SECRET_KEY` dengan nilai acak. Untuk demo produksi lokal lewat HTTP biasa (tanpa HTTPS), setel `SESSION_COOKIE_SECURE=0`.
 5. Inisialisasi database SQLite:
    ```powershell
    python scripts/init_db.py

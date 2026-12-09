@@ -226,6 +226,33 @@ def reset_visitor_data(conn: sqlite3.Connection, visitor_id: str) -> dict:
     return dict(conn.execute("SELECT * FROM visitor WHERE id = ?", (visitor_id,)).fetchone())
 
 
+def count_today_price_reports(conn: sqlite3.Connection, visitor_id: str) -> int:
+    row = conn.execute(
+        """
+        SELECT COUNT(*) FROM price_report
+        WHERE visitor_id = ? AND date(created_at) = date('now')
+        """,
+        (visitor_id,),
+    ).fetchone()
+    return int(row[0]) if row else 0
+
+
+def list_all_price_reports(conn: sqlite3.Connection) -> list[dict]:
+    rows = conn.execute(
+        """
+        SELECT r.id, r.visitor_id, r.menu_item_id, m.name AS menu_name,
+               v.name AS vendor_name, a.name AS area_name,
+               m.price_min, m.price_max, r.catatan, r.created_at
+        FROM price_report r
+        JOIN menu_item m ON m.id = r.menu_item_id
+        JOIN vendor v ON v.id = m.vendor_id
+        JOIN area a ON a.id = v.area_id
+        ORDER BY r.id ASC
+        """
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
 def create_price_report(
     conn: sqlite3.Connection,
     visitor_id: str,

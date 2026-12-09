@@ -160,3 +160,51 @@ def test_html_beranda_memuat_elemen_utama_dan_id_lama(client):
         assert marker in html
 
     assert 'id="plannerDetails"' not in html
+
+
+def test_tahap6_cookie_secure_env_override_rate_limit_dan_export_csv(tmp_path, monkeypatch, client, app):
+    import csv
+    from pathlib import Path
+    from app import create_app
+    from scripts.export_price_reports import export_price_reports
+    from scripts.init_db import init_database
+
+    # 1. SESSION_COOKIE_SECURE=0 override di luar debug/test
+    db_file = tmp_path / "http_demo.db"
+    init_database(db_file)
+    monkeypatch.setenv("SECRET_KEY", "demo-secret")
+    monkeypatch.setenv("DATABASE_PATH", str(db_file))
+    monkeypatch.delenv("FLASK_DEBUG", raising=False)
+    monkeypatch.setenv("SESSION_COOKIE_SECURE", "0")
+    demo_app = create_app()
+    assert demo_app.config["SESSION_COOKIE_SECURE"] is False
+
+    # 2. Rate limit 10 laporan per hari -> ke-11 dibalas 429
+    for idx in range(10):
+        res = client.post("/api/price-reports", json={"menu_item_id": 1, "catatan": f"Laporan {idx + 1}"})
+        assert res.status_code == 201
+    res_limit = client.post("/api/price-reports", json={"menu_item_id": 1, "catatan": "Laporan ke-11"})
+    assert res_limit.status_code == 429
+    assert res_limit.get_json()["error"]["code"] == "RATE_LIMITED"
+
+    # 3. Ekspor CSV
+    csv_out = tmp_path / "reports.csv"
+    exported = export_price_reports(db_path=app.config["DATABASE_PATH"], output_path=csv_out)
+    assert exported == csv_out
+    with csv_out.open("r", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+    assert len(rows) == 10
+    assert rows[0]["catatan"] == "Laporan 1"
+
+    # 4. Label dialog detail menu
+    dialog_js = (
+        Path(__file__).resolve().parent.parent
+        / "app"
+        / "static"
+        / "js"
+        / "components"
+        / "dialog.js"
+    ).read_text(encoding="utf-8")
+    assert "(wajib diisi, maks 300 karakter)" in dialog_js
+    assert "Tanggal cek harga" not in dialog_js
+    assert "Dicek pada" not in dialog_js
