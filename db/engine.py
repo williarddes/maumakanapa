@@ -46,7 +46,7 @@ def create_db_engine(database_url: str | None = None) -> Engine:
             Path(file_part).parent.mkdir(parents=True, exist_ok=True)
 
     connect_args = {"check_same_thread": False} if is_sqlite else {}
-    engine = create_engine(url, connect_args=connect_args, future=True)
+    engine = create_engine(url, connect_args=connect_args, future=True, hide_parameters=True)
 
     if is_sqlite:
         @event.listens_for(engine, "connect")
@@ -132,6 +132,12 @@ def init_db(engine: Engine, *, seed_catalog: bool = True) -> None:
         col_type = "BLOB" if engine.dialect.name == "sqlite" else "BYTEA"
         with engine.begin() as conn:
             conn.execute(text(f"ALTER TABLE users ADD COLUMN avatar_bytes {col_type}"))
+    with engine.begin() as conn:
+        if "failed_login_attempts" not in cols:
+            conn.execute(text("ALTER TABLE users ADD COLUMN failed_login_attempts INTEGER NOT NULL DEFAULT 0"))
+        if "login_locked_until" not in cols:
+            time_type = "TIMESTAMP" if engine.dialect.name == "postgresql" else "DATETIME"
+            conn.execute(text(f"ALTER TABLE users ADD COLUMN login_locked_until {time_type}"))
     if seed_catalog:
         with Session(engine) as session:
             seed_catalog_if_empty(session)

@@ -69,14 +69,14 @@ def senin_minggu_depan(hari_ini: date | None = None) -> date:
 
 def rentang_minggu(week_start: date) -> tuple[date, date]:
     """Kembalikan rentang (Senin, Minggu) untuk `week_start` yang wajib hari Senin."""
-    if week_start.weekday() != 0:
+    if not isinstance(week_start, date) or isinstance(week_start, datetime) or week_start.weekday() != 0:
         raise ValueError("Tanggal awal minggu (week_start) harus jatuh pada hari Senin")
     return week_start, week_start + timedelta(days=6)
 
 
 def tanggal_hari_dalam_minggu(week_start: date, day_index: int) -> date:
     """Kembalikan tanggal pada indeks hari 0 (Senin) sampai 6 (Minggu)."""
-    if not (0 <= day_index <= 6):
+    if isinstance(day_index, bool) or not isinstance(day_index, int) or not (0 <= day_index <= 6):
         raise ValueError("day_index harus di antara 0 (Senin) sampai 6 (Minggu)")
     senin, _ = rentang_minggu(week_start)
     return senin + timedelta(days=day_index)

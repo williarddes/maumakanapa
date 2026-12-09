@@ -43,7 +43,7 @@ def _to_time(val: time | str) -> time:
         return time(val.hour, val.minute)
     if isinstance(val, str):
         parts = val.strip().replace(".", ":").split(":")
-        if len(parts) >= 2 and parts[0].isdigit() and parts[1].isdigit():
+        if len(parts) == 2 and parts[0].isdigit() and parts[1].isdigit():
             h, m = int(parts[0]), int(parts[1])
             if 0 <= h <= 23 and 0 <= m <= 59:
                 return time(h, m)

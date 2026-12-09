@@ -34,6 +34,8 @@ class User(Base):
     username: Mapped[str] = mapped_column(String(30), nullable=False)
     username_lower: Mapped[str] = mapped_column(String(30), nullable=False, unique=True, index=True)
     password_hash: Mapped[str] = mapped_column(String(256), nullable=False)
+    failed_login_attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
+    login_locked_until: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     display_name: Mapped[str] = mapped_column(String(50), nullable=False)
     weekly_budget: Mapped[int | None] = mapped_column(Integer, nullable=True)
     daily_budget: Mapped[int] = mapped_column(Integer, nullable=False, default=50000)

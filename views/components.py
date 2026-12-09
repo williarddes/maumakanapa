@@ -11,6 +11,7 @@ import streamlit as st
 
 from core.guidance import format_rupiah
 from core.hours import MEAL_LABELS_ID
+from views.session import clear_user_session
 
 LOGO_PATH = Path(__file__).resolve().parent.parent / "assets" / "logo.svg"
 
@@ -266,16 +267,24 @@ def inject_custom_css() -> None:
             margin-bottom: 8px;
         }
         .mma-summary-card {
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+            align-items: center;
+            gap: 28px;
             background: #FFFFFF;
             border: 1px solid rgba(31, 41, 55, 0.09);
             border-radius: 20px;
-            padding: 18px 20px;
+            padding: 22px 24px;
             box-shadow: 0 6px 20px rgba(31, 41, 55, 0.06);
+        }
+        .mma-summary-budget {
+            min-width: 0;
         }
         .mma-summary-head {
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 12px;
             font-size: 13px;
             color: #4B5563;
             font-weight: 600;
@@ -312,11 +321,10 @@ def inject_custom_css() -> None:
         }
         .mma-summary-stats {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: 12px;
-            padding-top: 12px;
-            border-top: 1px solid rgba(31, 41, 55, 0.08);
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+            padding-left: 28px;
+            border-left: 1px solid rgba(31, 41, 55, 0.08);
         }
         .mma-summary-stat small {
             display: block;
@@ -324,9 +332,25 @@ def inject_custom_css() -> None:
             color: #6B7280;
         }
         .mma-summary-stat strong {
+            display: block;
+            margin-top: 5px;
             font-size: 15px;
             font-weight: 700;
             color: #1F2937;
+            overflow-wrap: anywhere;
+        }
+        @media (max-width: 640px) {
+            .mma-summary-card {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 18px;
+                padding: 18px;
+            }
+            .mma-summary-stats {
+                padding-left: 0;
+                padding-top: 16px;
+                border-left: 0;
+                border-top: 1px solid rgba(31, 41, 55, 0.08);
+            }
         }
 
         /* --- 7-Day Timetable Board (Desktop >= 769px) --- */
@@ -667,8 +691,7 @@ def render_sidebar(
             type="secondary",
             use_container_width=True,
         ):
-            st.session_state.pop("user_id", None)
-            st.session_state.pop("active_page", None)
+            clear_user_session()
             st.toast("Anda telah keluar dari akun")
             st.rerun()
 

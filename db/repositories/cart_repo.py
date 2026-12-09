@@ -5,14 +5,32 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from urllib.parse import quote_plus
 
-from sqlalchemy import delete, func, select
+from collections import Counter
+
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.orm import Session
 
 from core.hours import jakarta_now
 from core.models import CartEntry, MenuItem
-from core.validation import validasi_catatan
-from db.models import Area, CartItem, CatalogMenuItem, CheckoutLog, PriceReport, Vendor, WishlistItem
+from core.validation import validasi_biaya, validasi_catatan
+from db.models import Area, CartItem, CatalogMenuItem, CheckoutLog, PriceReport, User, Vendor, WishlistItem
 from db.repositories.catalog_repo import _row_to_menu_item
+
+
+def _lock_user(session: Session, user_id: int) -> None:
+    """Serialkan perubahan satu akun agar jumlah/batas laporan tidak lolos bersamaan."""
+    result = session.execute(update(User).where(User.id == user_id).values(daily_budget=User.daily_budget))
+    if result.rowcount != 1:
+        raise ValueError("Akun tidak ditemukan")
+
+
+def _require_active_menu(session: Session, menu_item_id: int) -> CatalogMenuItem:
+    if isinstance(menu_item_id, bool) or not isinstance(menu_item_id, int) or menu_item_id <= 0:
+        raise ValueError("ID menu tidak valid")
+    menu = session.get(CatalogMenuItem, menu_item_id)
+    if menu is None or not menu.is_active:
+        raise ValueError("Menu tidak ditemukan atau sudah tidak aktif")
+    return menu
 
 
 def get_cart_entries(session: Session, user_id: int) -> list[CartEntry]:
@@ -27,9 +45,11 @@ def get_cart_entries(session: Session, user_id: int) -> list[CartEntry]:
     return [CartEntry(menu=_row_to_menu_item(m, v, a), qty=qty) for qty, m, v, a in rows]
 
 
-def add_or_increment_cart(session: Session, user_id: int, menu_item_id: int, qty: int = 1) -> int:
+def add_or_increment_cart(session: Session, user_id: int, menu_item_id: int, qty: int = 1, *, commit: bool = True) -> int:
     if isinstance(qty, bool) or not isinstance(qty, int) or not (1 <= qty <= 20):
         raise ValueError("Jumlah item harus antara 1 sampai 20")
+    _lock_user(session, user_id)
+    _require_active_menu(session, menu_item_id)
     existing = session.execute(
         select(CartItem).where(
             CartItem.user_id == user_id,
@@ -42,13 +62,39 @@ def add_or_increment_cart(session: Session, user_id: int, menu_item_id: int, qty
     else:
         new_qty = qty
         session.add(CartItem(user_id=user_id, menu_item_id=menu_item_id, qty=new_qty))
-    session.commit()
+    session.flush()
+    if commit:
+        session.commit()
     return new_qty
+
+
+def add_cart_items(session: Session, user_id: int, menu_ids: list[int], *, budget: int) -> None:
+    """Tambahkan satu usulan sekaligus, atau batalkan seluruhnya jika tidak valid."""
+    validasi_biaya(budget)
+    if not menu_ids or len(menu_ids) > 3:
+        raise ValueError("Usulan harus berisi 1 sampai 3 menu")
+    with session.begin_nested():
+        _lock_user(session, user_id)
+        additions = Counter(menu_ids)
+        menus = {mid: _require_active_menu(session, mid) for mid in additions}
+        entries = get_cart_entries(session, user_id)
+        qty_now = {entry.menu.id: entry.qty for entry in entries}
+        if any(qty_now.get(mid, 0) + qty > 20 for mid, qty in additions.items()):
+            raise ValueError("Usulan melebihi batas 20 porsi per menu")
+        total = sum(entry.line_total for entry in entries)
+        total += sum(menus[mid].price_max * qty for mid, qty in additions.items())
+        if total > budget:
+            raise ValueError("Sisa budget berubah. Acak ulang menu sebelum memasukkannya ke keranjang.")
+        for mid, qty in additions.items():
+            add_or_increment_cart(session, user_id, mid, qty, commit=False)
+    session.commit()
 
 
 def set_cart_qty(session: Session, user_id: int, menu_item_id: int, qty: int) -> bool:
     if isinstance(qty, bool) or not isinstance(qty, int) or not (1 <= qty <= 20):
         raise ValueError("Jumlah item harus antara 1 sampai 20")
+    _lock_user(session, user_id)
+    _require_active_menu(session, menu_item_id)
     existing = session.execute(
         select(CartItem).where(
             CartItem.user_id == user_id,
@@ -98,6 +144,8 @@ def get_wishlist_ids(session: Session, user_id: int) -> set[int]:
 
 
 def add_wishlist(session: Session, user_id: int, menu_item_id: int) -> None:
+    _lock_user(session, user_id)
+    _require_active_menu(session, menu_item_id)
     exists = session.execute(
         select(WishlistItem).where(
             WishlistItem.user_id == user_id,
@@ -106,7 +154,7 @@ def add_wishlist(session: Session, user_id: int, menu_item_id: int) -> None:
     ).scalar_one_or_none()
     if exists is None:
         session.add(WishlistItem(user_id=user_id, menu_item_id=menu_item_id))
-        session.commit()
+    session.commit()
 
 
 def remove_wishlist(session: Session, user_id: int, menu_item_id: int) -> None:
@@ -147,6 +195,8 @@ def get_checkout_links_for_cart(session: Session, user_id: int) -> list[dict]:
 def record_checkout_click(session: Session, user_id: int, vendor_id: int, platform: str) -> None:
     if platform not in ("gofood", "grabfood"):
         raise ValueError("Platform checkout harus gofood atau grabfood")
+    if isinstance(vendor_id, bool) or not isinstance(vendor_id, int) or session.get(Vendor, vendor_id) is None:
+        raise ValueError("Warung tidak ditemukan")
     session.add(CheckoutLog(user_id=user_id, vendor_id=vendor_id, platform=platform))
     session.commit()
 
@@ -200,6 +250,8 @@ def create_price_report(session: Session, user_id: int, menu_item_id: int, catat
     clean_note = validasi_catatan(catatan)
     if not clean_note:
         raise ValueError("Catatan perubahan harga wajib diisi")
+    _lock_user(session, user_id)
+    _require_active_menu(session, menu_item_id)
     if count_today_price_reports_wib(session, user_id) >= 10:
         raise ValueError("Batas laporan harga harian (10 laporan) sudah tercapai")
 

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from math import ceil
 import random
 from typing import Mapping, Sequence
 
@@ -59,8 +58,8 @@ def kombinasi_kenyang(
 ) -> dict[str, MenuItem] | None:
     """Pilih satu menu per waktu makan dengan total kcal maksimal <= target_kkal dan <= sisa_budget.
 
-    Implementasi dynamic programming knapsack berkelompok dengan pembulatan biaya
-    ke atas per kelipatan `unit` rupiah agar total harga asli tidak pernah melampaui budget.
+    Dynamic programming berkelompok menyimpan biaya asli termurah untuk tiap total
+    kalori. Parameter unit dipertahankan agar pemanggil lama tetap kompatibel.
     Menu dengan kcal=None tidak diikutsertakan dalam mode ini.
     """
     if not kandidat or sisa_budget < 0 or target_kkal < 0 or unit <= 0:
@@ -68,28 +67,25 @@ def kombinasi_kenyang(
     if any(not items for items in kandidat.values()):
         return None
 
-    cap = sisa_budget // unit
-    dp: dict[tuple[int, int], tuple[int, dict[str, MenuItem]]] = {(0, 0): (0, {})}
+    dp: dict[int, tuple[int, dict[str, MenuItem]]] = {0: (0, {})}
 
     for waktu, items in kandidat.items():
-        baru: dict[tuple[int, int], tuple[int, dict[str, MenuItem]]] = {}
-        for (biaya, kkal), (real_cost, pilihan) in dp.items():
+        baru: dict[int, tuple[int, dict[str, MenuItem]]] = {}
+        for kkal, (real_cost, pilihan) in dp.items():
             for item in items:
                 if item.kcal is None:
                     continue
-                b = biaya + ceil(item.price_max / unit)
                 k = kkal + item.kcal
                 next_real_cost = real_cost + item.price_max
-                if b <= cap and k <= target_kkal:
-                    existing = baru.get((b, k))
+                if next_real_cost <= sisa_budget and k <= target_kkal:
+                    existing = baru.get(k)
                     if existing is None or next_real_cost < existing[0]:
-                        baru[(b, k)] = (next_real_cost, {**pilihan, waktu: item})
+                        baru[k] = (next_real_cost, {**pilihan, waktu: item})
         dp = baru
         if not dp:
             return None
 
-    biaya_terbaik, kkal_terbaik = max(dp, key=lambda s: (s[1], -s[0], -dp[s][0]))
-    _, hasil = dp[(biaya_terbaik, kkal_terbaik)]
+    _, hasil = dp[max(dp)]
     if sum(item.price_max for item in hasil.values()) > sisa_budget:
         return None
     return hasil

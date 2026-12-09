@@ -7,9 +7,10 @@ import streamlit as st
 from core.budget import hitung_total_keranjang, status_budget
 from core.guidance import format_rupiah
 from core.schedule_dates import senin_minggu_ini
-from core.validation import proses_foto_profil
+from core.validation import MAX_COST, MAX_IMPORT_BYTES, MAX_PASSWORD_LEN
 from db.repositories import cart_repo, plan_repo, user_repo
 from views.components import render_avatar_html
+from views.session import clear_user_session, require_user_session, start_user_session
 
 
 def render_auth_gate(session_factory) -> None:
@@ -21,25 +22,25 @@ def render_auth_gate(session_factory) -> None:
 
     with tab_masuk:
         with st.form("form_masuk"):
-            username = st.text_input("Username", placeholder="contoh: williard_ui")
-            password = st.text_input("Password", type="password", placeholder="Minimal 8 karakter")
+            username = st.text_input("Username", placeholder="contoh: williard_ui", max_chars=30)
+            password = st.text_input("Password", type="password", placeholder="Minimal 8 karakter", max_chars=MAX_PASSWORD_LEN)
             submitted = st.form_submit_button("Masuk", type="primary", use_container_width=True)
         if submitted:
             with session_factory() as session:
                 user = user_repo.authenticate_user(session, username=username, password=password)
             if user is None:
-                st.error("Username atau password salah.")
+                st.error("Tidak dapat masuk. Periksa username/password atau coba lagi setelah 15 menit jika sudah gagal 5 kali.")
             else:
-                st.session_state["user_id"] = user["id"]
+                start_user_session(user["id"])
                 st.toast(f"Selamat datang kembali, {user['display_name']}!")
                 st.rerun()
 
     with tab_daftar:
         with st.form("form_daftar"):
-            new_user = st.text_input("Username (unik, 3-30 karakter)", placeholder="contoh: razan_fasilkom")
-            new_display = st.text_input("Nama tampilan", placeholder="contoh: Razan Adli")
-            new_pw = st.text_input("Password (minimal 8 karakter)", type="password")
-            new_pw2 = st.text_input("Ulangi password", type="password")
+            new_user = st.text_input("Username (unik, 3-30 karakter)", placeholder="contoh: razan_fasilkom", max_chars=30)
+            new_display = st.text_input("Nama tampilan", placeholder="contoh: Razan Adli", max_chars=50)
+            new_pw = st.text_input("Password (minimal 8 karakter)", type="password", max_chars=MAX_PASSWORD_LEN)
+            new_pw2 = st.text_input("Ulangi password", type="password", max_chars=MAX_PASSWORD_LEN)
             init_daily = st.number_input("Budget harian awal (Rp)", min_value=0, max_value=10_000_000, value=50_000, step=5000)
             submitted_reg = st.form_submit_button("Daftar Sekarang", type="primary", use_container_width=True)
 
@@ -56,7 +57,7 @@ def render_auth_gate(session_factory) -> None:
                             display_name=new_display or new_user,
                             daily_budget=int(init_daily),
                         )
-                    st.session_state["user_id"] = created["id"]
+                    start_user_session(created["id"])
                     st.toast("Akun berhasil dibuat!")
                     st.rerun()
                 except ValueError as exc:
@@ -65,6 +66,7 @@ def render_auth_gate(session_factory) -> None:
 
 @st.dialog("Konfirmasi Reset Data Akun")
 def _confirm_reset_account(session_factory, user_id: int) -> None:
+    require_user_session(user_id)
     st.warning("Semua jadwal makan mingguan, keranjang, favorit, dan riwayat akun Anda akan dihapus permanen.")
     col1, col2 = st.columns(2)
     with col1:
@@ -74,6 +76,7 @@ def _confirm_reset_account(session_factory, user_id: int) -> None:
         if st.button("Ya, Reset Semua", type="primary", use_container_width=True):
             with session_factory() as session:
                 user_repo.reset_user_data(session, user_id)
+            start_user_session(user_id)
             st.toast("Seluruh data akun berhasil direset")
             st.rerun()
 
@@ -98,6 +101,7 @@ def render_akun_page(session_factory, user: dict) -> None:
             "Pilih foto",
             type=["png", "jpg", "jpeg", "webp"],
             key=f"avatar_uploader_{user['id']}",
+            max_upload_size=2,
             help="Maksimal 2 MB. Foto akan di-crop persegi dari tengah ke ukuran 256x256.",
         )
         col_btn_save, col_btn_del = st.columns(2)
@@ -107,9 +111,8 @@ def render_akun_page(session_factory, user: dict) -> None:
                     st.error("Pilih file foto terlebih dahulu sebelum menyimpan.")
                 else:
                     try:
-                        processed = proses_foto_profil(uploaded.getvalue())
                         with session_factory() as session:
-                            user_repo.update_user_avatar(session, user["id"], processed)
+                            user_repo.update_user_avatar(session, user["id"], uploaded.getvalue())
                         st.toast("Foto profil berhasil disimpan")
                         st.rerun()
                     except ValueError as exc:
@@ -140,7 +143,7 @@ def render_akun_page(session_factory, user: dict) -> None:
                 value=int(user["daily_budget"]),
                 step=1000,
             )
-            weekly_val = user["weekly_budget"] if user["weekly_budget"] is not None else int(user["daily_budget"]) * 7
+            weekly_val = user["weekly_budget"] if user["weekly_budget"] is not None else min(MAX_COST, int(user["daily_budget"]) * 7)
             use_custom_weekly = st.checkbox(
                 "Atur batas budget mingguan terpisah (di luar 7 × budget harian)",
                 value=(user["weekly_budget"] is not None),
@@ -192,7 +195,7 @@ def render_akun_page(session_factory, user: dict) -> None:
         col_out, col_rst = st.columns(2)
         with col_out:
             if st.button("Keluar", use_container_width=True):
-                st.session_state.pop("user_id", None)
+                clear_user_session()
                 st.toast("Anda telah keluar dari akun")
                 st.rerun()
         with col_rst:
@@ -210,7 +213,7 @@ def render_akun_page(session_factory, user: dict) -> None:
 
     with st.expander("Impor Jadwal Lama (JSON)"):
         st.caption("Jika Anda memiliki ekspor JSON dari versi sebelumnya, tempel di sini untuk dimasukkan ke minggu berjalan.")
-        raw_json = st.text_area("Tempel JSON jadwal", height=120)
+        raw_json = st.text_area("Tempel JSON jadwal", height=120, max_chars=MAX_IMPORT_BYTES)
         if st.button("Impor ke Minggu Ini"):
             if not raw_json.strip():
                 st.error("Tempel data JSON terlebih dahulu.")
@@ -225,5 +228,5 @@ def render_akun_page(session_factory, user: dict) -> None:
                         )
                     st.toast(f"Berhasil mengimpor {count} slot jadwal")
                     st.rerun()
-                except Exception as exc:
+                except ValueError as exc:
                     st.error(f"Gagal mengimpor JSON: {exc}")

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date, time
+from dataclasses import replace
 import html
 
 import streamlit as st
@@ -16,6 +17,7 @@ from core.hours import (
     jakarta_now,
 )
 from core.planner import MEAL_SLOTS, buat_jadwal_mingguan
+from core.models import MenuItem
 from core.schedule_dates import (
     DAY_NAMES_ID,
     format_rentang_minggu_id,
@@ -27,6 +29,7 @@ from core.schedule_dates import (
 )
 from db.repositories import catalog_repo, plan_repo
 from views.components import build_whatsapp_schedule_text, render_status_pill_html
+from views.session import require_user_session
 
 MEAL_ICONS: dict[str, str] = {
     "sarapan": "🌅",
@@ -47,6 +50,7 @@ def _parse_hhmm(hhmm: str | None, fallback: time) -> time:
 
 @st.dialog("Konfirmasi Isi Ulang Jadwal")
 def _confirm_overwrite_generate(session_factory, user: dict, week_start: date) -> None:
+    require_user_session(user["id"])
     st.write("Jadwal minggu ini sudah memiliki beberapa slot terisi. Timpa semua slot dengan rekomendasi baru?")
     col1, col2 = st.columns(2)
     with col1:
@@ -60,6 +64,7 @@ def _confirm_overwrite_generate(session_factory, user: dict, week_start: date) -
 
 @st.dialog("Konfirmasi Reset Jadwal Minggu Ini")
 def _confirm_clear_week(session_factory, user_id: int, week_start: date) -> None:
+    require_user_session(user_id)
     st.warning(
         f"Seluruh slot pada minggu **{format_rentang_minggu_id(week_start)}** akan dikosongkan. "
         "Jadwal minggu lain tidak terpengaruh."
@@ -78,6 +83,7 @@ def _confirm_clear_week(session_factory, user_id: int, week_start: date) -> None
 
 @st.dialog("Konfirmasi Hapus Slot")
 def _confirm_delete_slot(session_factory, user_id: int, week_start: date, day_idx: int, slot_type: str) -> None:
+    require_user_session(user_id)
     st.write(f"Hapus menu **{MEAL_LABELS_ID[slot_type]}** pada hari **{DAY_NAMES_ID[day_idx]}**?")
     col1, col2 = st.columns(2)
     with col1:
@@ -103,12 +109,20 @@ def _run_auto_generate(session_factory, user: dict, week_start: date, *, overwri
             day_slots = {}
             for w in MEAL_SLOTS:
                 s = d["slots"].get(w)
-                if s and s.get("menu_item_id"):
-                    mid = s["menu_item_id"]
+                if s:
+                    mid = s.get("menu_item_id")
                     if mid not in menu_cache:
-                        menu_cache[mid] = catalog_repo.get_menu_by_id(session, mid)
+                        menu_cache[mid] = catalog_repo.get_menu_by_id(session, mid) if mid else None
                     if menu_cache[mid] is not None:
-                        day_slots[w] = menu_cache[mid]
+                        day_slots[w] = replace(menu_cache[mid], name=s["name"], price_max=s["est_cost"], kcal=s["kcal"])
+                    else:
+                        day_slots[w] = MenuItem(
+                            id=-s["slot_id"], vendor_id=0, name=s["name"], jenis="lainnya",
+                            price_min=s["est_cost"], price_max=s["est_cost"], kcal=s["kcal"],
+                            is_vegetarian=False, is_spicy=False, meal_sarapan=w == "sarapan",
+                            meal_siang=w == "siang", meal_malam=w == "malam", photo=None,
+                            price_updated_at="",
+                        )
             if day_slots:
                 existing_map[d["day_of_week"]] = day_slots
 
@@ -133,7 +147,7 @@ def _today_slot_status(slot_type: str, cur_hhmm: str, meal_time_str: str | None)
     end_s = f"{high.hour:02d}:{high.minute:02d}"
     if cur_hhmm > end_s:
         return "Sudah lewat", "#FDF4E7"
-    if f"{low.hour:02d}:{low.minute:02d}" <= cur_hhmm <= end_s:
+    if start_s <= cur_hhmm <= end_s:
         return "Sekarang", "#FFF2E6"
     return f"Nanti ({start_s.replace(':', '.')})", "#ECFDF5"
 
@@ -163,21 +177,23 @@ def _render_summary_card(summary: dict, user: dict, avg_cost: int, avg_kcal: int
     st.markdown(
         f"""
         <div class="mma-summary-card">
-          <div class="mma-summary-head">
-            <span>{html.escape(budget_note)}</span>
-            <span style="color:#C2410C;">{pct_width}%</span>
-          </div>
-          <div class="mma-summary-total">
-            <strong>{html.escape(format_rupiah(summary['weekly_total']))}</strong>
-            <span>dari {html.escape(format_rupiah(summary['weekly_budget']))}</span>
-          </div>
-          <div class="mma-progress-track" role="img" aria-label="Terpakai {pct_width}% dari budget 7 hari">
-            <div class="mma-progress-bar" style="width:{pct_width}%;background:{bar_color};"></div>
-          </div>
-          <div>
-            <span class="mma-pill" style="background:{pill_bg};color:{pill_fg};">
-              {html.escape(status_text)}
-            </span>
+          <div class="mma-summary-budget">
+            <div class="mma-summary-head">
+              <span>{html.escape(budget_note)}</span>
+            <span style="color:{bar_color};">{summary['percent']}%</span>
+            </div>
+            <div class="mma-summary-total">
+              <strong>{html.escape(format_rupiah(summary['weekly_total']))}</strong>
+              <span>dari {html.escape(format_rupiah(summary['weekly_budget']))}</span>
+            </div>
+            <div class="mma-progress-track" role="img" aria-label="Terpakai {pct_width}% dari budget 7 hari">
+              <div class="mma-progress-bar" style="width:{pct_width}%;background:{bar_color};"></div>
+            </div>
+            <div>
+              <span class="mma-pill" style="background:{pill_bg};color:{pill_fg};">
+                {html.escape(status_text)}
+              </span>
+            </div>
           </div>
           <div class="mma-summary-stats">
             <div class="mma-summary-stat">
@@ -380,64 +396,61 @@ def render_jadwal_page(session_factory, user: dict) -> None:
     else:
         chip_prefix = "Minggu pilihan"
 
-    # Hero 2-kolom: Kiri (judul, pilih minggu, aksi) & Kanan (Kartu Ringkasan Budget 7 Hari)
-    hero_left, hero_right = st.columns([1.25, 1])
-    with hero_left:
-        st.markdown(
-            f'<span class="mma-date-chip">{html.escape(chip_prefix)} · {html.escape(format_rentang_minggu_id(week_start))}</span>',
-            unsafe_allow_html=True,
+    # Header dan kontrol memakai lebar penuh; ringkasan budget berada di atas papan jadwal.
+    st.markdown(
+        f'<span class="mma-date-chip">{html.escape(chip_prefix)} · {html.escape(format_rentang_minggu_id(week_start))}</span>',
+        unsafe_allow_html=True,
+    )
+    st.title("Mau makan apa minggu ini?")
+    st.write(
+        "Jadwal 7 hari yang sudah disesuaikan dengan budget dan kalorimu (zona waktu WIB). "
+        "Ikuti urutannya: uang aman, makan jadi teratur."
+    )
+
+    col_w1, col_w2, col_w3 = st.columns([1, 1, 1.15])
+    with col_w1:
+        if st.button(
+            f"Minggu Ini ({format_tanggal_id(minggu_ini, singkat=True)})",
+            type="primary" if week_start == minggu_ini else "secondary",
+            use_container_width=True,
+        ):
+            st.session_state["selected_week_start"] = minggu_ini
+            st.rerun()
+    with col_w2:
+        if st.button(
+            f"Minggu Depan ({format_tanggal_id(minggu_depan, singkat=True)})",
+            type="primary" if week_start == minggu_depan else "secondary",
+            use_container_width=True,
+        ):
+            st.session_state["selected_week_start"] = minggu_depan
+            st.rerun()
+    with col_w3:
+        picked_date = st.date_input(
+            "Pilih minggu lain",
+            value=week_start,
+            label_visibility="collapsed",
         )
-        st.title("Mau makan apa minggu ini?")
-        st.write(
-            "Jadwal 7 hari yang sudah disesuaikan dengan budget dan kalorimu (zona waktu WIB). "
-            "Ikuti urutannya: uang aman, makan jadi teratur."
-        )
+        picked_monday = senin_minggu_ini(picked_date)
+        if picked_monday != week_start:
+            st.session_state["selected_week_start"] = picked_monday
+            st.rerun()
 
-        col_w1, col_w2, col_w3 = st.columns([1, 1, 1.15])
-        with col_w1:
-            if st.button(
-                f"Minggu Ini ({format_tanggal_id(minggu_ini, singkat=True)})",
-                type="primary" if week_start == minggu_ini else "secondary",
-                use_container_width=True,
-            ):
-                st.session_state["selected_week_start"] = minggu_ini
+    col_a1, col_a2, col_a3 = st.columns(3)
+    with col_a1:
+        if st.button("Isi Otomatis", type="primary", use_container_width=True):
+            if has_any_slot:
+                _confirm_overwrite_generate(session_factory, user, week_start)
+            else:
+                _run_auto_generate(session_factory, user, week_start, overwrite=False)
                 st.rerun()
-        with col_w2:
-            if st.button(
-                f"Minggu Depan ({format_tanggal_id(minggu_depan, singkat=True)})",
-                type="primary" if week_start == minggu_depan else "secondary",
-                use_container_width=True,
-            ):
-                st.session_state["selected_week_start"] = minggu_depan
-                st.rerun()
-        with col_w3:
-            picked_date = st.date_input(
-                "Pilih minggu lain",
-                value=week_start,
-                label_visibility="collapsed",
-            )
-            picked_monday = senin_minggu_ini(picked_date)
-            if picked_monday != week_start:
-                st.session_state["selected_week_start"] = picked_monday
-                st.rerun()
+    with col_a2:
+        if st.button("Salin ke WhatsApp", use_container_width=True):
+            st.session_state["show_wa_box"] = not st.session_state.get("show_wa_box", False)
+    with col_a3:
+        if st.button("Reset Minggu Ini", use_container_width=True, disabled=not has_any_slot):
+            _confirm_clear_week(session_factory, user["id"], week_start)
 
-        col_a1, col_a2, col_a3 = st.columns(3)
-        with col_a1:
-            if st.button("Isi Otomatis", type="primary", use_container_width=True):
-                if has_any_slot:
-                    _confirm_overwrite_generate(session_factory, user, week_start)
-                else:
-                    _run_auto_generate(session_factory, user, week_start, overwrite=False)
-                    st.rerun()
-        with col_a2:
-            if st.button("Salin ke WhatsApp", use_container_width=True):
-                st.session_state["show_wa_box"] = not st.session_state.get("show_wa_box", False)
-        with col_a3:
-            if st.button("Reset Minggu Ini", use_container_width=True, disabled=not has_any_slot):
-                _confirm_clear_week(session_factory, user["id"], week_start)
-
-    with hero_right:
-        _render_summary_card(summary, user, avg_cost, avg_kcal)
+    _render_summary_card(summary, user, avg_cost, avg_kcal)
 
     if st.session_state.get("show_wa_box"):
         wa_text = build_whatsapp_schedule_text(days, summary, week_start=week_start)

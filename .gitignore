@@ -13,7 +13,12 @@ htmlcov/
 # Local environment & database
 .env
 *.db
+*.db-*
+*.sqlite
+*.sqlite-*
 *.sqlite3
+*.sqlite3-*
+data/price_reports*.csv
 .streamlit/secrets.toml
 
 # Editor & OS

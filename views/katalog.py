@@ -12,10 +12,12 @@ from core.hours import calc_price_age_days, format_price_age_label, jakarta_now
 from core.randomizer import acak_menu, hitung_kombinasi_termurah, kombinasi_kenyang
 from core.schedule_dates import hari_ini_jakarta, senin_minggu_ini
 from db.repositories import cart_repo, catalog_repo, plan_repo
+from views.session import require_user_session
 
 
 @st.dialog("Detail Warung dan Daftar Menu")
 def _show_vendor_dialog(session_factory, user_id: int, vendor_id: int) -> None:
+    require_user_session(user_id)
     with session_factory() as session:
         res = catalog_repo.get_vendor_with_menus(session, vendor_id)
     if res is None:
@@ -39,6 +41,7 @@ def _show_vendor_dialog(session_factory, user_id: int, vendor_id: int) -> None:
 
 @st.dialog("Lapor Perubahan Harga")
 def _show_price_report_dialog(session_factory, user_id: int, menu_id: int, menu_name: str) -> None:
+    require_user_session(user_id)
     st.write(f"Laporkan harga terbaru untuk **{menu_name}**")
     with st.form(f"form_report_{menu_id}"):
         note = st.text_area(
@@ -205,7 +208,8 @@ def render_katalog_page(session_factory, user: dict) -> None:
 
     with tab_acak:
         st.subheader("Acak Menu Sesuai Sisa Budget")
-        st.caption(f"Sisa budget harianmu saat ini (dikurangi keranjang): **{format_rupiah(remaining)}** · Target kalori: **{user['target_kcal']} kkal**")
+        remaining_kcal = max(0, user["target_kcal"] - cart_kcal)
+        st.caption(f"Sisa budget harianmu (dikurangi keranjang): **{format_rupiah(remaining)}** · Sisa target kalori: **{remaining_kcal} kkal**")
 
         rc1, rc2, rc3 = st.columns(3)
         with rc1:
@@ -236,6 +240,15 @@ def render_katalog_page(session_factory, user: dict) -> None:
             format_func=lambda m: {"sarapan": "Sarapan", "siang": "Makan Siang", "malam": "Makan Malam"}[m],
         )
 
+        result_context = (
+            user["id"], user["daily_budget"], user["target_kcal"], today_wib,
+            tuple((entry.menu.id, entry.qty) for entry in cart_entries),
+            r_area, r_jenis, r_mode, tuple(r_meals),
+        )
+        if st.session_state.get("rand_context") != result_context:
+            st.session_state.pop("rand_picked", None)
+        st.session_state["rand_context"] = result_context
+
         if st.button("Acak Aja!", type="primary"):
             if not r_meals:
                 st.error("Pilih minimal satu waktu makan.")
@@ -252,11 +265,11 @@ def render_katalog_page(session_factory, user: dict) -> None:
                     st.warning("Tidak ada kombinasi menu yang cocok dengan filter tersebut.")
                     st.session_state.pop("rand_picked", None)
                 elif r_mode == "kenyang":
-                    picked = kombinasi_kenyang(kandidat, remaining, user["target_kcal"], unit=100)
+                    picked = kombinasi_kenyang(kandidat, remaining, remaining_kcal, unit=100)
                     if picked is None:
                         st.warning(
                             f"Belum ditemukan kombinasi dalam batas sisa budget {format_rupiah(remaining)} "
-                            f"dan target {user['target_kcal']} kkal. Kombinasi termurah mulai {format_rupiah(cheapest)}."
+                            f"dan sisa target {remaining_kcal} kkal. Kombinasi termurah mulai {format_rupiah(cheapest)}."
                         )
                         st.session_state.pop("rand_picked", None)
                     else:
@@ -294,33 +307,29 @@ def render_katalog_page(session_factory, user: dict) -> None:
             col_b1, col_b2 = st.columns(2)
             with col_b1:
                 if st.button("Masukkan Semua ke Keranjang", use_container_width=True):
-                    with session_factory() as session:
-                        for m in picked_res.values():
-                            cart_repo.add_or_increment_cart(session, user["id"], m.id, 1)
-                    st.toast("Usulan dimasukkan ke keranjang")
-                    st.rerun()
+                    try:
+                        with session_factory() as session:
+                            cart_repo.add_cart_items(
+                                session, user["id"], [m.id for m in picked_res.values()],
+                                budget=user["daily_budget"],
+                            )
+                        st.session_state.pop("rand_picked", None)
+                        st.toast("Usulan dimasukkan ke keranjang")
+                        st.rerun()
+                    except ValueError as exc:
+                        st.error(str(exc))
             with col_b2:
                 if st.button("Simpan ke Jadwal Hari Ini", use_container_width=True):
                     today_wib = hari_ini_jakarta()
                     w_ini = senin_minggu_ini(today_wib)
-                    from core.hours import MEAL_TIME_DEFAULTS
-
-                    with session_factory() as session:
-                        for w, m in picked_res.items():
-                            plan_repo.upsert_meal_slot(
-                                session,
-                                user["id"],
-                                w_ini,
-                                today_wib.weekday(),
-                                w,
-                                meal_time=MEAL_TIME_DEFAULTS[w],
-                                menu_name=m.name[:60],
-                                est_cost=m.price_max,
-                                kcal=m.kcal,
-                                menu_item_id=m.id,
-                            )
-                    st.toast("Usulan disimpan ke jadwal hari ini")
-                    st.rerun()
+                    try:
+                        with session_factory() as session:
+                            plan_repo.save_day_suggestions(session, user["id"], w_ini, today_wib.weekday(), picked_res)
+                        st.session_state.pop("rand_picked", None)
+                        st.toast("Usulan disimpan ke jadwal hari ini")
+                        st.rerun()
+                    except ValueError as exc:
+                        st.error(str(exc))
 
     with tab_keranjang:
         c_left, c_right = st.columns(2)
