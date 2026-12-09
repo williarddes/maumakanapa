@@ -49,7 +49,13 @@ def export_price_reports(
         writer = csv.DictWriter(fh, fieldnames=CSV_FIELDS)
         writer.writeheader()
         for row in rows:
-            writer.writerow({k: row.get(k, "") for k in CSV_FIELDS})
+            values = {}
+            for key in CSV_FIELDS:
+                value = row.get(key, "")
+                if isinstance(value, str) and value.lstrip().startswith(("=", "+", "-", "@")):
+                    value = "'" + value
+                values[key] = value
+            writer.writerow(values)
 
     return target
 

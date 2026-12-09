@@ -10,9 +10,9 @@ from sqlalchemy.orm import Session
 
 from core.budget import status_budget
 from core.hours import MEAL_TIME_DEFAULTS, validasi_jam_slot, validasi_urutan_jam_makan
-from core.models import DayPlanResult
+from core.models import DayPlanResult, MenuItem
 from core.schedule_dates import DAY_NAMES_ID, rentang_minggu
-from core.validation import validasi_biaya, validasi_catatan, validasi_nama_menu
+from core.validation import MAX_IMPORT_BYTES, MAX_KCAL, validasi_biaya, validasi_catatan, validasi_nama_menu
 from db.models import Area, CatalogMenuItem, MealPlan, MealSlot, Vendor
 
 MEAL_SLOTS = ("sarapan", "siang", "malam")
@@ -187,6 +187,7 @@ def upsert_meal_slot(
     kcal: int | None = None,
     note: str = "",
     menu_item_id: int | None = None,
+    commit: bool = True,
 ) -> dict:
     """Simpan atau perbarui satu slot makan dengan validasi sisi server penuh."""
     _validate_week_day_slot(week_start, day_index, slot_type)
@@ -194,8 +195,16 @@ def upsert_meal_slot(
     clean_name = validasi_nama_menu(menu_name)
     clean_cost = validasi_biaya(est_cost)
     clean_note = validasi_catatan(note)
-    if kcal is not None and (isinstance(kcal, bool) or not isinstance(kcal, int) or kcal < 0):
-        raise ValueError("Nilai kalori harus bilangan bulat 0 atau lebih")
+    if kcal is not None and (isinstance(kcal, bool) or not isinstance(kcal, int) or not 0 <= kcal <= MAX_KCAL):
+        raise ValueError(f"Nilai kalori harus bilangan bulat 0 sampai {MAX_KCAL}")
+    if menu_item_id is not None:
+        if isinstance(menu_item_id, bool) or not isinstance(menu_item_id, int) or menu_item_id <= 0:
+            raise ValueError("ID menu katalog tidak valid")
+        menu = session.get(CatalogMenuItem, menu_item_id)
+        if menu is None or not menu.is_active:
+            raise ValueError("Menu katalog tidak ditemukan atau sudah tidak aktif")
+        if not getattr(menu, f"meal_{slot_type}"):
+            raise ValueError("Menu katalog tidak tersedia untuk waktu makan tersebut")
 
     plan = get_or_create_plan(session, user_id, week_start)
     existing_day_slots = session.execute(
@@ -231,7 +240,9 @@ def upsert_meal_slot(
         slot.kcal = kcal
         slot.note = clean_note
 
-    session.commit()
+    session.flush()
+    if commit:
+        session.commit()
     session.refresh(slot)
     return {
         "id": slot.id,
@@ -274,6 +285,30 @@ def delete_meal_slot(
     return (res.rowcount or 0) > 0
 
 
+def save_day_suggestions(
+    session: Session, user_id: int, week_start: date, day_index: int,
+    picked: dict[str, MenuItem],
+) -> None:
+    """Ganti slot-slot pilihan sekaligus tanpa memeriksa jam lama yang akan diganti."""
+    if not picked or any(w not in MEAL_SLOTS for w in picked):
+        raise ValueError("Usulan waktu makan tidak valid")
+    _validate_week_day_slot(week_start, day_index, "sarapan")
+    with session.begin_nested():
+        plan = get_or_create_plan(session, user_id, week_start)
+        session.execute(delete(MealSlot).where(
+            MealSlot.plan_id == plan.id, MealSlot.day_index == day_index,
+            MealSlot.slot_type.in_(picked),
+        ))
+        for waktu, item in picked.items():
+            upsert_meal_slot(
+                session, user_id, week_start, day_index, waktu,
+                meal_time=MEAL_TIME_DEFAULTS[waktu], menu_name=item.name[:60],
+                est_cost=item.price_max, kcal=item.kcal, menu_item_id=item.id,
+                commit=False,
+            )
+    session.commit()
+
+
 def copy_day_slots(
     session: Session,
     user_id: int,
@@ -285,9 +320,12 @@ def copy_day_slots(
 ) -> int:
     """Salin seluruh slot dari satu hari ke hari-hari tujuan pada minggu yang sama."""
     rentang_minggu(week_start)
-    if not (0 <= source_day_index <= 6):
-        raise ValueError("Hari asal tidak valid")
-    targets = [d for d in target_day_indices if isinstance(d, int) and 0 <= d <= 6 and d != source_day_index]
+    _validate_week_day_slot(week_start, source_day_index, "sarapan")
+    if not isinstance(target_day_indices, list) or any(
+        isinstance(d, bool) or not isinstance(d, int) or not 0 <= d <= 6 for d in target_day_indices
+    ):
+        raise ValueError("Hari tujuan harus antara 0 sampai 6")
+    targets = list(dict.fromkeys(d for d in target_day_indices if d != source_day_index))
     if not targets:
         return 0
 
@@ -296,7 +334,7 @@ def copy_day_slots(
     if plan is None or not source_slots:
         return 0
 
-    copied = 0
+    # Validasi seluruh tujuan sebelum mengubah hari mana pun.
     for target_day in targets:
         target_slots = by_day.get(target_day, {})
         candidate_times = {s_type: s.meal_time for s_type, s in target_slots.items()}
@@ -305,6 +343,9 @@ def copy_day_slots(
                 candidate_times[s_type] = src.meal_time
         validasi_urutan_jam_makan(candidate_times)
 
+    copied = 0
+    for target_day in targets:
+        target_slots = by_day.get(target_day, {})
         for s_type, src in source_slots.items():
             existing = target_slots.get(s_type)
             if existing is not None and not overwrite:
@@ -361,44 +402,30 @@ def apply_generated_week(
     overwrite: bool = False,
 ) -> dict[int, int | None]:
     """Terapkan hasil generator core.planner.buat_jadwal_mingguan ke database."""
-    plan = get_or_create_plan(session, user_id, week_start)
-    if overwrite:
-        session.execute(delete(MealSlot).where(MealSlot.plan_id == plan.id))
-        session.flush()
-
-    existing_rows = session.execute(
-        select(MealSlot).where(MealSlot.plan_id == plan.id)
-    ).scalars().all()
-    existing_map = {(r.day_index, r.slot_type): r for r in existing_rows}
-
     kurang_map: dict[int, int | None] = {}
-    for day_res in results:
-        if day_res.budget_kurang:
-            kurang_map[day_res.day_of_week] = day_res.cheapest_total
-        for waktu, item in day_res.slots.items():
-            key = (day_res.day_of_week, waktu)
-            clean_name = validasi_nama_menu(item.name[:60])
-            existing_slot = existing_map.get(key)
-            if existing_slot is None:
-                session.add(
-                    MealSlot(
-                        plan_id=plan.id,
-                        day_index=day_res.day_of_week,
-                        slot_type=waktu,
-                        meal_time=MEAL_TIME_DEFAULTS[waktu],
-                        menu_item_id=item.id,
-                        menu_name=clean_name,
-                        est_cost=item.price_max,
-                        kcal=item.kcal,
-                        note="",
-                    )
+    with session.begin_nested():
+        plan = get_or_create_plan(session, user_id, week_start)
+        if overwrite:
+            session.execute(delete(MealSlot).where(MealSlot.plan_id == plan.id))
+            session.flush()
+        existing_rows = session.execute(
+            select(MealSlot).where(MealSlot.plan_id == plan.id)
+        ).scalars().all()
+        existing_map = {(r.day_index, r.slot_type): r for r in existing_rows}
+
+        for day_res in results:
+            if day_res.budget_kurang:
+                kurang_map[day_res.day_of_week] = day_res.cheapest_total
+            for waktu, item in day_res.slots.items():
+                key = (day_res.day_of_week, waktu)
+                if key in existing_map:
+                    continue
+                upsert_meal_slot(
+                    session, user_id, week_start, day_res.day_of_week, waktu,
+                    meal_time=MEAL_TIME_DEFAULTS[waktu], menu_item_id=item.id,
+                    menu_name=item.name[:60], est_cost=item.price_max, kcal=item.kcal,
+                    commit=False,
                 )
-            elif overwrite:
-                existing_slot.meal_time = MEAL_TIME_DEFAULTS[waktu]
-                existing_slot.menu_item_id = item.id
-                existing_slot.menu_name = clean_name
-                existing_slot.est_cost = item.price_max
-                existing_slot.kcal = item.kcal
     session.commit()
     return kurang_map
 
@@ -410,57 +437,71 @@ def import_legacy_schedule_json(
     raw_json: str,
 ) -> int:
     """Impor jadwal lama berformat JSON (array hari atau dict waktu -> menu) ke akun baru."""
-    data = json.loads(raw_json)
-    imported = 0
+    rentang_minggu(week_start)
+    if not isinstance(raw_json, str) or len(raw_json.encode("utf-8")) > MAX_IMPORT_BYTES:
+        raise ValueError("Ukuran JSON maksimal 64 KB")
+    try:
+        data = json.loads(raw_json)
+    except (ValueError, RecursionError) as exc:
+        raise ValueError("JSON jadwal tidak valid") from exc
 
+    pending = []
     if isinstance(data, list):
-        for idx, day_obj in enumerate(data[:7]):
+        if len(data) > 7:
+            raise ValueError("Jadwal paling banyak 7 hari")
+        used_days = set()
+        for idx, day_obj in enumerate(data):
             if not isinstance(day_obj, dict):
-                continue
-            day_idx = int(day_obj.get("day_of_week", idx))
+                raise ValueError("Setiap hari harus berupa objek JSON")
+            day_idx = day_obj.get("day_of_week", idx)
+            _validate_week_day_slot(week_start, day_idx, "sarapan")
+            if day_idx in used_days:
+                raise ValueError("Hari pada JSON tidak boleh berulang")
+            used_days.add(day_idx)
             slots = day_obj.get("slots", {})
-            if not isinstance(slots, dict):
-                continue
-            for slot_type in MEAL_SLOTS:
-                item = slots.get(slot_type)
-                if not isinstance(item, dict) or not item.get("name"):
+            if not isinstance(slots, dict) or any(w not in MEAL_SLOTS for w in slots):
+                raise ValueError("Waktu makan pada JSON tidak valid")
+            for slot_type, item in slots.items():
+                if item is None:
                     continue
-                upsert_meal_slot(
-                    session,
-                    user_id,
-                    week_start,
-                    day_idx,
-                    slot_type,
-                    meal_time=item.get("meal_time") or MEAL_TIME_DEFAULTS[slot_type],
-                    menu_name=str(item["name"])[:60],
-                    est_cost=int(item.get("price_max", item.get("est_cost", 0))),
-                    kcal=item.get("kcal"),
-                    note=str(item.get("note", "")),
-                    menu_item_id=item.get("menu_item_id") or item.get("id"),
-                )
-                imported += 1
+                if not isinstance(item, dict):
+                    raise ValueError("Slot makan harus berupa objek JSON")
+                pending.append((day_idx, slot_type, {
+                    "meal_time": item.get("meal_time") or MEAL_TIME_DEFAULTS[slot_type],
+                    "menu_name": item.get("name"),
+                    "est_cost": item.get("price_max", item.get("est_cost", 0)),
+                    "kcal": item.get("kcal"),
+                    "note": item.get("note", ""),
+                    # ID slot dari aplikasi lama bukan ID menu katalog.
+                    "menu_item_id": item.get("menu_item_id"),
+                }))
     elif isinstance(data, dict):
         for slot_type, key_legacy in (("sarapan", "Sarapan"), ("siang", "Makan Siang"), ("malam", "Makan Malam")):
             item = data.get(slot_type) or data.get(key_legacy)
+            if item is None:
+                continue
             if not isinstance(item, dict):
-                continue
-            name = item.get("nama") or item.get("name")
-            if not name:
-                continue
-            cost = int(item.get("harga", item.get("price_max", 0)))
-            upsert_meal_slot(
-                session,
-                user_id,
-                week_start,
-                0,
-                slot_type,
-                meal_time=MEAL_TIME_DEFAULTS[slot_type],
-                menu_name=str(name)[:60],
-                est_cost=cost,
-                kcal=item.get("kcal"),
-            )
-            imported += 1
+                raise ValueError("Slot makan harus berupa objek JSON")
+            pending.append((0, slot_type, {
+                "meal_time": MEAL_TIME_DEFAULTS[slot_type],
+                "menu_name": item.get("nama") or item.get("name"),
+                "est_cost": item.get("harga", item.get("price_max", 0)),
+                "kcal": item.get("kcal"),
+            }))
     else:
         raise ValueError("Format JSON jadwal tidak dikenali")
 
-    return imported
+    if not pending:
+        raise ValueError("JSON tidak berisi slot jadwal untuk diimpor")
+    # Semua slot disimpan dalam satu transaksi; kegagalan membatalkan seluruh impor.
+    with session.begin_nested():
+        plan = get_or_create_plan(session, user_id, week_start)
+        for day_idx, slot_type, _ in pending:
+            session.execute(delete(MealSlot).where(
+                MealSlot.plan_id == plan.id, MealSlot.day_index == day_idx,
+                MealSlot.slot_type == slot_type,
+            ))
+        for day_idx, slot_type, values in pending:
+            upsert_meal_slot(session, user_id, week_start, day_idx, slot_type, **values, commit=False)
+    session.commit()
+    return len(pending)

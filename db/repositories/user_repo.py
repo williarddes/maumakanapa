@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
-from sqlalchemy import delete, select
+from datetime import datetime, timedelta, timezone
+
+from sqlalchemy import case, delete, or_, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from core.validation import (
@@ -15,6 +18,9 @@ from db.models import CartItem, CheckoutLog, MealPlan, PriceReport, User, Wishli
 from db.security import hash_password, verify_password
 
 _UNSET = object()
+MAX_LOGIN_ATTEMPTS = 5
+LOGIN_LOCK_MINUTES = 15
+_DUMMY_HASH = hash_password("akun-tidak-ditemukan")
 
 
 def _user_to_dict(user: User) -> dict:
@@ -64,7 +70,11 @@ def register_user(
         target_kcal=target_kcal,
     )
     session.add(user)
-    session.commit()
+    try:
+        session.commit()
+    except IntegrityError as exc:
+        session.rollback()
+        raise ValueError("Username sudah dipakai, silakan pilih username lain") from exc
     session.refresh(user)
     return _user_to_dict(user)
 
@@ -73,14 +83,42 @@ def authenticate_user(session: Session, *, username: str, password: str) -> dict
     """Verifikasi username (case-insensitive) dan password; kembalikan data user atau None."""
     if not isinstance(username, str) or not isinstance(password, str):
         return None
-    lowered = username.strip().lower()
-    if not lowered:
+    try:
+        lowered = validasi_username(username).lower()
+    except ValueError:
         return None
     user = session.execute(select(User).where(User.username_lower == lowered)).scalar_one_or_none()
     if user is None:
+        verify_password(password, _DUMMY_HASH)
         return None
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    if user.login_locked_until is not None and user.login_locked_until > now:
+        return None
+    unlocked = or_(User.login_locked_until.is_(None), User.login_locked_until <= now)
     if not verify_password(password, user.password_hash):
+        attempts = case(
+            (User.login_locked_until.is_not(None), 1),
+            else_=User.failed_login_attempts + 1,
+        )
+        session.execute(
+            update(User).where(User.id == user.id, unlocked).values(
+                failed_login_attempts=attempts,
+                login_locked_until=case(
+                    (attempts >= MAX_LOGIN_ATTEMPTS, now + timedelta(minutes=LOGIN_LOCK_MINUTES)),
+                    else_=None,
+                ),
+            )
+        )
+        session.commit()
         return None
+    values = {"failed_login_attempts": 0, "login_locked_until": None}
+    if len(user.password_hash.split("$")) == 3:
+        values["password_hash"] = hash_password(password)
+    result = session.execute(update(User).where(User.id == user.id, unlocked).values(**values))
+    session.commit()
+    if result.rowcount != 1:
+        return None
+    session.refresh(user)
     return _user_to_dict(user)
 
 

@@ -3,24 +3,27 @@
 from __future__ import annotations
 
 from pathlib import Path
+import logging
 import streamlit as st
+from sqlalchemy.exc import SQLAlchemyError
 
 from core.budget import hitung_total_keranjang
-from db.engine import create_db_engine, get_session_factory, init_db
+from db.engine import create_db_engine, get_session_factory, init_db, resolve_database_url
 from db.repositories import cart_repo, user_repo
 from views.akun import render_akun_page, render_auth_gate
 from views.components import inject_custom_css, render_footer, render_sidebar
 from views.jadwal import render_jadwal_page
 from views.katalog import render_katalog_page
 from views.ringkasan import render_ringkasan_page
+from views.session import clear_user_session, session_expired
 
 LOGO_PATH = Path(__file__).resolve().parent / "assets" / "logo.svg"
 
 
 @st.cache_resource
-def get_db_resources():
+def get_db_resources(database_url: str | None = None):
     """Inisialisasi SQLAlchemy engine dan session factory (cache per proses Streamlit)."""
-    engine = create_db_engine()
+    engine = create_db_engine(database_url)
     init_db(engine, seed_catalog=True)
     return engine, get_session_factory(engine)
 
@@ -35,15 +38,17 @@ def main() -> None:
         st.logo(str(LOGO_PATH))
 
     inject_custom_css()
-    _, session_factory = get_db_resources()
+    _, session_factory = get_db_resources(resolve_database_url())
 
     user = None
     uid = st.session_state.get("user_id")
     if uid is not None:
-        with session_factory() as session:
-            user = user_repo.get_user_by_id(session, int(uid))
+        if isinstance(uid, int) and not isinstance(uid, bool) and not session_expired():
+            with session_factory() as session:
+                user = user_repo.get_user_by_id(session, uid)
         if user is None:
-            st.session_state.pop("user_id", None)
+            clear_user_session()
+            st.toast("Sesi berakhir. Silakan masuk kembali.")
 
     if user is None:
         render_auth_gate(session_factory)
@@ -61,14 +66,20 @@ def main() -> None:
         avatar_bytes=user.get("avatar_bytes"),
     )
 
-    if halaman == "Jadwal Mingguan":
-        render_jadwal_page(session_factory, user)
-    elif halaman == "Katalog & Pengacak":
-        render_katalog_page(session_factory, user)
-    elif halaman == "Ringkasan Biaya":
-        render_ringkasan_page(session_factory, user)
-    else:
-        render_akun_page(session_factory, user)
+    try:
+        if halaman == "Jadwal Mingguan":
+            render_jadwal_page(session_factory, user)
+        elif halaman == "Katalog & Pengacak":
+            render_katalog_page(session_factory, user)
+        elif halaman == "Ringkasan Biaya":
+            render_ringkasan_page(session_factory, user)
+        else:
+            render_akun_page(session_factory, user)
+    except ValueError as exc:
+        st.error(str(exc))
+    except SQLAlchemyError:
+        logging.getLogger(__name__).exception("Operasi database gagal")
+        st.error("Data belum berhasil disimpan. Silakan coba lagi.")
 
     render_footer()
 

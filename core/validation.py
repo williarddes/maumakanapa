@@ -9,7 +9,11 @@ MAX_MENU_NAME_LEN = 60
 MAX_NOTE_LEN = 300
 MAX_COST = 10_000_000
 MIN_PASSWORD_LEN = 8
+MAX_PASSWORD_LEN = 128
+MAX_KCAL = 5000
+MAX_IMPORT_BYTES = 64 * 1024
 MAX_AVATAR_BYTES = 2 * 1024 * 1024
+MAX_AVATAR_PIXELS = 16_000_000
 AVATAR_SIZE = 256
 
 _MENU_TEXT_RE = re.compile(r"^[A-Za-z0-9À-ÿ\s.,'\"()/+:&\-]+$")
@@ -86,8 +90,14 @@ def validasi_password(password: object) -> str:
         raise ValueError("Password harus berupa teks")
     if len(password) < MIN_PASSWORD_LEN:
         raise ValueError(f"Password minimal {MIN_PASSWORD_LEN} karakter")
+    if len(password) > MAX_PASSWORD_LEN:
+        raise ValueError(f"Password maksimal {MAX_PASSWORD_LEN} karakter")
     if not password.strip():
         raise ValueError("Password tidak boleh hanya berisi spasi")
+    try:
+        password.encode("utf-8")
+    except UnicodeEncodeError as exc:
+        raise ValueError("Karakter password tidak valid") from exc
     return password
 
 
@@ -102,7 +112,10 @@ def proses_foto_profil(raw_bytes: object) -> bytes:
     from PIL import Image, ImageOps, UnidentifiedImageError
 
     try:
-        with Image.open(BytesIO(data)) as opened:
+        with Image.open(BytesIO(data), formats=["PNG", "JPEG", "WEBP"]) as opened:
+            w, h = opened.size
+            if w <= 0 or h <= 0 or w * h > MAX_AVATAR_PIXELS:
+                raise ValueError("Dimensi foto maksimal 16 megapiksel")
             opened.load()
             img = ImageOps.exif_transpose(opened)
             if img.mode not in ("RGB", "RGBA"):
@@ -115,10 +128,11 @@ def proses_foto_profil(raw_bytes: object) -> bytes:
             top = (h - side) // 2
             cropped = img.crop((left, top, left + side, top + side))
             resized = cropped.resize((AVATAR_SIZE, AVATAR_SIZE), Image.Resampling.LANCZOS)
+            resized.info.clear()
             out = BytesIO()
             resized.save(out, format="PNG", optimize=True)
             return out.getvalue()
-    except (UnidentifiedImageError, OSError, ValueError) as exc:
+    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError) as exc:
         if "Ukuran foto" in str(exc) or "Dimensi" in str(exc):
             raise
         raise ValueError("File bukan gambar yang valid (gunakan PNG, JPG, JPEG, atau WEBP)") from exc
