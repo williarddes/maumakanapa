@@ -140,3 +140,6 @@ DATABASE_URL = "postgresql+psycopg2://USER:PASSWORD@HOST:5432/NAMA_DB"
 ```
 
 Saat dijalankan, `db/engine.py` otomatis mendeteksi `DATABASE_URL`, membuat seluruh tabel skema, dan mengisi 44 data katalog awal bila tabel masih kosong.
+
+**Link Youtube**
+https://youtu.be/Q4D8bomvQkU?si=Za8J_TWs1qhLVr8m
