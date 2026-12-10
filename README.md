@@ -4,6 +4,11 @@ Aplikasi perencana jadwal makan mingguan, panduan pola makan mahasiswa, dan penc
 
 Aplikasi dibangun dengan **Streamlit**, **SQLAlchemy**, dan **SQLite** (siap beralih ke **PostgreSQL** lewat `DATABASE_URL`).
 
+**# Nama Anggota**
+1. Williard Desnine - 2606860271
+2. Razan Adli Amirta - 2606860063
+3. Nichlous Osler - 2606859912
+
 ## Fitur Utama
 
 1. **Autentikasi Akun & Isolasi Data:**
